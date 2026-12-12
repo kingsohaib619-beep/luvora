@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#171526">
+  <meta name="description" content="Create a beautiful digital gift filled with memories.">
+  <title>Luvora — Make someone feel special</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#home" aria-label="Luvora home">luv<span>ora</span><i>✦</i></a>
+    <nav><a href="#templates">Templates</a><a href="#how">How it works</a></nav>
+    <a class="nav-cta" href="#create">Create a gift <span>↗</span></a>
+  </header>
+
+  <main id="home">
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="spark">✦</span> LITTLE MOMENTS, BIG FEELINGS</div>
+        <h1>Make someone<br><em>feel special.</em></h1>
+        <p>Create a beautiful digital gift filled with your favorite memories, heartfelt words and little surprises. Share it with one special link.</p>
+        <div class="hero-actions">
+          <a class="button primary" href="#create">Create your gift <span>→</span></a>
+          <a class="text-link" href="#templates">Explore templates</a>
+        </div>
+        <div class="hero-note"><span class="tiny-heart">♥</span> Made with love. Shared in a moment.</div>
+      </div>
+      <div class="hero-art" aria-label="Digital gift preview illustration">
+        <div class="glow"></div><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+        <div class="floating-note note-one">a little reminder ✨</div>
+        <div class="gift-card">
+          <div class="card-top">A GIFT FOR YOU</div>
+          <div class="card-flower">✿</div>
+          <div class="card-title">You make<br>life lovely.</div>
+          <div class="card-sub">A collection of little moments</div>
+          <div class="card-bottom"><span>WITH LOVE</span><span>♡</span></div>
+        </div>
+        <div class="floating-note note-two">just for you ♡</div>
+        <span class="star star-a">✦</span><span class="star star-b">✧</span><span class="star star-c">✳</span>
+      </div>
+    </section>
+
+    <section class="trust-strip">
+      <span>✦ PERSONAL</span><span>✦ BEAUTIFUL</span><span>✦ EASY TO SHARE</span><span>✦ MADE IN MINUTES</span>
+    </section>
+
+    <section class="section" id="templates">
+      <div class="section-heading">
+        <div><div class="eyebrow">FIND YOUR FEELING</div><h2>A template for every <em>moment.</em></h2></div>
+        <p>Start with a look you love. Make every detail your own.</p>
+      </div>
+      <div class="template-grid">
+        <button class="template-card rose" data-template="love"><div class="template-preview"><span class="preview-kicker">A LITTLE LOVE NOTE</span><strong>To my<br>favorite person</strong><span class="preview-heart">♡</span></div><div class="template-meta"><span><b>Love letter</b><small>For your person</small></span><span class="round-arrow">↗</span></div></button>
+        <button class="template-card butter" data-template="birthday"><div class="template-preview"><span class="preview-kicker">TODAY IS YOUR DAY</span><strong>Make a<br>wish!</strong><span class="preview-heart">✷</span></div><div class="template-meta"><span><b>Birthday</b><small>Celebrate them</small></span><span class="round-arrow">↗</span></div></button>
+        <button class="template-card lilac" data-template="friendship"><div class="template-preview"><span class="preview-kicker">BETTER TOGETHER</span><strong>My forever<br>favorite</strong><span class="preview-heart">✿</span></div><div class="template-meta"><span><b>Friendship</b><small>For your bestie</small></span><span class="round-arrow">↗</span></div></button>
+        <button class="template-card sage" data-template="thanks"><div class="template-preview"><span class="preview-kicker">A MOMENT TO SAY</span><strong>Thank<br>you.</strong><span class="preview-heart">✧</span></div><div class="template-meta"><span><b>Just because</b><small>For any occasion</small></span><span class="round-arrow">↗</span></div></button>
+      </div>
+    </section>
+
+    <section class="create-section" id="create">
+      <div class="section-heading">
+        <div><div class="eyebrow">YOUR TURN TO CREATE</div><h2>Make it <em>personal.</em></h2></div>
+        <p>Fill in a few details and create a shareable preview link.</p>
+      </div>
+      <div class="builder">
+        <form id="giftForm" class="builder-form">
+          <div class="form-title"><span class="step">01</span><div><b>Your gift details</b><small>A few words make it yours.</small></div></div>
+          <label>Choose a style</label>
+          <div class="style-options">
+            <button type="button" class="style-chip active" data-style="love">♡ Love</button>
+            <button type="button" class="style-chip" data-style="birthday">✷ Birthday</button>
+            <button type="button" class="style-chip" data-style="friendship">✿ Friends</button>
+            <button type="button" class="style-chip" data-style="thanks">✧ Thanks</button>
+          </div>
+          <label for="recipient">Who is this for?</label><input id="recipient" maxlength="45" placeholder="e.g. Alex" required>
+          <label for="sender">Your name</label><input id="sender" maxlength="45" placeholder="e.g. Sam">
+          <label for="title">Gift title</label><input id="title" maxlength="65" placeholder="You make life lovely">
+          <label for="message">Your message</label><textarea id="message" rows="4" maxlength="500" placeholder="Write something from the heart..."></textarea>
+          <label for="photo">Photo URL <span class="optional">optional</span></label><input id="photo" type="url" placeholder="https://example.com/photo.jpg">
+          <button class="button primary full" type="submit">Create my gift link <span>→</span></button>
+          <p class="form-disclaimer">This first version creates a shareable link containing your text and photo URL. Avoid adding sensitive information.</p>
+        </form>
+        <div class="preview-wrap">
+          <div class="preview-label"><span class="live-dot"></span> LIVE PREVIEW</div>
+          <div class="gift-preview" id="livePreview">
+            <div class="preview-inner">
+              <div class="preview-small">A LITTLE SOMETHING FOR</div>
+              <div class="preview-recipient" id="pvRecipient">Someone special</div>
+              <div class="preview-divider">♡</div>
+              <div class="preview-message" id="pvTitle">You make life lovely.</div>
+              <p id="pvMessage">A little reminder that you are appreciated more than words can say.</p>
+              <div class="preview-photo" id="pvPhoto">✿</div>
+              <div class="preview-from">WITH LOVE, <b id="pvSender">YOU</b></div>
+            </div>
+          </div>
+          <p class="preview-hint">Your gift updates as you type.</p>
+          <div class="share-result" id="shareResult" hidden>
+            <b>Your gift link is ready ✨</b>
+            <div class="link-row"><input id="shareUrl" readonly aria-label="Gift link"><button type="button" id="copyLink">Copy</button></div>
+            <button type="button" class="text-link" id="openGift">Open gift preview ↗</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="how-section" id="how">
+      <div class="eyebrow">THOUGHTFUL, NOT COMPLICATED</div><h2>Three steps. <em>One lovely surprise.</em></h2>
+      <div class="steps">
+        <div><span>01</span><h3>Choose a design</h3><p>Pick the style that feels just right for your moment.</p></div>
+        <div><span>02</span><h3>Add your memories</h3><p>Write a message and personalize the details.</p></div>
+        <div><span>03</span><h3>Share the magic</h3><p>Send your special link and make someone smile.</p></div>
+      </div>
+    </section>
+    <section class="closing"><div class="closing-flower">✿</div><h2>Some feelings deserve<br><em>their own little place.</em></h2><a class="button light" href="#create">Make a gift <span>→</span></a></section>
+  </main>
+  <footer><a class="brand" href="#home">luv<span>ora</span><i>✦</i></a><span>Made for meaningful moments.</span><span>© <span id="year"></span> Luvora</span></footer>
+  <script src="script.js"></script>
+</body>
+</html>
