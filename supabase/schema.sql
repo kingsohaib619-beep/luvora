@@ -19,6 +19,7 @@ create table if not exists public.gifts(
  id uuid primary key default gen_random_uuid(), slug text unique not null,
  owner_id uuid not null references auth.users(id) on delete cascade,
  template_id uuid references public.templates(id) on delete set null,
+ template_key text,
  recipient text not null, sender text, title text not null, message text not null,
  accent text default '#d78ca8', effects boolean default true,
  media jsonb not null default '[]'::jsonb, music_url text,
@@ -74,3 +75,6 @@ drop policy if exists "admins read template zips" on storage.objects;
 create policy "admins read template zips" on storage.objects for select to authenticated using(bucket_id='template-zips' and public.is_admin());
 -- After creating your account, replace the email below with your own email, then run this statement separately:
 -- update public.profiles set role='admin' where email='YOUR-EMAIL@example.com';
+
+-- Safe upgrade for databases created before template_key was added.
+alter table public.gifts add column if not exists template_key text;
