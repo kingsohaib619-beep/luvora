@@ -168,7 +168,7 @@ function applyLanguage(lang,save=true){
 const picker=document.getElementById("languageSelect");
 let saved="ar";try{saved=localStorage.getItem("luvora-language")||"ar"}catch(e){}
 if(picker)picker.addEventListener("change",()=>applyLanguage(picker.value));
-const observer=new MutationObserver(records=>{for(const r of records){if(r.type==="childList")r.addedNodes.forEach(n=>walk(n,current));else if(r.type==="characterData")translateTextNode(r.target,current)}});
-observer.observe(document.body,{childList:true,subtree:true,characterData:true});
+const observer=new MutationObserver(records=>{for(const r of records){if(r.type==="childList")r.addedNodes.forEach(n=>{if(n.nodeType===Node.ELEMENT_NODE)walk(n,current);else if(n.nodeType===Node.TEXT_NODE)translateTextNode(n,current)})}});
+observer.observe(document.body,{childList:true,subtree:true});
 applyLanguage(saved,false);
 })();
