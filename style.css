@@ -165,3 +165,64 @@ html[dir="ltr"] .gift-signature{text-align:center}
   .top nav .language-picker select{max-width:76px;font-size:11px}
   .top nav #linksNav{display:inline-flex!important}
 }
+
+
+/* Elegant personal profile inside the account area */
+.profile-card{
+  max-width:1120px;
+  margin:0 auto 34px;
+  overflow:hidden;
+  border:1px solid #514454;
+  border-radius:26px;
+  background:linear-gradient(145deg,#211b29,#18141f 70%);
+  box-shadow:0 22px 65px #0003;
+}
+.profile-cover{
+  min-height:118px;
+  padding:25px 30px;
+  position:relative;
+  overflow:hidden;
+  background:radial-gradient(ellipse at 80% 10%,#b96f91 0%,#694057 32%,#2a202e 75%);
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+}
+.profile-spark{font-size:48px;color:#f5c9da;opacity:.8}
+.profile-main{display:flex;align-items:center;gap:22px;padding:0 32px 25px;margin-top:-38px;position:relative}
+.profile-avatar-wrap{
+  width:112px;height:112px;flex:0 0 112px;border-radius:50%;
+  display:grid;place-items:center;overflow:hidden;
+  border:5px solid #211b29;background:#392a3a;color:#e5a0bd;font-size:48px;
+  box-shadow:0 8px 28px #0005;
+}
+.profile-avatar-wrap img{width:100%;height:100%;object-fit:cover}
+.profile-identity{padding-top:42px;min-width:0}
+.profile-identity h3{margin:0 0 5px;font-size:26px;color:#fff}
+.profile-identity p{margin:3px 0}
+.profile-bio{color:#d4bdce;line-height:1.7;white-space:pre-wrap}
+.profile-form{margin:0 26px 22px;padding:22px;border:1px solid #ffffff18;border-radius:18px;background:#ffffff08;display:grid;gap:16px}
+.profile-form-head h3{margin:0 0 4px;color:#f1d9e5}
+.profile-form-grid{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:14px}
+.profile-form-grid label{display:flex;flex-direction:column;gap:8px;color:#e8dce6;font-size:14px}
+.profile-form-grid input,.profile-form-grid textarea{
+  width:100%;box-sizing:border-box;background:#17131d;color:#fff;
+  border:1px solid #514454;border-radius:11px;padding:12px;font:14px Tajawal;
+}
+.profile-form-grid input[type=file]{font-size:12px}
+.profile-quick-actions{display:flex;justify-content:flex-end;gap:10px;padding:0 26px 24px}
+.profile-quick-actions button{border-radius:12px;padding:11px 18px}
+.profile-quick-actions #profileSignOut{color:#e5a0bd;border-color:#725064}
+#dashboard>.section-head{max-width:1120px;margin:0 auto 24px}
+#dashboard>.section-head h2{font-size:30px}
+#myGifts{max-width:1120px;margin:0 auto}
+@media(max-width:700px){
+ .profile-cover{min-height:94px;padding:18px}
+ .profile-main{gap:13px;padding:0 17px 20px;margin-top:-30px;align-items:flex-end}
+ .profile-avatar-wrap{width:84px;height:84px;flex-basis:84px;border-width:4px;font-size:36px}
+ .profile-identity{padding-top:34px}
+ .profile-identity h3{font-size:20px}
+ .profile-form{margin:0 12px 16px;padding:15px}
+ .profile-form-grid{grid-template-columns:1fr}
+ .profile-quick-actions{padding:0 12px 16px;flex-wrap:wrap}
+ .profile-quick-actions button{flex:1}
+}
