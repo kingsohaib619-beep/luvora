@@ -29,6 +29,18 @@ async function refresh(){if(!db)return;let {data}=await db.auth.getUser();user=d
 async function loadTemplates(){if(!db){templates=[];renderTemplates();return}let {data,error}=await db.from('templates').select('*').eq('is_active',true).order('created_at',{ascending:false});if(!error&&data)templates=data;renderTemplates()}
 function openAuth(){if(!requireConfig())return;show('auth');$('#authMsg').textContent=''}
 $('#accountBtn').onclick=async()=>{if(!requireConfig())return;await refresh();if(user)location.href='profile.html';else show('auth')};
+
+const userSearchForm=$('#userSearchForm');
+if(userSearchForm)userSearchForm.addEventListener('submit',async e=>{
+ e.preventDefault();
+ if(!requireConfig())return;
+ const username=String($('#userSearchInput').value||'').trim().replace(/^@/,'').toLowerCase();
+ if(!/^[a-z0-9_]{3,20}$/.test(username)){toast('اكتب Username صحيحاً من 3 إلى 20 حرفاً أو رقماً أو _');return}
+ await refresh();
+ if(!user){toast('سجّل الدخول للبحث عن المستخدمين.');show('auth');return}
+ location.href='public-profile.html?username='+encodeURIComponent(username);
+});
+
 $('#closeAuth').onclick=()=>show(null);$('#closeEditor').onclick=()=>show(null);
 $('#toggleAuth').onclick=()=>{authMode=authMode==='login'?'signup':'login';$('#resendConfirmation').classList.add('hidden');$('#authTitle').textContent=authMode==='login'?'حسابك، وهداياك':'أنشئ حساب Luvora';$('#authSubmit').textContent=authMode==='login'?'دخول':'إنشاء حساب';$('#toggleAuth').textContent=authMode==='login'?'ليس لديك حساب؟ أنشئ حسابًا':'لديك حساب؟ سجّل الدخول'};
 $('#authForm').onsubmit=async e=>{e.preventDefault();if(!requireConfig())return;let fd=new FormData(e.target),email=String(fd.get('email')||'').trim(),password=fd.get('password');const submit=$('#authSubmit');submit.disabled=true;submit.textContent='جارٍ المعالجة...';$('#authMsg').textContent='';$('#resendConfirmation').classList.add('hidden');try{let r=authMode==='login'?await db.auth.signInWithPassword({email,password}):await db.auth.signUp({email,password});if(r.error){$('#authMsg').textContent=r.error.message;return}if(authMode==='signup'&&r.data.user&&Array.isArray(r.data.user.identities)&&r.data.user.identities.length===0){pendingConfirmationEmail='';$('#authMsg').textContent='هذا البريد الإلكتروني مسجّل بالفعل. سجّل الدخول إلى حسابك أو استخدم بريدًا إلكترونيًا آخر.';return}if(authMode==='signup'&&!r.data.session){pendingConfirmationEmail=email;$('#authMsg').textContent='تم إنشاء الحساب. تحقق من بريدك الإلكتروني لتأكيده. إذا لم تصلك الرسالة، يمكنك طلب رابط جديد.';$('#resendConfirmation').classList.remove('hidden');return}pendingConfirmationEmail='';await refresh();toast('مرحبًا بك في Luvora');await openDashboard()}catch(err){$('#authMsg').textContent='حدث خطأ أثناء الاتصال: '+(err?.message||'حاول مجددًا')}finally{submit.disabled=false;submit.textContent=authMode==='login'?'دخول':'إنشاء حساب'}};
