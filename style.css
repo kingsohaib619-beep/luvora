@@ -98,3 +98,70 @@ html[dir="ltr"] .gift-signature{text-align:center}
   .template-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
   .links-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+
+/* Unified header controls: same size, color, and shape */
+.top nav{
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+.top nav #accountBtn,
+.top nav #linksNav,
+.top nav .language-picker{
+  box-sizing:border-box;
+  height:54px;
+  min-height:54px;
+  min-width:154px;
+  padding:0 18px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  border:1px solid #514454;
+  border-radius:16px;
+  background:#211b29;
+  color:#e5a0bd;
+  font:600 15px Tajawal,'DM Sans',sans-serif;
+  text-decoration:none;
+  white-space:nowrap;
+  transition:background .2s,border-color .2s,transform .2s;
+}
+.top nav .language-picker span{color:inherit;font-size:14px}
+.top nav .language-picker select{
+  width:auto;
+  max-width:110px;
+  min-width:0;
+  height:100%;
+  padding:0;
+  border:0;
+  outline:0;
+  background:transparent;
+  color:inherit;
+  font:inherit;
+  cursor:pointer;
+}
+.top nav .language-picker select option{background:#211b29;color:#fff}
+.top nav #accountBtn:hover,
+.top nav #linksNav:hover,
+.top nav .language-picker:hover{
+  background:#302437;
+  border-color:#d78ca8;
+  transform:translateY(-1px);
+}
+@media(max-width:800px){
+  .top nav{gap:7px;min-width:0}
+  .top nav #accountBtn,
+  .top nav #linksNav,
+  .top nav .language-picker{
+    min-width:0;
+    height:40px;
+    min-height:40px;
+    padding:0 9px;
+    border-radius:12px;
+    font-size:11px;
+  }
+  .top nav .language-picker span{display:none}
+  .top nav .language-picker select{max-width:76px;font-size:11px}
+  .top nav #linksNav{display:inline-flex!important}
+}
