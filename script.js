@@ -124,6 +124,7 @@ function translateTextNode(node,lang){
  else if(lang==="ar"&&reverse[trim])node.nodeValue=raw.replace(trim,reverse[trim]);
 }
 Object.assign(translations,{
+"ملفي الشخصي":"My Profile","مرحباً بك في Luvora":"Welcome to Luvora","أضف نبذة قصيرة تعرّف بك.":"Add a short bio about yourself.","تخصيص ملفك الشخصي":"Customize your profile","اجعل صفحتك تعكس شخصيتك.":"Make your profile reflect your personality.","كيف نعرض اسمك؟":"How should we display your name?","نبذة عنك":"About you","اكتب شيئاً جميلاً عنك...":"Write a little about yourself...","صورتك الشخصية":"Your profile picture","اختر صورة من جهازك.":"Choose a photo from your device.","حفظ الملف الشخصي ✦":"Save profile ✦","صفحتي وروابطي":"My links page","تسجيل الخروج":"Sign out","YOUR LUVORA PROFILE":"YOUR LUVORA PROFILE",
 "لا تُنسى.":"Unforgettable.","حوّل مشاعرك وصورك وأغنيتك المفضلة إلى تجربة رقمية شخصية تُهدى لمن تحب.":"Turn your feelings, photos, and favorite song into a personal digital experience for someone you love.",
 "قوالب":"Templates","هدية تصنع ذكرى":"A gift that makes a memory","A LITTLE MAGIC, MADE BY YOU":"A LITTLE MAGIC, MADE BY YOU",
 "THE GIFT COLLECTION":"THE GIFT COLLECTION","SIMPLE AS A SMILE":"SIMPLE AS A SMILE","YOUR CREATION":"YOUR CREATION",
