@@ -47,3 +47,10 @@ html[dir="ltr"] .gift-signature{text-align:center}
 .public-link.pill{border-radius:50px}.public-link.outline{background:transparent;border:2px solid currentColor}
 .public-links-card small{opacity:.65;font-size:10px;letter-spacing:1px}
 @media(max-width:600px){.links-fields{grid-template-columns:1fr}.link-edit-row{grid-template-columns:1fr}.links-editor{padding:15px}.links-editor-head{align-items:flex-start;flex-direction:column}}
+
+/* Keep the personal-links entry visible in the mobile header */
+@media(max-width:800px){
+  nav a#linksNav{display:inline-flex!important;align-items:center;white-space:nowrap;font-size:11px;padding:7px 9px;border:1px solid var(--line);border-radius:999px;color:var(--pink)}
+  .top nav{gap:7px}
+  .language-picker span{display:none}
+}
