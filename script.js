@@ -47,3 +47,98 @@ $('#zipTemplate').onsubmit=async e=>{e.preventDefault();if(!isAdmin)return toast
 async function showGift(slug){if(!db){toast('هذه الهدية تحتاج إعداد قاعدة البيانات.');return}let {data:g,error}=await db.rpc('get_public_gift',{p_slug:slug});if(error||!g){$('#home').innerHTML='<div class="auth-card"><h2>هذه الهدية غير متاحة</h2><p>تحقق من الرابط وحاول مجددًا.</p></div>';return}let t=allTemplates().find(x=>x.id===g.template_key)||allTemplates().find(x=>String(x.id)===String(g.template_id))||defaults[0];let accent=g.accent||t.accent;$('#home').innerHTML=`<article class="gift-preview luxury-gift theme-${esc(t.theme||'custom')} ${g.effects?'effects':''}" style="--gift-accent:${esc(accent)}"><div class="gift-frame"><div class="gift-topline">LUVORA · A GIFT MADE WITH LOVE</div><div class="gift-ornament">${esc(t.emoji||'✧')}</div><div class="gift-recipient">إلى ${esc(g.recipient)}</div><h2>${esc(g.title)}</h2><div class="gift-divider">✧</div><p>${esc(g.message)}</p><div class="gift-signature">بكل المحبة،<br><strong>${esc(g.sender||'شخص يحبك')}</strong></div><div class="media-gallery">${(g.media||[]).map(m=>m.type==='video'?`<video src="${esc(m.url)}" controls playsinline></video>`:`<img src="${esc(m.url)}" loading="lazy">`).join('')}</div>${g.music_url?`<audio controls loop src="${esc(g.music_url)}"></audio>`:''}</div></article>`;$('#templates').classList.add('hidden');$('#how').classList.add('hidden')}
 async function init(){if(db){await refresh();await loadTemplates();db.auth.onAuthStateChange(()=>refresh())}else renderTemplates();let slug=new URLSearchParams(location.search).get('gift');if(slug)await showGift(slug)}
 init();
+
+
+/* Arabic / English interface localization */
+(()=>{
+const translations={
+"القوالب":"Templates","كيف تعمل؟":"How it works?","اللغة":"Language","دخول / حسابي":"Sign in / My account",
+"اصنع هدية":"Create a gift","اصنع هديتك":"Create your gift","اكتشف القوالب":"Explore templates","اختر بداية الحكاية":"Choose the beginning of your story",
+"قوالب مصممة لتناسب كل شعور ومناسبة.":"Templates designed for every feeling and occasion.",
+"ثلاث خطوات، وذكرى تدوم":"Three steps, a memory that lasts","اختر التصميم":"Choose a design","ابدأ من قالب يناسب مناسبتك.":"Start with a template that suits your occasion.",
+"أضف لمستك":"Add your personal touch","صورك، رسالتك، موسيقاك وتفاصيلك.":"Your photos, message, music, and details.",
+"أرسل المفاجأة":"Send the surprise","شارك رابطًا خاصًا مع الشخص المقصود.":"Share a private link with someone special.",
+"اصنع هديتك":"Create your gift","إغلاق ×":"Close ×","اسم الشخص":"Recipient's name","اسمك":"Your name",
+"عنوان الهدية":"Gift title","رسالتك":"Your message","صور وفيديوهات":"Photos and videos","موسيقى خلفية (ملف صوتي)":"Background music (audio file)",
+"لون التصميم":"Design color","قلوب وتأثيرات متحركة":"Animated hearts and effects","حفظ وإنشاء الرابط ✦":"Save and create link ✦",
+"سجّل الدخول لحفظ الهدية على حسابك.":"Sign in to save your gift to your account.",
+"البريد الإلكتروني":"Email address","كلمة المرور":"Password","حسابك، وهداياك":"Your account and gifts",
+"ليس لديك حساب؟ أنشئ حسابًا":"Don't have an account? Sign up","لديك حساب؟ سجّل الدخول":"Already have an account? Sign in",
+"إعادة إرسال رابط التأكيد":"Resend confirmation link","لوحة هداياي":"My gifts","تسجيل الخروج":"Sign out",
+"لوحة الإدارة":"Admin dashboard","إنشاء قالب بصري":"Create a visual template","اسم القالب":"Template name","التصنيف":"Category",
+"حب":"Love","عيد ميلاد":"Birthday","صداقة":"Friendship","مناسبات":"Occasions","ذكريات":"Memories",
+"امتنان":"Gratitude","إنجاز":"Achievement","عائلة":"Family","مولود جديد":"New baby","ذكرى سنوية":"Anniversary",
+"تشجيع":"Encouragement","وصف قصير":"Short description","رمز تعبيري":"Emoji","نشر القالب":"Publish template",
+"رفع حزمة قالب ZIP":"Upload a ZIP template package",
+"ارفع ملف ZIP يحتوي على template.json مع بيانات القالب. ستُحفظ الحزمة للمراجعة قبل تفعيلها.":"Upload a ZIP file containing template.json with the template details. The package will be saved for review before activation.",
+"ملف القالب":"Template file","رفع الحزمة للمراجعة":"Submit package for review","القوالب المنشورة":"Published templates",
+"صُنعت لتبقى المشاعر قريبة.":"Made to keep feelings close.",
+"إلى شخص":"To someone","اكتب رسالتك لتظهر هنا...":"Your message will appear here...",
+"شخص مميز":"Someone special","شخص يحبك":"Someone who loves you","بكل المحبة،":"With love,",
+"تم إنشاء الحساب. تحقق من بريدك الإلكتروني لتأكيده. إذا لم تصلك الرسالة، يمكنك طلب رابط جديد.":"Your account has been created. Check your email to confirm it. If you don't receive the message, you can request a new link.",
+"هذا البريد الإلكتروني مسجّل بالفعل. سجّل الدخول إلى حسابك أو استخدم بريدًا إلكترونيًا آخر.":"This email is already registered. Sign in or use another email address.",
+"تعذر إرسال الرابط: ":"Unable to send the link: ","تم إرسال رابط تأكيد جديد. تحقق من صندوق الوارد والرسائل غير المرغوب فيها.":"A new confirmation link has been sent. Check your inbox and spam folder.",
+"جارٍ إرسال الرابط...":"Sending link...","يمكنك طلب رابط جديد بعد 45 ثانية":"You can request another link in 45 seconds",
+"جارٍ المعالجة...":"Processing...","أنشئ حساب Luvora":"Create your Luvora account","إنشاء حساب":"Create account","دخول":"Sign in",
+"مرحبًا بك في Luvora":"Welcome to Luvora","تم تسجيل الخروج":"You have signed out","تم حفظ الهدية ونسخ رابطها":"Gift saved and link copied",
+"سجّل الدخول أولًا لحفظ الهدية.":"Please sign in first to save your gift.",
+"تعذر الحفظ:":"Unable to save:","تم نسخ الرابط":"Link copied","هل تريد حذف هذه الهدية؟":"Do you want to delete this gift?",
+"لم تنشئ أي هدايا بعد.":"You haven't created any gifts yet.","هذه الخاصية للمدير فقط":"This feature is for administrators only",
+"تم نشر القالب":"Template published","لا توجد قوالب إضافية.":"No additional templates.",
+"تم رفع الحزمة وإرسالها للمراجعة":"Package uploaded and submitted for review","تعذر رفع القالب:":"Unable to upload template:",
+"يجب أن يحتوي ZIP على template.json":"The ZIP file must contain template.json","اسم القالب مفقود":"Template name is missing",
+"هذه الهدية تحتاج إعداد قاعدة البيانات.":"This gift requires database configuration.",
+"هذه الهدية غير متاحة":"This gift is unavailable","تحقق من الرابط وحاول مجددًا.":"Check the link and try again.",
+"لحظاتك، بتصميمك، وبرابطك الخاص":"Your moments, your design, your private link",
+"رسالة عشق ملكية":"A Royal Love Letter","رسالة رومانسية بلمسات ذهبية وورود ناعمة.":"A romantic letter with golden details and delicate roses.",
+"ليلة عيد الميلاد":"Birthday Night","احتفال أنيق بسماء ليلية ونجوم ذهبية.":"An elegant celebration beneath a night sky with golden stars.",
+"امتنان من القلب":"Gratitude from the Heart","بطاقة راقية تقول شكرًا بطريقة لا تُنسى.":"An elegant card that says thank you in an unforgettable way.",
+"وعد في منتصف الليل":"A Midnight Promise","حكاية هادئة بألوان الليل والفضة.":"A quiet story in midnight and silver tones.",
+"إنجاز يستحق الذهب":"A Golden Achievement","احتفل بالنجاح بتصميم ذهبي مهيب.":"Celebrate success with a majestic golden design.",
+"إلى أغلى قلب":"To the Dearest Heart","دفء وحنان في تصميم كريمي فاخر.":"Warmth and tenderness in a luxurious cream design.",
+"رفيق الدرب":"A Friend Along the Way","هدية أنيقة لصديق شاركك الطريق.":"An elegant gift for a friend who shared your journey.",
+"معرض الذكريات":"Memory Gallery","مساحة فنية تجمع الصور واللحظات.":"An artistic space for photos and moments.",
+"قدوم ملاك صغير":"A Little Angel Arrives","تهنئة رقيقة بألوان هادئة ونجوم صغيرة.":"A sweet greeting in soft colors and tiny stars.",
+"حكاية إلى الأبد":"A Story Forever","تصميم كلاسيكي يحكي قصة لا تنتهي.":"A classic design that tells an endless story.",
+"نور وبركة":"Light and Blessings","تهنئة مشرقة بزخارف هندسية راقية.":"A bright greeting with elegant geometric patterns.",
+"فخورون بك":"Proud of You","رسالة دعم أنيقة تليق بإنجازك.":"An elegant message of support worthy of your achievement.",
+"اكتشف التصميم ←":"Explore design ←","قالب مميز":"Special template",
+"إلى من تحب":"To someone you love","من...":"From...","أنت أجمل صدفة":"You're the loveliest coincidence",
+"بعض الأشخاص هدايا بحد ذاتهم.":"Some people are gifts themselves.",
+"إلى شخص يجعل العالم أجمل":"To someone who makes the world more beautiful",
+"أكمل إعداد Supabase أولًا من ملف config.js ثم أعد نشر الموقع.":"Configure Supabase in config.js first, then redeploy the website.",
+"هذه الهدية غير متاحة":"This gift is unavailable","نسخ الرابط":"Copy link","حذف":"Delete","إخفاء":"Hide","نشر":"Publish",
+"مخفي":"Hidden","منشور":"Published","ADMIN":"ADMIN","إلى ":"To "
+};
+const attrs=["placeholder","aria-label","title"];
+let current="ar";
+function translateTextNode(node,lang){
+ const raw=node.nodeValue,trim=raw.trim();if(!trim)return;
+ if(lang==="en"&&translations[trim])node.nodeValue=raw.replace(trim,translations[trim]);
+ else if(lang==="ar"&&reverse[trim])node.nodeValue=raw.replace(trim,reverse[trim]);
+}
+const reverse=Object.fromEntries(Object.entries(translations).map(([a,b])=>[b,a]));
+function walk(root,lang){
+ if(root.nodeType===Node.TEXT_NODE){translateTextNode(root,lang);return}
+ if(root.nodeType!==Node.ELEMENT_NODE)return;
+ if(root.matches?.("input,textarea") && root.value && root.dataset.originalValue===undefined)root.dataset.originalValue=root.value;
+ for(const attr of attrs){const val=root.getAttribute?.(attr);if(!val)continue;if(lang==="en"&&translations[val])root.setAttribute(attr,translations[val]);else if(lang==="ar"&&reverse[val])root.setAttribute(attr,reverse[val]);}
+ if(root.tagName==="OPTION"){const val=root.textContent.trim();if(lang==="en"&&translations[val])root.textContent=translations[val];else if(lang==="ar"&&reverse[val])root.textContent=reverse[val];}
+ for(const child of [...root.childNodes])walk(child,lang);
+}
+function applyLanguage(lang,save=true){
+ current=lang==="en"?"en":"ar";
+ document.documentElement.lang=current;document.documentElement.dir=current==="ar"?"rtl":"ltr";
+ document.body.classList.toggle("lang-en",current==="en");
+ walk(document.body,current);
+ const picker=document.getElementById("languageSelect");if(picker&&picker.value!==current)picker.value=current;
+ if(save)try{localStorage.setItem("luvora-language",current)}catch(e){}
+ document.title=current==="en"?"Luvora — A gift that makes a memory":"Luvora — هدية تصنع ذكرى";
+}
+const picker=document.getElementById("languageSelect");
+let saved="ar";try{saved=localStorage.getItem("luvora-language")||"ar"}catch(e){}
+if(picker)picker.addEventListener("change",()=>applyLanguage(picker.value));
+const observer=new MutationObserver(records=>{for(const r of records){if(r.type==="childList")r.addedNodes.forEach(n=>walk(n,current));else if(r.type==="characterData")translateTextNode(r.target,current)}});
+observer.observe(document.body,{childList:true,subtree:true,characterData:true});
+applyLanguage(saved,false);
+})();
