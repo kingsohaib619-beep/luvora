@@ -148,7 +148,7 @@ Object.assign(translations,{
 "صُنعت لتبقى المشاعر قريبة.":"Made to keep feelings close."
 });
 Object.assign(translations,{
-"صفحتي وروابطي":"My Links Page","أنشئ روابطك":"Create your links","MY PERSONAL SPACE":"MY PERSONAL SPACE","اجمع روابطك في صفحة واحدة أنيقة وشاركها مع الجميع.":"Collect your links on one elegant page and share it with everyone.",
+"صفحتي وروابطي":"My Links Page","الصورة الشخصية":"Profile picture","اختر صورة من معرضك — سيتم رفع الملف الأصلي دون ضغط أو تقليل الجودة.":"Choose an image from your gallery — the original file will be uploaded without compression or quality loss.","لم يتم اختيار صورة جديدة":"No new image selected","الصورة الحالية محفوظة":"Current image is saved","جاهزة للرفع: ":"Ready to upload: ","تم رفع الصورة الأصلية وحفظها بجودتها الكاملة":"Original image uploaded and saved at full quality","اختر صورة بصيغة JPG أو PNG أو WEBP أو GIF.":"Choose a JPG, PNG, WEBP, or GIF image.","حجم الصورة أكبر من الحد المسموح (50 ميغابايت).":"Image exceeds the 50 MB limit.","أنشئ روابطك":"Create your links","MY PERSONAL SPACE":"MY PERSONAL SPACE","اجمع روابطك في صفحة واحدة أنيقة وشاركها مع الجميع.":"Collect your links on one elegant page and share it with everyone.",
 "اسم المستخدم للرابط":"Page username","الاسم الظاهر":"Display name","نبذة قصيرة":"Short bio","اكتب نبذة عنك...":"Write a short bio...",
 "رابط الصورة الشخصية":"Profile image URL","لون/طابع الصفحة":"Page theme","ليلي":"Midnight","وردي":"Rose","محيطي":"Ocean","كريمي":"Cream",
 "شكل الأزرار":"Button style","مستدير":"Rounded","كبسولة":"Pill","إطار":"Outline","روابطك":"Your links","＋ إضافة رابط":"+ Add link",
