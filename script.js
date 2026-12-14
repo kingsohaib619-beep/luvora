@@ -147,7 +147,21 @@ Object.assign(translations,{
 "اختر بداية الحكاية":"Choose the beginning of your story",
 "صُنعت لتبقى المشاعر قريبة.":"Made to keep feelings close."
 });
-const reverse=Object.fromEntries(Object.entries(translations).map(([a,b])=>[b,a]));
+Object.assign(translations,{
+"صفحتي وروابطي":"My Links Page","MY PERSONAL SPACE":"MY PERSONAL SPACE","اجمع روابطك في صفحة واحدة أنيقة وشاركها مع الجميع.":"Collect your links on one elegant page and share it with everyone.",
+"اسم المستخدم للرابط":"Page username","الاسم الظاهر":"Display name","نبذة قصيرة":"Short bio","اكتب نبذة عنك...":"Write a short bio...",
+"رابط الصورة الشخصية":"Profile image URL","لون/طابع الصفحة":"Page theme","ليلي":"Midnight","وردي":"Rose","محيطي":"Ocean","كريمي":"Cream",
+"شكل الأزرار":"Button style","مستدير":"Rounded","كبسولة":"Pill","إطار":"Outline","روابطك":"Your links","＋ إضافة رابط":"+ Add link",
+"نشر الصفحة وجعلها متاحة للجميع":"Publish this page and make it public","حفظ التعديلات ✦":"Save changes ✦",
+"لم تُنشر الصفحة بعد":"Your page is not published yet","معاينة مباشرة":"Live preview","اسم الرابط":"Link title","حذف":"Delete",
+"سجّل الدخول أولاً لإنشاء صفحة الروابط.":"Sign in first to create your links page.",
+"اسم الرابط يجب أن يكون 3 إلى 30 حرفاً إنجليزياً أو رقماً أو شرطة.":"The page username must be 3–30 characters using English letters, numbers, or hyphens.",
+"تأكد من كتابة اسم صحيح ورابط يبدأ بـ https:// أو http:// لكل زر.":"Enter a title and a valid http:// or https:// URL for every link.",
+"تم حفظ ونشر صفحة الروابط!":"Your links page has been saved and published!","تم حفظ التعديلات كمسودة.":"Your changes have been saved as a draft.",
+"تعذر تحميل صفحة الروابط: ":"Could not load your links page: ","تعذر الحفظ: ":"Could not save: ",
+"الصفحة غير متاحة":"This page is unavailable","تحقق من الرابط وحاول مجدداً.":"Check the link and try again."
+});
+\nconst reverse=Object.fromEntries(Object.entries(translations).map(([a,b])=>[b,a]));
 function walk(root,lang){
  if(root.nodeType===Node.TEXT_NODE){translateTextNode(root,lang);return}
  if(root.nodeType!==Node.ELEMENT_NODE)return;
