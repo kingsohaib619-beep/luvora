@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#17131d"><title>بروفايلي — Luvora</title><link rel="stylesheet" href="style.css"></head>
+<body><div class="bg-orb orb1"></div><div class="bg-orb orb2"></div>
+<header class="top"><a class="brand" href="index.html">luv<span>o</span>ra</a><nav><a class="ghost" href="index.html">الصفحة الرئيسية</a><button class="ghost" id="profileSignOutPage" type="button">تسجيل الخروج</button></nav></header>
+<main id="profilePage" class="section panel">
+<div class="section-head"><div><span class="eyebrow">YOUR LUVORA PROFILE</span><h2>بروفايلي</h2><p>مساحتك الشخصية في Luvora</p></div><a class="btn secondary" href="index.html">← العودة للرئيسية</a></div>
+<div class="profile-card" id="profileCard">
+<div class="profile-cover"><span class="eyebrow">YOUR LUVORA PROFILE</span><span class="profile-spark">✦</span></div>
+<div class="profile-main"><div class="profile-avatar-wrap"><img id="profileAvatar" alt="الصورة الشخصية" class="hidden"><img id="profileAvatarDefault" class="profile-avatar-default hidden" alt="الصورة الافتراضية"><span id="profileAvatarFallback">♡</span></div><div class="profile-identity"><h3 id="profileDisplayName">مرحباً بك في Luvora</h3><p id="profileEmail" class="muted"></p><p id="profileBio" class="profile-bio">أضف نبذة قصيرة تعرّف بك.</p></div></div>
+<form id="profileForm" class="profile-form"><div class="profile-form-head"><div><h3>تخصيص ملفك الشخصي</h3><p class="muted small">اجعل صفحتك تعكس شخصيتك.</p></div></div>
+<div class="profile-form-grid"><label>اسم العرض<input name="display_name" maxlength="60" placeholder="كيف نعرض اسمك؟"></label><label>الجنس<select name="gender" id="profileGender"><option value="">اختر الجنس</option><option value="male">ذكر</option><option value="female">أنثى</option></select></label><label>نبذة عنك<textarea name="bio" rows="2" maxlength="180" placeholder="اكتب شيئاً جميلاً عنك..."></textarea></label><label>صورتك الشخصية<input name="avatar_file" id="profileAvatarFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif"><small class="muted">اختر صورة من جهازك.</small></label></div>
+<button class="btn" type="submit" id="saveProfile">حفظ الملف الشخصي ✦</button><p id="profileStatus" class="muted small" role="status"></p></form>
+<div class="profile-quick-actions"><a class="ghost" href="index.html#links">صفحتي وروابطي</a></div></div>
+</main><footer><a class="brand" href="index.html">luv<span>o</span>ra</a><p>صُنعت لتبقى المشاعر قريبة.</p><small>© 2026 Luvora</small></footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="profile-page.js"></script></body></html>
