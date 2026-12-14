@@ -117,6 +117,36 @@ function translateTextNode(node,lang){
  if(lang==="en"&&translations[trim])node.nodeValue=raw.replace(trim,translations[trim]);
  else if(lang==="ar"&&reverse[trim])node.nodeValue=raw.replace(trim,reverse[trim]);
 }
+Object.assign(translations,{
+"لا تُنسى.":"Unforgettable.","حوّل مشاعرك وصورك وأغنيتك المفضلة إلى تجربة رقمية شخصية تُهدى لمن تحب.":"Turn your feelings, photos, and favorite song into a personal digital experience for someone you love.",
+"قوالب":"Templates","هدية تصنع ذكرى":"A gift that makes a memory","A LITTLE MAGIC, MADE BY YOU":"A LITTLE MAGIC, MADE BY YOU",
+"THE GIFT COLLECTION":"THE GIFT COLLECTION","SIMPLE AS A SMILE":"SIMPLE AS A SMILE","YOUR CREATION":"YOUR CREATION",
+"LIVE PREVIEW":"LIVE PREVIEW","FOR SOMEONE SPECIAL":"FOR SOMEONE SPECIAL","with love":"with love",
+"لحظاتك، بتصميمك، وبرابطك الخاص":"Your moments, your design, your private link",
+"رسالة عشق ملكية":"A Royal Love Letter","رسالة رومانسية بلمسات ذهبية وورود ناعمة.":"A romantic letter with golden details and delicate roses.",
+"ليلة عيد الميلاد":"Birthday Night","احتفال أنيق بسماء ليلية ونجوم ذهبية.":"An elegant celebration beneath a night sky with golden stars.",
+"امتنان من القلب":"Gratitude from the Heart","بطاقة راقية تقول شكرًا بطريقة لا تُنسى.":"An elegant card that says thank you in an unforgettable way.",
+"وعد في منتصف الليل":"A Midnight Promise","حكاية هادئة بألوان الليل والفضة.":"A quiet story in midnight and silver tones.",
+"إنجاز يستحق الذهب":"A Golden Achievement","احتفل بالنجاح بتصميم ذهبي مهيب.":"Celebrate success with a majestic golden design.",
+"إلى أغلى قلب":"To the Dearest Heart","دفء وحنان في تصميم كريمي فاخر.":"Warmth and tenderness in a luxurious cream design.",
+"رفيق الدرب":"A Friend Along the Way","هدية أنيقة لصديق شاركك الطريق.":"An elegant gift for a friend who shared your journey.",
+"معرض الذكريات":"Memory Gallery","مساحة فنية تجمع الصور واللحظات.":"An artistic space for photos and moments.",
+"قدوم ملاك صغير":"A Little Angel Arrives","تهنئة رقيقة بألوان هادئة ونجوم صغيرة.":"A sweet greeting in soft colors and tiny stars.",
+"حكاية إلى الأبد":"A Story Forever","تصميم كلاسيكي يحكي قصة لا تنتهي.":"A classic design that tells an endless story.",
+"نور وبركة":"Light and Blessings","تهنئة مشرقة بزخارف هندسية راقية.":"A bright greeting with elegant geometric patterns.",
+"فخورون بك":"Proud of You","رسالة دعم أنيقة تليق بإنجازك.":"An elegant message of support worthy of your achievement.",
+"العربية":"Arabic","English":"English",
+"البريد الإلكتروني":"Email address","كلمة المرور":"Password",
+"اسم الشخص":"Recipient's name","اسمك":"Your name","عنوان الهدية":"Gift title","رسالتك":"Your message",
+"صور وفيديوهات":"Photos and videos","موسيقى خلفية (ملف صوتي)":"Background music (audio file)",
+"لون التصميم":"Design color","إغلاق ×":"Close ×",
+"اكتب شيئًا من القلب...":"Write something from the heart...",
+"إلى شخص يجعل العالم أجمل":"To someone who makes the world more beautiful",
+"بعض الأشخاص هدايا بحد ذاتهم.":"Some people are gifts themselves.",
+"قوالب مصممة لتناسب كل شعور ومناسبة.":"Templates designed for every feeling and occasion.",
+"اختر بداية الحكاية":"Choose the beginning of your story",
+"صُنعت لتبقى المشاعر قريبة.":"Made to keep feelings close."
+});
 const reverse=Object.fromEntries(Object.entries(translations).map(([a,b])=>[b,a]));
 function walk(root,lang){
  if(root.nodeType===Node.TEXT_NODE){translateTextNode(root,lang);return}
