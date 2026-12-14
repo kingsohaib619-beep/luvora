@@ -11,3 +11,16 @@
 .theme-birthday .gift-frame{background:radial-gradient(circle at 20% 20%,#d8ad7030 0 2px,transparent 3px),radial-gradient(circle at 80% 30%,#d8ad7030 0 2px,transparent 3px),linear-gradient(160deg,#171a2b,#292034)}.theme-midnight .gift-frame{background:radial-gradient(ellipse at 50% 0%,#56658a55,transparent 65%),#111827}.theme-achievement .gift-frame{background:linear-gradient(145deg,#292115,#17140e)}.theme-gratitude .gift-frame{background:linear-gradient(145deg,#302b22,#1d1b18)}.theme-heart .gift-frame{background:linear-gradient(145deg,#3a2526,#21191c)}.theme-friend .gift-frame{background:linear-gradient(145deg,#20302c,#171f1d)}.theme-gallery .gift-frame{background:linear-gradient(145deg,#30271f,#1d1a18)}.theme-baby .gift-frame{background:linear-gradient(145deg,#26313a,#1b2229)}.theme-forever .gift-frame{background:linear-gradient(145deg,#35271f,#1e1918)}.theme-blessing .gift-frame{background:linear-gradient(145deg,#302a1c,#1d1a14)}.theme-pride .gift-frame{background:linear-gradient(145deg,#273027,#191f19)}
 .theme-birthday .gift-ornament{animation:luxuryTwinkle 3s ease-in-out infinite}@keyframes luxuryTwinkle{0%,100%{opacity:.65;transform:scale(.96)}50%{opacity:1;transform:scale(1.08)}}
 @media(max-width:600px){.luxury-gift{padding:9px;min-height:390px}.gift-frame{padding:24px 16px;min-height:365px}.luxury-tile{min-height:210px}}
+
+
+/* Language selector and English layout */
+.language-picker{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:12px}
+.language-picker select{background:#211b29;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:8px 10px;font:500 12px 'DM Sans',Tajawal;cursor:pointer}
+html[dir="ltr"] body{font-family:'DM Sans',Tajawal,sans-serif}
+html[dir="ltr"] .steps{text-align:left}
+html[dir="ltr"] .gift-divider:before{margin-right:8px}
+html[dir="ltr"] .gift-divider:after{margin-left:8px}
+html[dir="ltr"] .hero-copy,html[dir="ltr"] .section-head,html[dir="ltr"] .form-card,html[dir="ltr"] .auth-card{text-align:left}
+html[dir="ltr"] .form-card label,html[dir="ltr"] .auth-card label{align-items:stretch}
+html[dir="ltr"] .gift-signature{text-align:center}
+@media(max-width:800px){.language-picker{font-size:11px}.language-picker select{padding:7px 8px}}
