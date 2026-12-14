@@ -232,3 +232,37 @@ html[dir="ltr"] .gift-signature{text-align:center}
 .profile-form-grid select{width:100%;box-sizing:border-box;background:#17131d;color:#fff;border:1px solid #514454;border-radius:11px;padding:12px;font:14px Tajawal}
 .profile-form-grid{grid-template-columns:1fr 1fr 1.2fr 1fr}
 @media(max-width:700px){.profile-form-grid{grid-template-columns:1fr}}
+
+/* Full-width standalone profile page */
+#profilePage.section{
+  width:100%;
+  max-width:none;
+  min-height:calc(100vh - 76px);
+  margin:0;
+  padding:clamp(22px,4vw,58px) clamp(14px,3.5vw,56px);
+}
+#profilePage>.section-head{
+  width:100%;
+  max-width:none;
+  margin:0 0 30px;
+}
+#profilePage .profile-card{
+  width:100%;
+  max-width:none;
+  margin:0 auto 30px;
+}
+.profile-edit-trigger{
+  display:flex;
+  justify-content:flex-start;
+  padding:0 26px 24px;
+}
+.profile-edit-trigger .btn{min-width:190px}
+#profilePage .profile-form[hidden],
+#profilePage .profile-form.hidden{display:none!important}
+@media(max-width:700px){
+  #profilePage.section{min-height:calc(100vh - 66px);padding:26px 12px}
+  #profilePage>.section-head{margin-bottom:22px}
+  #profilePage .profile-card{border-radius:22px}
+  .profile-edit-trigger{padding:0 12px 17px}
+  .profile-edit-trigger .btn{width:100%}
+}
