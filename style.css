@@ -266,3 +266,53 @@ html[dir="ltr"] .gift-signature{text-align:center}
   .profile-edit-trigger{padding:0 12px 17px}
   .profile-edit-trigger .btn{width:100%}
 }
+
+/* Profile header: home and sign-out controls match the main toolbar */
+.profile-header-actions{
+  display:flex;
+  align-items:center;
+  justify-content:flex-start;
+  gap:10px;
+  flex-wrap:nowrap;
+}
+.top nav.profile-header-actions #profileHomeLink,
+.top nav.profile-header-actions #profileSignOutPage{
+  box-sizing:border-box;
+  width:154px;
+  min-width:154px;
+  height:54px;
+  min-height:54px;
+  padding:0 14px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  border:1px solid #514454;
+  border-radius:16px;
+  background:#211b29;
+  color:#e5a0bd;
+  font:600 15px Tajawal,'DM Sans',sans-serif;
+  line-height:1.2;
+  text-decoration:none;
+  white-space:nowrap;
+  cursor:pointer;
+  transition:background .2s,border-color .2s,transform .2s;
+}
+.top nav.profile-header-actions #profileHomeLink:hover,
+.top nav.profile-header-actions #profileSignOutPage:hover{
+  background:#302437;
+  border-color:#d78ca8;
+  transform:translateY(-1px);
+}
+@media(max-width:800px){
+  .top nav.profile-header-actions{gap:7px}
+  .top nav.profile-header-actions #profileHomeLink,
+  .top nav.profile-header-actions #profileSignOutPage{
+    width:108px;
+    min-width:108px;
+    height:40px;
+    min-height:40px;
+    padding:0 6px;
+    border-radius:12px;
+    font-size:11px;
+  }
+}
