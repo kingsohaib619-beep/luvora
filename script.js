@@ -161,7 +161,8 @@ Object.assign(translations,{
 "تعذر تحميل صفحة الروابط: ":"Could not load your links page: ","تعذر الحفظ: ":"Could not save: ",
 "الصفحة غير متاحة":"This page is unavailable","تحقق من الرابط وحاول مجدداً.":"Check the link and try again."
 });
-\nconst reverse=Object.fromEntries(Object.entries(translations).map(([a,b])=>[b,a]));
+
+const reverse=Object.fromEntries(Object.entries(translations).map(([a,b])=>[b,a]));
 function walk(root,lang){
  if(root.nodeType===Node.TEXT_NODE){translateTextNode(root,lang);return}
  if(root.nodeType!==Node.ELEMENT_NODE)return;
