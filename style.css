@@ -54,3 +54,47 @@ html[dir="ltr"] .gift-signature{text-align:center}
   .top nav{gap:7px}
   .language-picker span{display:none}
 }
+
+
+/* Desktop layout: wider, balanced, and contained without changing mobile rules */
+@media (min-width:801px){
+  .top{padding-inline:clamp(28px,6vw,100px);gap:24px}
+  nav{gap:clamp(16px,2vw,30px)}
+  .hero{width:100%;max-width:1480px;margin-inline:auto;padding:clamp(76px,7vw,110px) clamp(42px,8vw,120px);gap:clamp(48px,6vw,100px)}
+  .hero-copy{max-width:650px}
+  .hero-art{min-height:440px}
+  .art-card{width:320px;height:400px;padding:40px}
+  .section{padding:clamp(76px,6vw,100px) clamp(36px,8vw,120px)}
+  .section>*,.section-head{max-width:1280px;margin-left:auto;margin-right:auto}
+  .section-head{margin-bottom:36px}
+  .template-grid{max-width:1280px;margin-inline:auto;gap:20px}
+  .luxury-tile{min-height:245px;padding:26px}
+  .steps{max-width:1120px;margin:42px auto 0;gap:22px}
+  .steps article{padding:30px}
+  .editor-grid{max-width:1280px;margin-inline:auto;grid-template-columns:minmax(0,1.05fr) minmax(380px,.95fr);gap:30px;align-items:start}
+  .form-card,.auth-card{padding:30px}
+  .preview-wrap{position:sticky;top:100px}
+  .gift-list{max-width:1100px;margin-inline:auto}
+  .admin-grid{max-width:1180px;margin-inline:auto;gap:22px}
+  .links-editor{max-width:1180px;margin-inline:auto;padding:30px}
+  .links-fields{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+  .link-edit-row{grid-template-columns:minmax(160px,.8fr) minmax(260px,2fr) auto;max-width:900px}
+  .links-preview-wrap{padding-top:28px}
+  .public-links-card{width:min(100%,460px);padding:40px 32px}
+  footer{padding:55px 8%}
+}
+@media (min-width:1200px){
+  .template-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:22px}
+  .template{min-height:220px;padding:26px}
+  .luxury-tile{min-height:250px}
+  .section-head p{font-size:16px}
+}
+@media (min-width:801px) and (max-width:1050px){
+  .top{padding-inline:28px}
+  nav{gap:14px}
+  nav a{font-size:13px}
+  .hero{padding-inline:5%;gap:30px}
+  .section{padding-inline:5%}
+  .template-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .links-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
