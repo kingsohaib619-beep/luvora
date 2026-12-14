@@ -33,7 +33,8 @@ set search_path = public
 as $$
 begin
   if new.username is null or btrim(new.username) = '' then
-    new.username := 'luv_' || substr(replace(new.id::text, '-', ''), 1, 12);
+    select nullif(raw_user_meta_data->>'username','') into new.username from auth.users where id = new.id;
+    if new.username is null then new.username := 'luv_' || substr(replace(new.id::text, '-', ''), 1, 12); end if;
   end if;
   return new;
 end;
