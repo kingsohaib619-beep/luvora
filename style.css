@@ -24,3 +24,26 @@ html[dir="ltr"] .hero-copy,html[dir="ltr"] .section-head,html[dir="ltr"] .form-c
 html[dir="ltr"] .form-card label,html[dir="ltr"] .auth-card label{align-items:stretch}
 html[dir="ltr"] .gift-signature{text-align:center}
 @media(max-width:800px){.language-picker{font-size:11px}.language-picker select{padding:7px 8px}}
+
+/* Personal link pages */
+.links-editor{display:grid;gap:18px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px}
+.links-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.links-fields label{display:flex;flex-direction:column;gap:7px;color:#e8dce6;font-size:14px}
+.links-fields input,.links-fields textarea,.links-fields select,.link-edit-row input{width:100%;background:#17131d;color:white;border:1px solid var(--line);border-radius:10px;padding:12px;font:14px Tajawal}
+.links-editor-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.link-edit-row{display:grid;grid-template-columns:1fr 2fr auto;gap:9px;margin:10px 0}
+.links-preview-wrap{border-top:1px solid var(--line);padding-top:20px;text-align:center}
+.public-links-card{width:min(100%,420px);margin:0 auto;padding:34px 25px 24px;border-radius:24px;text-align:center;min-height:400px;color:#fff;box-shadow:0 24px 70px #0005;background:linear-gradient(145deg,#171827,#29243b)}
+.links-theme-rose{background:radial-gradient(circle at top,#874d6b,#281b2a 68%)}
+.links-theme-ocean{background:radial-gradient(circle at top,#346b82,#142733 68%)}
+.links-theme-cream{background:radial-gradient(circle at top,#e9d7b7,#65513e 68%);color:#30271f}
+.links-avatar{width:86px;height:86px;margin:0 auto 15px;border-radius:50%;display:grid;place-items:center;background:#ffffff20;border:1px solid #ffffff55;font-size:34px;overflow:hidden}
+.links-avatar img{width:100%;height:100%;object-fit:cover}
+.public-links-card h2{margin:8px 0;font-size:25px}
+.links-bio{color:inherit;opacity:.8;line-height:1.7;white-space:pre-wrap}
+.public-link-list{display:grid;gap:11px;margin:25px 0}
+.public-link{display:block;padding:14px 16px;text-decoration:none;color:inherit;background:#ffffff18;border:1px solid #ffffff38;border-radius:13px;transition:transform .2s,background .2s;font-weight:700}
+.public-link:hover{transform:translateY(-2px);background:#ffffff2c}
+.public-link.pill{border-radius:50px}.public-link.outline{background:transparent;border:2px solid currentColor}
+.public-links-card small{opacity:.65;font-size:10px;letter-spacing:1px}
+@media(max-width:600px){.links-fields{grid-template-columns:1fr}.link-edit-row{grid-template-columns:1fr}.links-editor{padding:15px}.links-editor-head{align-items:flex-start;flex-direction:column}}
