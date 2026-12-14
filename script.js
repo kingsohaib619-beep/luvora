@@ -148,7 +148,7 @@ Object.assign(translations,{
 "صُنعت لتبقى المشاعر قريبة.":"Made to keep feelings close."
 });
 Object.assign(translations,{
-"صفحتي وروابطي":"My Links Page","MY PERSONAL SPACE":"MY PERSONAL SPACE","اجمع روابطك في صفحة واحدة أنيقة وشاركها مع الجميع.":"Collect your links on one elegant page and share it with everyone.",
+"صفحتي وروابطي":"My Links Page","أنشئ روابطك":"Create your links","MY PERSONAL SPACE":"MY PERSONAL SPACE","اجمع روابطك في صفحة واحدة أنيقة وشاركها مع الجميع.":"Collect your links on one elegant page and share it with everyone.",
 "اسم المستخدم للرابط":"Page username","الاسم الظاهر":"Display name","نبذة قصيرة":"Short bio","اكتب نبذة عنك...":"Write a short bio...",
 "رابط الصورة الشخصية":"Profile image URL","لون/طابع الصفحة":"Page theme","ليلي":"Midnight","وردي":"Rose","محيطي":"Ocean","كريمي":"Cream",
 "شكل الأزرار":"Button style","مستدير":"Rounded","كبسولة":"Pill","إطار":"Outline","روابطك":"Your links","＋ إضافة رابط":"+ Add link",
