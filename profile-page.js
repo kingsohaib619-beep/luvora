@@ -1,11 +1,123 @@
-const $=s=>document.querySelector(s);const cfg=window.LUVORA_CONFIG||{};const configured=cfg.SUPABASE_URL?.startsWith('https://')&&cfg.SUPABASE_ANON_KEY&&!cfg.SUPABASE_ANON_KEY.startsWith('YOUR_');const db=configured?window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY):null;let user=null,currentProfile=null,avatarFile=null,coverFile=null;
+const $=s=>document.querySelector(s);
+const cfg=window.LUVORA_CONFIG||{};
+const configured=cfg.SUPABASE_URL?.startsWith('https://')&&cfg.SUPABASE_ANON_KEY&&!cfg.SUPABASE_ANON_KEY.startsWith('YOUR_');
+const db=configured?window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY):null;
+let user=null,currentProfile=null,avatarFile=null,coverFile=null,removeAvatar=false,removeCover=false;
 const status=m=>$('#profileStatus').textContent=m;
-async function init(){if(!db){status('تعذر الاتصال بالخدمة. تحقق من إعداد Supabase.');return}const {data,error}=await db.auth.getUser();if(error||!data.user){location.replace('index.html');return}user=data.user;const {data:p,error:pe}=await db.from('profiles').select('display_name,bio,avatar_url,gender,cover_url,username').eq('id',user.id).maybeSingle();if(pe){status('تعذر تحميل الملف الشخصي: '+pe.message);return}currentProfile=p||{};if(!currentProfile.username){const base=(user.email?.split('@')[0]||'member').toLowerCase().replace(/[^a-z0-9_]/g,'').slice(0,12)||'member';currentProfile.username=base+'_'+user.id.replace(/-/g,'').slice(0,6);const {error:ue}=await db.from('profiles').update({username:currentProfile.username}).eq('id',user.id);if(ue)status('تعذر إعداد اسم المستخدم: '+ue.message)}render()}
-function render(){const p=currentProfile||{};const cover=$('#profileCover'),coverImage=$('#profileCoverImage');if(p.cover_url){coverImage.src=p.cover_url;coverImage.classList.remove('hidden')}else{coverImage.removeAttribute('src');coverImage.classList.add('hidden')}cover.classList.toggle('has-cover',!!p.cover_url);$('#profileDisplayName').textContent=p.display_name||user?.user_metadata?.display_name||user?.email?.split('@')[0]||'عضو Luvora';$('#profileEmail').textContent=user?.email||'';$('#profileUsername').textContent='@'+(p.username||'');$('#profileBio').textContent=p.bio||'أضف نبذة قصيرة تعرّف بك.';const img=$('#profileAvatar'),fallback=$('#profileAvatarDefault'),symbol=$('#profileAvatarFallback');if(p.avatar_url){img.src=p.avatar_url;img.classList.remove('hidden');fallback.classList.add('hidden');symbol.classList.add('hidden')}else{img.classList.add('hidden');fallback.src=p.gender==='female'?'assets/avatar-default-female.svg':'assets/avatar-default-male.svg';fallback.classList.toggle('hidden',!p.gender);symbol.classList.toggle('hidden',!!p.gender)}const f=$('#profileForm');f.elements.display_name.value=p.display_name||'';f.elements.username.value=p.username||'';f.elements.bio.value=p.bio||'';f.elements.gender.value=p.gender||'';f.elements.avatar_file.value='';f.elements.cover_file.value=''}
-$('#toggleProfileEdit').onclick=()=>{const form=$('#profileForm'),button=$('#toggleProfileEdit'),opening=form.classList.contains('hidden');form.classList.toggle('hidden',!opening);button.setAttribute('aria-expanded',String(opening));button.textContent=opening?'إخفاء التخصيص':'✎ تخصيص الملف الشخصي';if(opening)form.scrollIntoView({behavior:'smooth',block:'start'})};
-$('#profileAvatarFile').onchange=e=>{avatarFile=e.target.files?.[0]||null;if(avatarFile){const url=URL.createObjectURL(avatarFile);$('#profileAvatar').src=url;$('#profileAvatar').classList.remove('hidden');$('#profileAvatarDefault').classList.add('hidden');$('#profileAvatarFallback').classList.add('hidden')}};
-$('#profileCoverFile').onchange=e=>{coverFile=e.target.files?.[0]||null;if(coverFile){const url=URL.createObjectURL(coverFile);$('#profileCoverImage').src=url;$('#profileCoverImage').classList.remove('hidden');$('#profileCover').classList.add('has-cover')}};
-
-$('#profileGender').onchange=e=>{if(!currentProfile?.avatar_url&&!avatarFile){$('#profileAvatarDefault').src=e.target.value==='female'?'assets/avatar-default-female.svg':'assets/avatar-default-male.svg';$('#profileAvatarDefault').classList.toggle('hidden',!e.target.value);$('#profileAvatarFallback').classList.toggle('hidden',!!e.target.value)}};
-$('#profileForm').onsubmit=async e=>{e.preventDefault();const b=$('#saveProfile');b.disabled=true;status('جارٍ حفظ التغييرات...');try{let avatarUrl=currentProfile?.avatar_url||null,coverUrl=currentProfile?.cover_url||null;if(avatarFile){if(!['image/jpeg','image/png','image/webp','image/gif'].includes(avatarFile.type))throw Error('اختر صورة JPG أو PNG أو WEBP أو GIF.');if(avatarFile.size>50*1024*1024)throw Error('حجم الصورة يتجاوز 50 ميغابايت.');const ext=avatarFile.name.split('.').pop().toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';const path=user.id+'/profile/avatar-'+Date.now()+'-'+crypto.randomUUID()+'.'+ext;const {data:up,error:ue}=await db.storage.from('gift-media').upload(path,avatarFile,{upsert:false,cacheControl:'31536000',contentType:avatarFile.type});if(ue)throw ue;avatarUrl=db.storage.from('gift-media').getPublicUrl(up.path).data.publicUrl}if(coverFile){if(!['image/jpeg','image/png','image/webp','image/gif'].includes(coverFile.type))throw Error('اختر صورة غلاف بصيغة JPG أو PNG أو WEBP أو GIF.');if(coverFile.size>50*1024*1024)throw Error('حجم صورة الغلاف يتجاوز 50 ميغابايت.');const ext=coverFile.name.split('.').pop().toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';const path=user.id+'/profile/cover-'+Date.now()+'-'+crypto.randomUUID()+'.'+ext;const {data:up,error:ue}=await db.storage.from('gift-media').upload(path,coverFile,{upsert:false,cacheControl:'31536000',contentType:coverFile.type});if(ue)throw ue;coverUrl=db.storage.from('gift-media').getPublicUrl(up.path).data.publicUrl}const username=e.target.elements.username.value.trim().toLowerCase();if(!/^[a-z0-9_]{3,20}$/.test(username))throw Error('Username يجب أن يكون من 3 إلى 20 حرفاً إنجليزياً أو رقماً أو _');const payload={username,display_name:e.target.elements.display_name.value.trim(),bio:e.target.elements.bio.value.trim(),gender:e.target.elements.gender.value||null,avatar_url:avatarUrl,cover_url:coverUrl,updated_at:new Date().toISOString()};const {error}=await db.from('profiles').update(payload).eq('id',user.id);if(error)throw error;currentProfile={...currentProfile,...payload};avatarFile=null;coverFile=null;render();status('تم حفظ ملفك الشخصي بنجاح ✦')}catch(err){status('تعذر الحفظ: '+err.message)}finally{b.disabled=false}};
-$('#profileSignOutPage').onclick=async()=>{const en=localStorage.getItem('luvora-language')==='en';if(!confirm(en?'Are you sure you want to sign out?':'هل أنت متأكد أنك تريد تسجيل الخروج؟'))return;if(db)await db.auth.signOut();location.replace('index.html')};init();
+const imageTypes=['image/jpeg','image/png','image/webp','image/gif'];
+function renderAvatar(url,gender){
+ const img=$('#profileAvatar'),fallback=$('#profileAvatarDefault'),symbol=$('#profileAvatarFallback');
+ if(url){img.src=url;img.classList.remove('hidden');fallback.classList.add('hidden');symbol.classList.add('hidden')}
+ else{img.removeAttribute('src');img.classList.add('hidden');fallback.src=gender==='female'?'assets/avatar-default-female.svg':'assets/avatar-default-male.svg';fallback.classList.toggle('hidden',!gender);symbol.classList.toggle('hidden',!!gender)}
+}
+function render(){
+ const p=currentProfile||{},cover=$('#profileCover'),coverImage=$('#profileCoverImage');
+ if(p.cover_url){coverImage.src=p.cover_url;coverImage.classList.remove('hidden')}else{coverImage.removeAttribute('src');coverImage.classList.add('hidden')}
+ cover.classList.toggle('has-cover',!!p.cover_url);
+ $('#profileDisplayName').textContent=p.display_name||user?.user_metadata?.display_name||user?.email?.split('@')[0]||'عضو Luvora';
+ $('#profileEmail').textContent=user?.email||'';
+ $('#profileUsername').textContent='@'+(p.username||'');
+ $('#profileBio').textContent=p.bio||'أضف نبذة قصيرة تعرّف بك.';
+ renderAvatar(p.avatar_url,p.gender);
+ const f=$('#profileForm');
+ f.elements.display_name.value=p.display_name||'';
+ f.elements.username.value=p.username||'';
+ f.elements.bio.value=p.bio||'';
+ f.elements.gender.value=p.gender||'';
+ f.elements.avatar_file.value='';
+ f.elements.cover_file.value='';
+ $('#removeAvatarBtn').disabled=!p.avatar_url;
+ $('#removeCoverBtn').disabled=!p.cover_url;
+}
+async function init(){
+ if(!db){status('تعذر الاتصال بالخدمة. تحقق من إعداد Supabase.');return}
+ const {data,error}=await db.auth.getUser();
+ if(error||!data.user){location.replace('index.html');return}
+ user=data.user;
+ const {data:p,error:pe}=await db.from('profiles').select('display_name,bio,avatar_url,gender,cover_url,username').eq('id',user.id).maybeSingle();
+ if(pe){status('تعذر تحميل الملف الشخصي: '+pe.message);return}
+ currentProfile=p||{};
+ if(!currentProfile.username){const base=(user.email?.split('@')[0]||'member').toLowerCase().replace(/[^a-z0-9_]/g,'').slice(0,12)||'member';currentProfile.username=base+'_'+user.id.replace(/-/g,'').slice(0,6);const {error:ue}=await db.from('profiles').update({username:currentProfile.username}).eq('id',user.id);if(ue)status('تعذر إعداد اسم المستخدم: '+ue.message)}
+ render();
+}
+$('#toggleProfileEdit').onclick=()=>{
+ const form=$('#profileForm'),button=$('#toggleProfileEdit'),opening=form.classList.contains('hidden');
+ form.classList.toggle('hidden',!opening);button.setAttribute('aria-expanded',String(opening));
+ button.textContent=opening?'إخفاء التخصيص':'✎ تخصيص الملف الشخصي';
+ if(opening)form.scrollIntoView({behavior:'smooth',block:'start'});
+};
+$('#profileAvatarFile').onchange=e=>{
+ avatarFile=e.target.files?.[0]||null;removeAvatar=false;
+ if(avatarFile){const url=URL.createObjectURL(avatarFile);renderAvatar(url,currentProfile?.gender)}
+ $('#removeAvatarBtn').disabled=!(avatarFile||currentProfile?.avatar_url);
+};
+$('#profileCoverFile').onchange=e=>{
+ coverFile=e.target.files?.[0]||null;removeCover=false;
+ if(coverFile){const url=URL.createObjectURL(coverFile);$('#profileCoverImage').src=url;$('#profileCoverImage').classList.remove('hidden');$('#profileCover').classList.add('has-cover')}
+ $('#removeCoverBtn').disabled=!(coverFile||currentProfile?.cover_url);
+};
+$('#removeAvatarBtn').onclick=()=>{
+ avatarFile=null;$('#profileAvatarFile').value='';removeAvatar=true;
+ renderAvatar(null,$('#profileGender').value||currentProfile?.gender);
+ $('#removeAvatarBtn').disabled=true;
+};
+$('#removeCoverBtn').onclick=()=>{
+ coverFile=null;$('#profileCoverFile').value='';removeCover=true;
+ $('#profileCoverImage').removeAttribute('src');$('#profileCoverImage').classList.add('hidden');$('#profileCover').classList.remove('has-cover');
+ $('#removeCoverBtn').disabled=true;
+};
+$('#profileGender').onchange=e=>{
+ if(!currentProfile?.avatar_url||removeAvatar){$('#profileAvatarDefault').src=e.target.value==='female'?'assets/avatar-default-female.svg':'assets/avatar-default-male.svg';$('#profileAvatarDefault').classList.toggle('hidden',!e.target.value);$('#profileAvatarFallback').classList.toggle('hidden',!!e.target.value)}
+};
+function storagePathFromPublicUrl(url){
+ if(!url)return null;
+ const marker='/storage/v1/object/public/gift-media/';
+ const i=url.indexOf(marker);
+ if(i<0)return null;
+ try{return decodeURIComponent(url.slice(i+marker.length).split('?')[0])}catch{return null}
+}
+async function removeStoredMedia(url){
+ const path=storagePathFromPublicUrl(url);
+ if(!path)return;
+ const {error}=await db.storage.from('gift-media').remove([path]);
+ if(error)console.warn('Could not remove old profile media from storage:',error.message);
+}
+$('#profileForm').onsubmit=async e=>{
+ e.preventDefault();const b=$('#saveProfile');b.disabled=true;status('جارٍ حفظ التغييرات...');
+ try{
+  let avatarUrl=removeAvatar?null:(currentProfile?.avatar_url||null);
+  let coverUrl=removeCover?null:(currentProfile?.cover_url||null);
+  if(avatarFile){
+   if(!imageTypes.includes(avatarFile.type))throw Error('اختر صورة JPG أو PNG أو WEBP أو GIF.');
+   if(avatarFile.size>50*1024*1024)throw Error('حجم الصورة يتجاوز 50 ميغابايت.');
+   const ext=avatarFile.name.split('.').pop().toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';
+   const path=user.id+'/profile/avatar-'+Date.now()+'-'+crypto.randomUUID()+'.'+ext;
+   const {data:up,error:ue}=await db.storage.from('gift-media').upload(path,avatarFile,{upsert:false,cacheControl:'31536000',contentType:avatarFile.type});
+   if(ue)throw ue;avatarUrl=db.storage.from('gift-media').getPublicUrl(up.path).data.publicUrl;
+  }
+  if(coverFile){
+   if(!imageTypes.includes(coverFile.type))throw Error('اختر صورة غلاف بصيغة JPG أو PNG أو WEBP أو GIF.');
+   if(coverFile.size>50*1024*1024)throw Error('حجم صورة الغلاف يتجاوز 50 ميغابايت.');
+   const ext=coverFile.name.split('.').pop().toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';
+   const path=user.id+'/profile/cover-'+Date.now()+'-'+crypto.randomUUID()+'.'+ext;
+   const {data:up,error:ue}=await db.storage.from('gift-media').upload(path,coverFile,{upsert:false,cacheControl:'31536000',contentType:coverFile.type});
+   if(ue)throw ue;coverUrl=db.storage.from('gift-media').getPublicUrl(up.path).data.publicUrl;
+  }
+  const username=e.target.elements.username.value.trim().toLowerCase();
+  if(!/^[a-z0-9_]{3,20}$/.test(username))throw Error('Username يجب أن يكون من 3 إلى 20 حرفاً إنجليزياً أو رقماً أو _');
+  const oldAvatar=currentProfile?.avatar_url,oldCover=currentProfile?.cover_url;
+  const payload={username,display_name:e.target.elements.display_name.value.trim(),bio:e.target.elements.bio.value.trim(),gender:e.target.elements.gender.value||null,avatar_url:avatarUrl,cover_url:coverUrl,updated_at:new Date().toISOString()};
+  const {error}=await db.from('profiles').update(payload).eq('id',user.id);
+  if(error)throw error;
+  currentProfile={...currentProfile,...payload};avatarFile=null;coverFile=null;removeAvatar=false;removeCover=false;render();
+  if(oldAvatar&&oldAvatar!==avatarUrl)await removeStoredMedia(oldAvatar);
+  if(oldCover&&oldCover!==coverUrl)await removeStoredMedia(oldCover);
+  status('تم حفظ ملفك الشخصي بنجاح ✦');
+ }catch(err){status('تعذر الحفظ: '+err.message)}finally{b.disabled=false}
+};
+$('#profileSignOutPage').onclick=async()=>{
+ const en=localStorage.getItem('luvora-language')==='en';
+ if(!confirm(en?'Are you sure you want to sign out?':'هل أنت متأكد أنك تريد تسجيل الخروج؟'))return;
+ if(db)await db.auth.signOut();location.replace('index.html');
+};
+init();
