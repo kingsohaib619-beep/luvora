@@ -568,3 +568,39 @@ body.theme-light .top nav #profileSignOutPage:hover .toolbar-svg,
 body.theme-light .top nav #myProfileLink:hover .toolbar-svg{
   color:#71364f!important;
 }
+
+
+/* Language control: show only the globe icon while keeping the selector usable */
+.top nav .language-picker{
+  position:relative!important;
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:0!important;
+  width:48px!important;
+  min-width:48px!important;
+  padding:0!important;
+}
+.top nav .language-picker span{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  pointer-events:none;
+}
+.top nav .language-picker select{
+  position:absolute!important;
+  inset:0!important;
+  width:100%!important;
+  max-width:none!important;
+  min-width:0!important;
+  height:100%!important;
+  opacity:0!important;
+  cursor:pointer!important;
+  z-index:2!important;
+}
+@media(max-width:800px){
+  .top nav .language-picker{
+    width:39px!important;
+    min-width:39px!important;
+  }
+}
