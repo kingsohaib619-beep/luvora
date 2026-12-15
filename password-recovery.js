@@ -1,7 +1,7 @@
 /* Luvora password recovery: email OTP + secure password update. */
 (()=>{
  const form=document.getElementById('authForm');
- if(!form || typeof db==='undefined') return;
+ if(!form || !db) return;
  const emailInput=form.querySelector('input[name="email"]');
  const passwordLabel=form.querySelector('input[name="password"]')?.closest('label');
  if(!passwordLabel) return;
@@ -9,7 +9,7 @@
  forgot.type='button'; forgot.id='forgotPasswordBtn'; forgot.className='text-btn';
  forgot.textContent='هل نسيت كلمة المرور؟';
  forgot.style.cssText='align-self:flex-start;padding:0;margin-top:2px';
- passwordLabel.appendChild(forgot);
+ passwordLabel.insertAdjacentElement('afterend',forgot);
  const msg=document.getElementById('authMsg');
  let recoveryEmail='';
  const panel=document.createElement('div');
