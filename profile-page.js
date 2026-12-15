@@ -14,7 +14,7 @@ function render(){
  const p=currentProfile||{},cover=$('#profileCover'),coverImage=$('#profileCoverImage');
  if(p.cover_url){coverImage.src=p.cover_url;coverImage.classList.remove('hidden')}else{coverImage.removeAttribute('src');coverImage.classList.add('hidden')}
  cover.classList.toggle('has-cover',!!p.cover_url);
- $('#profileDisplayName').textContent=p.display_name||user?.user_metadata?.display_name||user?.email?.split('@')[0]||'عضو Luvora';
+ $('#profileDisplayName').textContent=p.display_name||user?.user_metadata?.display_name||user?.email?.split('@')[0]||'عضو Luvora';\n $('#profileVerifiedBadge').classList.toggle('hidden',!p.verified);
  $('#profileEmail').textContent=user?.email||'';
  $('#profileUsername').textContent='@'+(p.username||'');
  $('#profileBio').textContent=p.bio||'أضف نبذة قصيرة تعرّف بك.';
@@ -34,7 +34,7 @@ async function init(){
  const {data,error}=await db.auth.getUser();
  if(error||!data.user){location.replace('index.html');return}
  user=data.user;
- const {data:p,error:pe}=await db.from('profiles').select('display_name,bio,avatar_url,gender,cover_url,username').eq('id',user.id).maybeSingle();
+ const {data:p,error:pe}=await db.from('profiles').select('display_name,bio,avatar_url,gender,cover_url,username,verified').eq('id',user.id).maybeSingle();
  if(pe){status('تعذر تحميل الملف الشخصي: '+pe.message);return}
  currentProfile=p||{};
  if(!currentProfile.username){const base=(user.email?.split('@')[0]||'member').toLowerCase().replace(/[^a-z0-9_]/g,'').slice(0,12)||'member';currentProfile.username=base+'_'+user.id.replace(/-/g,'').slice(0,6);const {error:ue}=await db.from('profiles').update({username:currentProfile.username}).eq('id',user.id);if(ue)status('تعذر إعداد اسم المستخدم: '+ue.message)}
