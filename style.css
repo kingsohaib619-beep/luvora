@@ -738,3 +738,11 @@ body.theme-light .profile-music-player{background:#302633eF;border-color:#ffffff
 #publicProfilePage .profile-username-line .name-verified-badge.hidden{display:none!important}
 #publicProfilePage .profile-name-line .name-verified-badge{display:none!important}
 @media(max-width:700px){#publicProfilePage .profile-avatar-column{flex-basis:84px;gap:6px}#publicProfilePage .profile-username-line .profile-username{font-size:12px}}
+
+
+/* Gold administrator verification badge beside the username under the avatar */
+#profilePage .profile-username-line .name-verified-badge.admin-badge{
+  background:linear-gradient(145deg,#ffe9a6,#d69b27 58%,#9b6810)!important;
+  color:#352307!important;
+  box-shadow:0 1px 5px #d69b2766,0 0 0 2px #d69b2722!important;
+}
