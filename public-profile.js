@@ -23,20 +23,21 @@ async function init(){
   audio.src=p.profile_music_url;audio.loop=true;audio.preload='auto';audio.autoplay=true;
   $('#publicMusicTitle').textContent=p.profile_music_title||'♫';
   player.classList.remove('hidden');
+  const english=(()=>{try{return localStorage.getItem('luvora-language')==='en'}catch{return false}})();
   const setPlaying=playing=>{
    toggle.textContent=playing?'Ⅱ':'▶';
-   toggle.setAttribute('aria-label',playing?'إيقاف الموسيقى':'تشغيل الموسيقى');
-   toggle.title=playing?'إيقاف الموسيقى':'تشغيل الموسيقى';
+   const label=playing?(english?'Pause music':'إيقاف الموسيقى'):(english?'Play music':'تشغيل الموسيقى');
+   toggle.setAttribute('aria-label',label);toggle.title=label;
   };
   audio.addEventListener('play',()=>setPlaying(true));
   audio.addEventListener('pause',()=>setPlaying(false));
   toggle.onclick=async()=>{
-   if(audio.paused){try{await audio.play()}catch{setPlaying(false);toggle.title='اضغط لتشغيل الأغنية'}}
+   if(audio.paused){try{await audio.play()}catch{setPlaying(false);toggle.title=english?'Tap to play the song':'اضغط لتشغيل الأغنية'}}
    else audio.pause();
   };
   // Attempt automatic playback when the searched profile opens. Browsers may block
   // audible autoplay until the visitor interacts; the visible control remains available.
-  try{await audio.play()}catch{setPlaying(false);toggle.title='اضغط لتشغيل الأغنية'}
+  try{await audio.play()}catch{setPlaying(false);toggle.title=english?'Tap to play the song':'اضغط لتشغيل الأغنية'}
  }
  if(p.avatar_url){$('#publicAvatar').src=p.avatar_url;$('#publicAvatar').classList.remove('hidden')}
  else if(p.gender){$('#publicAvatarDefault').src=p.gender==='female'?'assets/avatar-default-female.svg':'assets/avatar-default-male.svg';$('#publicAvatarDefault').classList.remove('hidden')}
