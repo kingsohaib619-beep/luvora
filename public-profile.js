@@ -10,11 +10,11 @@ async function init(){
  const username=new URLSearchParams(location.search).get('username')?.trim().replace(/^@/,'').toLowerCase();
  if(!username||!/^[a-z0-9_]{3,20}$/.test(username)){status('اسم المستخدم غير صحيح.');return}
  // Read from the restricted view so public profile pages never expose email or role.
- const {data:p,error}=await db.from('public_profiles').select('username,display_name,bio,avatar_url,gender,cover_url,verified,profile_music_url,profile_music_title').ilike('username',username).maybeSingle();
+ const {data:p,error}=await db.from('public_profiles').select('username,display_name,bio,avatar_url,gender,cover_url,verified,is_admin,profile_music_url,profile_music_title').ilike('username',username).maybeSingle();
  if(error||!p){status(error?'تعذر تحميل الملف الشخصي. تأكد من تشغيل تحديث قاعدة البيانات.':'لم نعثر على مستخدم بهذا الاسم. تأكد من كتابة Username بصورة صحيحة.');return}
  $('#publicProfileStatus').classList.add('hidden');$('#publicProfileCard').classList.remove('hidden');
  $('#publicName').textContent=p.display_name||'عضو Luvora';
- $('#publicVerifiedBadge').classList.toggle('hidden',!p.verified);
+ $('#publicVerifiedBadge').classList.toggle('hidden',!p.verified&&!p.is_admin);$('#publicVerifiedBadge').classList.toggle('admin-badge',!!p.is_admin);
  $('#publicUsername').textContent='@'+p.username;
  $('#publicBio').textContent=p.bio||'';
  if(p.cover_url){$('#publicCoverImage').src=p.cover_url;$('#publicCoverImage').classList.remove('hidden');$('#publicCover').classList.add('has-cover')}
