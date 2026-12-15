@@ -650,7 +650,7 @@ body.theme-light .top nav #myProfileLink:hover .toolbar-svg{
 
 
 /* Verification badge sits beside the display name, never on the avatar */
-.profile-name-line{display:flex;align-items:center;justify-content:flex-start;gap:7px;flex-wrap:wrap}
+.profile-name-line{display:flex;direction:ltr;align-items:center;justify-content:flex-start;gap:7px;flex-wrap:wrap}.profile-name-line>span:first-child{direction:auto;unicode-bidi:plaintext;text-align:start}
 .profile-name-line .name-verified-badge{position:static!important;inset:auto!important;display:inline-grid;flex:0 0 17px;width:17px;height:17px;margin:0;vertical-align:middle;border:0;border-radius:50%;background:#2389e8;color:#fff;font:700 11px/1 Arial,sans-serif;box-shadow:0 1px 4px #0003}
 .profile-name-line .name-verified-badge.hidden{display:none!important}
 .profile-avatar-wrap .avatar-verified-badge{display:none!important}
