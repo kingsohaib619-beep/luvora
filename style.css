@@ -703,3 +703,11 @@ body.theme-light .profile-music-player{background:#302633eF;border-color:#ffffff
   .profile-music-player{top:12px!important;left:12px!important}
   .profile-music-player .profile-music-toggle{width:38px!important;height:38px!important;flex-basis:38px!important}
 }
+
+
+/* Gold verification check for the Luvora administrator */
+.profile-name-line .name-verified-badge.admin-badge{
+  background:linear-gradient(145deg,#ffe9a6,#d69b27 58%,#9b6810)!important;
+  color:#352307!important;
+  box-shadow:0 1px 5px #d69b2766,0 0 0 2px #d69b2722!important;
+}
