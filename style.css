@@ -501,14 +501,14 @@ body.theme-light .bg-orb{opacity:.09}
   border-color:var(--pink);
   transform:translateY(-2px);
 }
-.top nav a[href="#templates"]::before{content:"🎨"}
-.top nav a[href="#how"]::before{content:"✨"}
-.top nav #linksNav::before{content:"🔗"}
-.top nav #accountBtn::before{content:"👤"}
-.top nav #profileHomeLink::before{content:"🏠"}
-.top nav #profileSignOutPage::before{content:"🚪"}
-.top nav #myProfileLink::before{content:"👤"}
-.top nav #themeToggle{font-size:22px!important}
+.top nav .toolbar-svg{width:21px;height:21px;display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .22s ease,stroke-width .22s ease}
+.top nav .toolbar-icon:hover .toolbar-svg,
+.top nav #profileHomeLink:hover .toolbar-svg,
+.top nav #profileSignOutPage:hover .toolbar-svg,
+.top nav #myProfileLink:hover .toolbar-svg{transform:scale(1.13);stroke-width:2.2}
+.top nav #themeToggle .toolbar-svg{width:22px;height:22px}
+.top nav .language-picker .toolbar-svg{width:19px;height:19px;vertical-align:middle}
+.top nav #themeToggle{font-size:0!important}
 .top nav .language-picker{
   min-width:48px!important;
   width:auto!important;
@@ -534,12 +534,9 @@ body.theme-light .bg-orb{opacity:.09}
     padding:0!important;
     border-radius:12px!important;
   }
-  .top nav .toolbar-icon::before,
-  .top nav #profileHomeLink::before,
-  .top nav #profileSignOutPage::before,
-  .top nav #myProfileLink::before{font-size:18px}
-  .top nav #themeToggle{font-size:19px!important}
+  .top nav .toolbar-svg{width:18px;height:18px}
+  .top nav #themeToggle .toolbar-svg{width:19px;height:19px}
   .top nav .language-picker{width:auto!important;min-width:68px!important;padding:0 5px!important;gap:3px}
   .top nav .language-picker select{display:block;max-width:38px!important;font-size:9px!important}
-  .top nav .language-picker span::before{font-size:16px}
+  .top nav .language-picker .toolbar-svg{width:16px;height:16px}
 }
