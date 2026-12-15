@@ -78,3 +78,19 @@ create policy "admins read template zips" on storage.objects for select to authe
 
 -- Safe upgrade for databases created before template_key was added.
 alter table public.gifts add column if not exists template_key text;
+
+
+-- Prevent public clients from promoting themselves or changing account roles.
+create or replace function public.prevent_client_role_escalation()
+returns trigger language plpgsql security definer set search_path=public as $$
+begin
+  if auth.uid() is not null and new.role is distinct from old.role then
+    raise exception 'Changing account roles is restricted to trusted administrators.';
+  end if;
+  return new;
+end;
+$$;
+drop trigger if exists protect_profile_role on public.profiles;
+create trigger protect_profile_role
+before update of role on public.profiles
+for each row execute function public.prevent_client_role_escalation();
