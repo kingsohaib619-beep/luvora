@@ -418,3 +418,44 @@ html[dir="ltr"] .gift-signature{text-align:center}
 .link-detected-platform{align-self:center;white-space:nowrap;color:var(--pink);font-size:11px;padding:5px 8px;border:1px solid #d78ca844;border-radius:20px}
 .link-edit-row{align-items:center}
 @media(max-width:600px){.public-link.social-link{min-height:54px;padding:9px 13px}.link-detected-platform{font-size:10px}}
+
+
+/* Light / dark appearance */
+:root{color-scheme:dark}
+body.theme-light{
+ color-scheme:light;
+ --bg:#f7f3f6;
+ --panel:#ffffff;
+ --panel2:#f1eaf0;
+ --text:#302633;
+ --muted:#756875;
+ --line:#4b35401c;
+ background:var(--bg);
+ color:var(--text);
+}
+body.theme-light .top{background:#f7f3f6eF;border-bottom-color:var(--line)}
+body.theme-light .brand{color:#302633}
+body.theme-light nav a{color:var(--muted)}
+body.theme-light .ghost{color:var(--text);border-color:#6b526329;background:#ffffff80}
+body.theme-light .secondary{background:#ffffff;color:#493747;border-color:#6b526329}
+body.theme-light .template{background:linear-gradient(145deg,#fff,#f2eaf1);border-color:var(--line)}
+body.theme-light .steps article,
+body.theme-light .form-card,
+body.theme-light .auth-card,
+body.theme-light .gift-row{background:var(--panel);border-color:var(--line);color:var(--text)}
+body.theme-light .form-card label,
+body.theme-light .auth-card label{color:#493d49}
+body.theme-light .form-card input:not([type=file]):not([type=checkbox]),
+body.theme-light .form-card textarea,
+body.theme-light .form-card select,
+body.theme-light .auth-card input{background:#fff;color:#302633;border-color:#d9cbd7}
+body.theme-light .preview-wrap{background:#ffffffa8;border-color:var(--line)}
+body.theme-light .how{background:#eadfe866}
+body.theme-light footer{border-color:var(--line)}
+body.theme-light .user-search-form{background:#fff;border-color:#dfd2dd}
+body.theme-light .user-search-form input{color:#302633}
+body.theme-light .profile-card,
+body.theme-light .links-editor{color:var(--text)}
+body.theme-light .bg-orb{opacity:.09}
+.theme-toggle{white-space:nowrap}
+@media(max-width:800px){.theme-toggle{padding:8px 10px;font-size:12px}}
