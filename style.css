@@ -637,3 +637,13 @@ body.theme-light .top nav #myProfileLink:hover .toolbar-svg{
   margin:auto;
 }
 .profile-avatar-wrap{position:relative;isolation:isolate;}
+
+
+/* Definitive avatar layout: only one visible layer, always clipped to a circle */
+.profile-avatar-wrap{position:relative!important;display:block!important;flex:0 0 112px;width:112px;height:112px;overflow:hidden;border-radius:50%;isolation:isolate}
+.profile-avatar-wrap>*{position:absolute;inset:0;width:100%;height:100%;margin:0;border-radius:50%;}
+.profile-avatar-wrap .hidden{display:none!important;visibility:hidden!important}
+.profile-avatar-wrap img:not(.hidden){display:block!important;object-fit:cover!important;object-position:center!important}
+.profile-avatar-wrap #profileAvatarFallback,
+.profile-avatar-wrap #publicAvatarFallback{display:flex;align-items:center;justify-content:center;font-size:44px;line-height:1}
+@media(max-width:700px){.profile-avatar-wrap{flex-basis:84px;width:84px;height:84px}}
