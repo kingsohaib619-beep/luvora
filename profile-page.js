@@ -2,7 +2,7 @@ const $=s=>document.querySelector(s);
 const cfg=window.LUVORA_CONFIG||{};
 const configured=cfg.SUPABASE_URL?.startsWith('https://')&&cfg.SUPABASE_ANON_KEY&&!cfg.SUPABASE_ANON_KEY.startsWith('YOUR_');
 const db=configured?window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY):null;
-let user=null,currentProfile=null,avatarFile=null,coverFile=null,removeAvatar=false,removeCover=false;
+let user=null,currentProfile=null,avatarFile=null,coverFile=null,musicFile=null,removeAvatar=false,removeCover=false,removeMusic=false;
 const status=m=>$('#profileStatus').textContent=m;
 const imageTypes=['image/jpeg','image/png','image/webp','image/gif'];
 function renderAvatar(url,gender){
@@ -27,8 +27,12 @@ function render(){
  f.elements.gender.value=p.gender||'';
  f.elements.avatar_file.value='';
  f.elements.cover_file.value='';
+ f.elements.music_file.value='';
  $('#removeAvatarBtn').disabled=!p.avatar_url;
  $('#removeCoverBtn').disabled=!p.cover_url;
+ $('#removeMusicBtn').disabled=!p.profile_music_url;
+ const player=$('#profileMusicPlayer'),audio=$('#profileMusicAudio');
+ if(p.profile_music_url){audio.src=p.profile_music_url;$('#profileMusicTitle').textContent=p.profile_music_title||'♫';player.classList.remove('hidden');$('#profileMusicToggle').textContent='▶';audio.pause()}else{audio.pause();audio.removeAttribute('src');audio.load();player.classList.add('hidden')}
 }
 async function init(){
  if(!db){status('تعذر الاتصال بالخدمة. تحقق من إعداد Supabase.');return}
@@ -56,6 +60,15 @@ $('#profileCoverFile').onchange=e=>{
  coverFile=e.target.files?.[0]||null;removeCover=false;
  if(coverFile){const url=URL.createObjectURL(coverFile);$('#profileCoverImage').src=url;$('#profileCoverImage').classList.remove('hidden');$('#profileCover').classList.add('has-cover')}
  $('#removeCoverBtn').disabled=!(coverFile||currentProfile?.cover_url);
+};
+$('#profileMusicFile').onchange=e=>{
+ musicFile=e.target.files?.[0]||null;removeMusic=false;
+ if(musicFile){const allowed=['audio/mpeg','audio/mp4','audio/aac','audio/ogg','audio/wav','audio/x-wav'];const ext=/\.(mp3|m4a|aac|ogg|wav)$/i.test(musicFile.name);if((!allowed.includes(musicFile.type)&&!ext)||musicFile.size>15*1024*1024){status('اختر أغنية MP3 أو M4A أو AAC أو OGG أو WAV بحجم لا يتجاوز 15 ميغابايت.');musicFile=null;e.target.value='';return}status('تم اختيار الأغنية: '+musicFile.name)}
+ $('#removeMusicBtn').disabled=!(musicFile||currentProfile?.profile_music_url);
+};
+$('#removeMusicBtn').onclick=()=>{musicFile=null;$('#profileMusicFile').value='';removeMusic=true;$('#profileMusicAudio').pause();$('#profileMusicAudio').removeAttribute('src');$('#profileMusicPlayer').classList.add('hidden');$('#removeMusicBtn').disabled=true};
+$('#profileMusicToggle').onclick=async()=>{const audio=$('#profileMusicAudio');if(audio.paused){try{await audio.play();$('#profileMusicToggle').textContent='Ⅱ'}catch{status('تعذر تشغيل الأغنية. حاول مرة أخرى.')}}else{audio.pause();$('#profileMusicToggle').textContent='▶'}};
+
 };
 $('#removeAvatarBtn').onclick=()=>{
  avatarFile=null;$('#profileAvatarFile').value='';removeAvatar=true;
@@ -88,6 +101,7 @@ $('#profileForm').onsubmit=async e=>{
  try{
   let avatarUrl=removeAvatar?null:(currentProfile?.avatar_url||null);
   let coverUrl=removeCover?null:(currentProfile?.cover_url||null);
+  let musicUrl=removeMusic?null:(currentProfile?.profile_music_url||null),musicTitle=removeMusic?null:(currentProfile?.profile_music_title||null);
   if(avatarFile){
    if(!imageTypes.includes(avatarFile.type))throw Error('اختر صورة JPG أو PNG أو WEBP أو GIF.');
    if(avatarFile.size>50*1024*1024)throw Error('حجم الصورة يتجاوز 50 ميغابايت.');
@@ -104,13 +118,15 @@ $('#profileForm').onsubmit=async e=>{
    const {data:up,error:ue}=await db.storage.from('gift-media').upload(path,coverFile,{upsert:false,cacheControl:'31536000',contentType:coverFile.type});
    if(ue)throw ue;coverUrl=db.storage.from('gift-media').getPublicUrl(up.path).data.publicUrl;
   }
+  if(musicFile){const ext=musicFile.name.split('.').pop().toLowerCase().replace(/[^a-z0-9]/g,'')||'mp3';const path=user.id+'/profile/music-'+Date.now()+'-'+crypto.randomUUID()+'.'+ext;const {data:up,error:ue}=await db.storage.from('gift-media').upload(path,musicFile,{upsert:false,cacheControl:'31536000',contentType:musicFile.type||'audio/mpeg'});if(ue)throw ue;musicUrl=db.storage.from('gift-media').getPublicUrl(up.path).data.publicUrl;musicTitle=musicFile.name;}
   const username=e.target.elements.username.value.trim().toLowerCase();
   if(!/^[a-z0-9_]{3,20}$/.test(username))throw Error('Username يجب أن يكون من 3 إلى 20 حرفاً إنجليزياً أو رقماً أو _');
-  const oldAvatar=currentProfile?.avatar_url,oldCover=currentProfile?.cover_url;
-  const payload={username,display_name:e.target.elements.display_name.value.trim(),bio:e.target.elements.bio.value.trim(),gender:e.target.elements.gender.value||null,avatar_url:avatarUrl,cover_url:coverUrl,updated_at:new Date().toISOString()};
+  const oldAvatar=currentProfile?.avatar_url,oldCover=currentProfile?.cover_url,oldMusic=currentProfile?.profile_music_url;
+  const payload={username,display_name:e.target.elements.display_name.value.trim(),bio:e.target.elements.bio.value.trim(),gender:e.target.elements.gender.value||null,avatar_url:avatarUrl,cover_url:coverUrl,profile_music_url:musicUrl,profile_music_title:musicTitle,updated_at:new Date().toISOString()};
   const {error}=await db.from('profiles').update(payload).eq('id',user.id);
   if(error)throw error;
-  currentProfile={...currentProfile,...payload};avatarFile=null;coverFile=null;removeAvatar=false;removeCover=false;render();
+  currentProfile={...currentProfile,...payload};avatarFile=null;coverFile=null;musicFile=null;removeAvatar=false;removeCover=false;removeMusic=false;render();
+  if(oldMusic&&oldMusic!==musicUrl)await removeStoredMedia(oldMusic);
   if(oldAvatar&&oldAvatar!==avatarUrl)await removeStoredMedia(oldAvatar);
   if(oldCover&&oldCover!==coverUrl)await removeStoredMedia(oldCover);
   status('تم حفظ ملفك الشخصي بنجاح ✦');
