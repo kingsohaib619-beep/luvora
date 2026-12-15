@@ -13,7 +13,7 @@ async function init(){
  if(error||!p){status('لم نعثر على مستخدم بهذا الاسم. تأكد من كتابة Username بصورة صحيحة.');return}
  $('#publicProfileStatus').classList.add('hidden');$('#publicProfileCard').classList.remove('hidden');
  $('#publicName').textContent=p.display_name||'عضو Luvora';$('#publicUsername').textContent='@'+p.username;$('#publicBio').textContent=p.bio||'';
- if(p.cover_url){$('#publicCover').style.backgroundImage='linear-gradient(0deg,#17131dcc,#17131d22),url("'+p.cover_url.replace(/"/g,'%22')+'")';$('#publicCover').classList.add('has-cover')}
+ if(p.cover_url){$('#publicCoverImage').src=p.cover_url;$('#publicCoverImage').classList.remove('hidden');$('#publicCover').classList.add('has-cover')}
  if(p.avatar_url){$('#publicAvatar').src=p.avatar_url;$('#publicAvatar').classList.remove('hidden')}
  else if(p.gender){$('#publicAvatarDefault').src=p.gender==='female'?'assets/avatar-default-female.svg':'assets/avatar-default-male.svg';$('#publicAvatarDefault').classList.remove('hidden')}
  else $('#publicAvatarFallback').classList.remove('hidden');
