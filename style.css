@@ -459,3 +459,86 @@ body.theme-light .links-editor{color:var(--text)}
 body.theme-light .bg-orb{opacity:.09}
 .theme-toggle{white-space:nowrap}
 @media(max-width:800px){.theme-toggle{padding:8px 10px;font-size:12px}}
+
+
+/* Icon-only toolbar: keep accessible labels for screen readers */
+.top nav .toolbar-icon,
+.top nav #profileHomeLink,
+.top nav #profileSignOutPage,
+.top nav #myProfileLink{
+  position:relative;
+  width:48px!important;
+  min-width:48px!important;
+  height:48px!important;
+  min-height:48px!important;
+  padding:0!important;
+  display:inline-flex!important;
+  align-items:center;
+  justify-content:center;
+  border:1px solid var(--line);
+  border-radius:15px;
+  background:#211b29;
+  color:var(--text);
+  font-size:0!important;
+  line-height:1;
+  text-decoration:none;
+  white-space:nowrap;
+  transition:background .2s,border-color .2s,transform .2s;
+}
+.top nav .toolbar-icon::before,
+.top nav #profileHomeLink::before,
+.top nav #profileSignOutPage::before,
+.top nav #myProfileLink::before{
+  font-family:system-ui,sans-serif;
+  font-size:21px;
+  line-height:1;
+}
+.top nav .toolbar-icon:hover,
+.top nav #profileHomeLink:hover,
+.top nav #profileSignOutPage:hover,
+.top nav #myProfileLink:hover{
+  background:#302437;
+  border-color:var(--pink);
+  transform:translateY(-2px);
+}
+.top nav a[href="#templates"]::before{content:"🎨"}
+.top nav a[href="#how"]::before{content:"✨"}
+.top nav #linksNav::before{content:"🔗"}
+.top nav #accountBtn::before{content:"👤"}
+.top nav #profileHomeLink::before{content:"🏠"}
+.top nav #profileSignOutPage::before{content:"🚪"}
+.top nav #myProfileLink::before{content:"👤"}
+.top nav #themeToggle{font-size:22px!important}
+.top nav .language-picker{
+  min-width:48px!important;
+  width:auto!important;
+  height:48px!important;
+  min-height:48px!important;
+  padding:0 8px!important;
+  border-radius:15px!important;
+}
+.top nav .language-picker span{font-size:0!important}
+.top nav .language-picker span::before{content:"🌐";font-size:19px}
+.top nav .language-picker select{font-size:11px!important;max-width:54px!important}
+@media(max-width:800px){
+  .top nav{gap:6px!important}
+  .top nav .toolbar-icon,
+  .top nav #profileHomeLink,
+  .top nav #profileSignOutPage,
+  .top nav #myProfileLink,
+  .top nav .language-picker{
+    width:39px!important;
+    min-width:39px!important;
+    height:39px!important;
+    min-height:39px!important;
+    padding:0!important;
+    border-radius:12px!important;
+  }
+  .top nav .toolbar-icon::before,
+  .top nav #profileHomeLink::before,
+  .top nav #profileSignOutPage::before,
+  .top nav #myProfileLink::before{font-size:18px}
+  .top nav #themeToggle{font-size:19px!important}
+  .top nav .language-picker select{display:none}
+  .top nav .language-picker span::before{font-size:18px}
+}
