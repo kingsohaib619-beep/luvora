@@ -610,3 +610,8 @@ body.theme-light .top nav #myProfileLink:hover .toolbar-svg{
 .profile-cover-media{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1;pointer-events:none}
 .profile-cover.has-cover:after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,#17131dcc,#17131d22);z-index:-1;pointer-events:none}
 .profile-cover .eyebrow,.profile-cover .profile-spark{position:relative;z-index:1}
+
+/* Profile image removal controls */
+.profile-remove-media{align-self:flex-start;padding:8px 12px;color:#e8a0b8;border-color:#9b526c66;font-size:12px}
+.profile-remove-media:disabled{opacity:.4;cursor:not-allowed}
+.profile-remove-media:not(:disabled):hover{background:#8b345322;border-color:#d78ca8}
