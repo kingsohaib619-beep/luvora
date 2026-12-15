@@ -14,7 +14,8 @@ function render(){
  const p=currentProfile||{},cover=$('#profileCover'),coverImage=$('#profileCoverImage');
  if(p.cover_url){coverImage.src=p.cover_url;coverImage.classList.remove('hidden')}else{coverImage.removeAttribute('src');coverImage.classList.add('hidden')}
  cover.classList.toggle('has-cover',!!p.cover_url);
- $('#profileDisplayName').textContent=p.display_name||user?.user_metadata?.display_name||user?.email?.split('@')[0]||'عضو Luvora';\n $('#profileVerifiedBadge').classList.toggle('hidden',!p.verified);
+ $('#profileDisplayName').textContent=p.display_name||user?.user_metadata?.display_name||user?.email?.split('@')[0]||'عضو Luvora';
+ $('#profileVerifiedBadge').classList.toggle('hidden',!p.verified);
  $('#profileEmail').textContent=user?.email||'';
  $('#profileUsername').textContent='@'+(p.username||'');
  $('#profileBio').textContent=p.bio||'أضف نبذة قصيرة تعرّف بك.';
