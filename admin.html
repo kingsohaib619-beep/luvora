@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#17131d"><title>Luvora | لوحة المالك</title>
+<link rel="stylesheet" href="admin.css?v=20261215-1">
+</head>
+<body>
+<div class="admin-shell">
+<aside class="sidebar">
+<a class="brand" href="index.html">luv<span>o</span>ra</a>
+<div class="owner-chip"><span class="owner-dot"></span><div><b>لوحة المالك</b><small>SUPER ADMIN</small></div></div>
+<nav class="side-nav">
+<a class="active" href="#overview">◈ نظرة عامة</a>
+<a href="#users">♙ المستخدمون</a>
+<a href="#gifts">♡ الهدايا</a>
+<a href="#templates">✧ القوالب</a>
+<a href="#uploads">⇧ طلبات القوالب</a>
+</nav>
+<div class="sidebar-bottom"><a href="index.html">← العودة إلى الموقع</a><button id="signOutBtn" type="button">تسجيل الخروج</button></div>
+</aside>
+<main class="main">
+<header class="topbar"><div><span class="eyebrow">LUVORA CONTROL CENTER</span><h1>مرحباً بك في مركز التحكم</h1><p id="welcomeText">إدارة ومتابعة موقعك من مكان واحد.</p></div><span class="secure-pill">⌑ اتصال آمن</span></header>
+<section id="overview" class="section">
+<div class="section-heading"><div><span class="eyebrow">OVERVIEW</span><h2>نظرة عامة</h2></div><button id="refreshBtn" class="soft-btn" type="button">↻ تحديث البيانات</button></div>
+<div class="stats-grid">
+<article class="stat-card"><span class="stat-icon">♙</span><span>إجمالي المستخدمين</span><strong id="usersCount">—</strong><small>الحسابات المسجلة</small></article>
+<article class="stat-card"><span class="stat-icon">♡</span><span>إجمالي الهدايا</span><strong id="giftsCount">—</strong><small>الهدايا المنشأة</small></article>
+<article class="stat-card"><span class="stat-icon">✧</span><span>القوالب</span><strong id="templatesCount">—</strong><small>القوالب في قاعدة البيانات</small></article>
+<article class="stat-card"><span class="stat-icon">◷</span><span>طلبات قيد المراجعة</span><strong id="pendingCount">—</strong><small>حزم القوالب المرسلة</small></article>
+</div>
+<div class="welcome-panel"><div><span class="eyebrow">OWNER ACCESS</span><h2>أنت تتحكم في Luvora</h2><p>هذه اللوحة مخصصة لحساب المدير فقط. تُحمّل البيانات من Supabase وتخضع صلاحيات القراءة والتعديل لسياسات قاعدة البيانات.</p></div><span class="crown">♛</span></div>
+</section>
+<section id="users" class="section data-section"><div class="section-heading"><div><span class="eyebrow">COMMUNITY</span><h2>أحدث المستخدمين</h2></div></div><div class="table-wrap"><table><thead><tr><th>البريد الإلكتروني</th><th>الدور</th><th>تاريخ التسجيل</th></tr></thead><tbody id="usersTable"><tr><td colspan="3">جارٍ التحميل…</td></tr></tbody></table></div><p class="hint">هذه النسخة تعرض الحسابات. إجراءات الحظر وتغيير الأدوار ستضاف بعد تجهيز صلاحياتها الآمنة على الخادم.</p></section>
+<section id="gifts" class="section data-section"><div class="section-heading"><div><span class="eyebrow">GIFT ACTIVITY</span><h2>أحدث الهدايا</h2></div></div><div class="table-wrap"><table><thead><tr><th>عنوان الهدية</th><th>المستلم</th><th>تاريخ الإنشاء</th></tr></thead><tbody id="giftsTable"><tr><td colspan="3">جارٍ التحميل…</td></tr></tbody></table></div></section>
+<section id="templates" class="section data-section"><div class="section-heading"><div><span class="eyebrow">COLLECTION</span><h2>إدارة القوالب</h2></div></div><div id="templatesList" class="item-list"><p>جارٍ التحميل…</p></div></section>
+<section id="uploads" class="section data-section"><div class="section-heading"><div><span class="eyebrow">REVIEW QUEUE</span><h2>طلبات القوالب</h2></div></div><div id="uploadsList" class="item-list"><p>جارٍ التحميل…</p></div></section>
+<div id="statusMessage" class="status-message" role="status"></div>
+</main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="admin.js?v=20261215-1"></script>
+</body></html>
