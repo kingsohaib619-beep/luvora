@@ -17,7 +17,7 @@ async function guard(){
 async function allProfiles(){
  let rows=[],start=0;
  while(true){
-  const {data,error}=await db.from('profiles').select('id,username,display_name,role,created_at').order('created_at',{ascending:false}).range(start,start+999);
+  const {data,error}=await db.from('profiles').select('id,username,display_name,role,verified,created_at').order('created_at',{ascending:false}).range(start,start+999);
   if(error)throw error;
   rows.push(...(data||[]));
   if(!data||data.length<1000)break;
@@ -45,11 +45,11 @@ async function load(){
  db.from('template_uploads').select('id,name,status,created_at').eq('status','pending').order('created_at',{ascending:false}).limit(20)
  ]);
  if(u.error||g.error||t.error||p.error)throw (u.error||g.error||t.error||p.error);
- document.getElementById('usersTable').innerHTML=u.data?.length?u.data.map(x=>'<tr><td><strong dir="ltr">@'+esc(x.username||'—')+'</strong></td><td>'+esc(x.display_name||'—')+'</td><td><span class="role-pill '+(x.role==='admin'?'admin':'')+'">'+(x.role==='admin'?'مدير':'مستخدم')+'</span></td><td>'+date(x.created_at)+'</td></tr>').join(''):'<tr><td colspan="4">لا يوجد مستخدمون.</td></tr>';
+ document.getElementById('usersTable').innerHTML=u.data?.length?u.data.map(x=>'<tr><td><strong dir="ltr">@'+esc(x.username||'—')+'</strong></td><td>'+esc(x.display_name||'—')+'</td><td><span class="role-pill '+(x.role==='admin'?'admin':'')+'">'+(x.role==='admin'?'مدير':'مستخدم')+'</span></td><td><span class="verify-pill '+(x.verified?'verified':'')+'">'+(x.verified?'موثّق':'غير موثّق')+'</span></td><td>'+(x.role==='admin'?'<span class="muted">—</span>':'<button class="item-action '+(x.verified?'danger':'')+'" data-verify-user="'+esc(x.id)+'" data-verified="'+String(!!x.verified)+'">'+(x.verified?'إزالة التوثيق':'منح التوثيق')+'</button>')+'</td><td>'+date(x.created_at)+'</td></tr>').join(''):'<tr><td colspan="6">لا يوجد مستخدمون.</td></tr>';
  document.getElementById('giftsTable').innerHTML=g.data?.length?g.data.map(x=>'<tr><td>'+esc(x.title)+'</td><td>'+esc(x.recipient)+'</td><td>'+date(x.created_at)+'</td></tr>').join(''):'<tr><td colspan="3">لا توجد هدايا بعد.</td></tr>';
  document.getElementById('templatesList').innerHTML=t.data?.length?t.data.map(x=>'<div class="item-row"><div><b>'+esc(x.name)+'</b><small>'+esc(x.category)+' · '+(x.is_active?'منشور':'مخفي')+'</small></div><div class="item-actions"><button class="item-action" data-template="'+esc(x.id)+'" data-active="'+x.is_active+'">'+(x.is_active?'إخفاء القالب':'نشر القالب')+'</button></div></div>').join(''):'<div class="empty">لا توجد قوالب إضافية.</div>';
  document.getElementById('uploadsList').innerHTML=p.data?.length?p.data.map(x=>'<div class="item-row"><div><b>'+esc(x.name)+'</b><small>أُرسل في '+date(x.created_at)+'</small></div><div class="item-actions"><button class="item-action" data-upload="'+esc(x.id)+'" data-status="approved">قبول</button><button class="item-action danger" data-upload="'+esc(x.id)+'" data-status="rejected">رفض</button></div></div>').join(''):'<div class="empty">لا توجد طلبات قيد المراجعة.</div>';
- document.querySelectorAll('[data-template]').forEach(b=>b.addEventListener('click',async()=>{
+ document.querySelectorAll('[data-verify-user]').forEach(b=>b.addEventListener('click',async()=>{\n  const next=b.dataset.verified!=='true';if(!confirm(next?'منح علامة التوثيق لهذا الحساب؟':'إزالة علامة التوثيق من هذا الحساب؟'))return;b.disabled=true;\n  const {error}=await db.rpc('admin_set_user_verified',{target_user_id:b.dataset.verifyUser,verified_value:next});\n  if(error){say('تعذر تغيير التوثيق: '+error.message);b.disabled=false}else{say(next?'تم توثيق الحساب بنجاح.':'تمت إزالة التوثيق.');await load()}\n }));\n document.querySelectorAll('[data-template]').forEach(b=>b.addEventListener('click',async()=>{
   b.disabled=true;const {error}=await db.from('templates').update({is_active:b.dataset.active!=='true'}).eq('id',b.dataset.template);
   if(error)say('تعذر تحديث القالب: '+error.message);else{say('تم تحديث حالة القالب.');await load()}
  }));
