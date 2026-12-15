@@ -718,3 +718,13 @@ body.theme-light .profile-music-player{background:#302633eF;border-color:#ffffff
 #profilePage *{
   font-family:'Tajawal',sans-serif!important;
 }
+
+
+/* Show the username and verification mark directly beneath the profile avatar. */
+#profilePage .profile-avatar-column{display:flex;flex:0 0 112px;flex-direction:column;align-items:center;gap:7px;min-width:0}
+#profilePage .profile-username-line{display:flex;align-items:center;justify-content:center;gap:6px;max-width:100%;min-height:20px;direction:ltr}
+#profilePage .profile-username-line .profile-username{margin:0;max-width:100%;overflow-wrap:anywhere;text-align:center;font-size:13px}
+#profilePage .profile-username-line .name-verified-badge{position:static!important;inset:auto!important;display:inline-grid;flex:0 0 17px;width:17px;height:17px;margin:0;border:0;border-radius:50%;background:#2389e8;color:#fff;font:700 11px/1 Arial,sans-serif;box-shadow:0 1px 4px #0003}
+#profilePage .profile-username-line .name-verified-badge.hidden{display:none!important}
+#profilePage .profile-name-line .name-verified-badge{display:none!important}
+@media(max-width:700px){#profilePage .profile-avatar-column{flex-basis:84px;gap:6px}#profilePage .profile-username-line .profile-username{font-size:12px}}
