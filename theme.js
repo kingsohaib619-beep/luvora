@@ -10,7 +10,7 @@
   theme=next==='light'?'light':'dark';
   document.body.classList.toggle('theme-light',theme==='light');
   document.documentElement.dataset.theme=theme;
-  button.textContent=theme==='dark'?'☀️ الوضع النهاري':'🌙 الوضع الليلي';
+  button.textContent=theme==='dark'?'☀️':'🌙';
   button.setAttribute('aria-pressed',String(theme==='light'));
   button.setAttribute('aria-label',theme==='dark'?'تفعيل الوضع النهاري':'تفعيل الوضع الليلي');
   if(meta)meta.setAttribute('content',theme==='light'?'#f7f3f6':'#17131d');
@@ -18,7 +18,7 @@
  }
  button.addEventListener('click',()=>apply(theme==='dark'?'light':'dark'));
  const language=document.getElementById('languageSelect');
- if(language)language.addEventListener('change',()=>{button.textContent=theme==='dark'?(language.value==='en'?'☀️ Light mode':'☀️ الوضع النهاري'):(language.value==='en'?'🌙 Dark mode':'🌙 الوضع الليلي')});
+ if(language)language.addEventListener('change',()=>button.setAttribute('aria-label',theme==='dark'?(language.value==='en'?'Switch to light mode':'تفعيل الوضع النهاري'):(language.value==='en'?'Switch to dark mode':'تفعيل الوضع الليلي')));
  apply(theme,false);
- if(language){button.textContent=theme==='dark'?(language.value==='en'?'☀️ Light mode':'☀️ الوضع النهاري'):(language.value==='en'?'🌙 Dark mode':'🌙 الوضع الليلي')}
+ if(language)button.setAttribute('aria-label',theme==='dark'?(language.value==='en'?'Switch to light mode':'تفعيل الوضع النهاري'):(language.value==='en'?'Switch to dark mode':'تفعيل الوضع الليلي'));
 })();
