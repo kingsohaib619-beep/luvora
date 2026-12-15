@@ -16,7 +16,7 @@
  panel.id='passwordRecoveryPanel';
  panel.className='form-card hidden';
  panel.style.cssText='max-width:440px;margin:16px auto 0;gap:12px';
- panel.innerHTML='<h3 style="margin:0">استعادة كلمة المرور</h3><p class="muted small" id="recoveryHint">أدخل بريدك الإلكتروني المسجل لإرسال رمز تحقق من 6 أرقام.</p><label id="recoveryEmailWrap">البريد الإلكتروني<input id="recoveryEmail" type="email" autocomplete="email" required></label><label class="hidden" id="recoveryCodeWrap">رمز التحقق<input id="recoveryCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="123456"></label><label class="hidden" id="recoveryNewWrap">كلمة المرور الجديدة<input id="recoveryNewPassword" type="password" minlength="8" autocomplete="new-password"></label><label class="hidden" id="recoveryConfirmWrap">تأكيد كلمة المرور<input id="recoveryConfirmPassword" type="password" minlength="8" autocomplete="new-password"></label><button type="button" class="btn" id="recoveryAction">إرسال رمز التحقق</button><button type="button" class="text-btn" id="recoveryCancel">العودة إلى تسجيل الدخول</button><p class="muted small" id="recoveryMsg" role="status"></p>';
+ panel.innerHTML='<h3 style="margin:0">استعادة كلمة المرور</h3><p class="muted small" id="recoveryHint">أدخل بريدك الإلكتروني المسجل لإرسال رمز تحقق من 8 أرقام.</p><label id="recoveryEmailWrap">البريد الإلكتروني<input id="recoveryEmail" type="email" autocomplete="email" required></label><label class="hidden" id="recoveryCodeWrap">رمز التحقق<input id="recoveryCode" inputmode="numeric" autocomplete="one-time-code" maxlength="8" pattern="[0-9]{8}" placeholder="123456"></label><label class="hidden" id="recoveryNewWrap">كلمة المرور الجديدة<input id="recoveryNewPassword" type="password" minlength="8" autocomplete="new-password"></label><label class="hidden" id="recoveryConfirmWrap">تأكيد كلمة المرور<input id="recoveryConfirmPassword" type="password" minlength="8" autocomplete="new-password"></label><button type="button" class="btn" id="recoveryAction">إرسال رمز التحقق</button><button type="button" class="text-btn" id="recoveryCancel">العودة إلى تسجيل الدخول</button><p class="muted small" id="recoveryMsg" role="status"></p>';
  const authCard=form.closest('.auth-card');
  authCard.appendChild(panel);
  const $=id=>document.getElementById(id);
@@ -28,7 +28,7 @@
   $('recoveryNewWrap').classList.toggle('hidden',next!=='password');
   $('recoveryConfirmWrap').classList.toggle('hidden',next!=='password');
   $('recoveryAction').textContent=next==='email'?'إرسال رمز التحقق':next==='code'?'التحقق من الرمز':'حفظ كلمة المرور الجديدة';
-  $('recoveryHint').textContent=next==='email'?'أدخل بريدك الإلكتروني المسجل لإرسال رمز تحقق من 6 أرقام.':next==='code'?'أدخل الرمز الذي وصلك عبر البريد الإلكتروني.':'أنشئ كلمة مرور جديدة لا تقل عن 8 أحرف.';
+  $('recoveryHint').textContent=next==='email'?'أدخل بريدك الإلكتروني المسجل لإرسال رمز تحقق من 8 أرقام.':next==='code'?'أدخل الرمز الذي وصلك عبر البريد الإلكتروني.':'أنشئ كلمة مرور جديدة لا تقل عن 8 أحرف.';
   $('recoveryMsg').textContent='';
  }
  forgot.addEventListener('click',()=>{
@@ -50,7 +50,7 @@
     out.textContent='إذا كان البريد مرتبطاً بحساب، فسيصلك رمز تحقق. افحص الوارد والرسائل غير المرغوب فيها.';
    }else if(stage==='code'){
     const token=$('recoveryCode').value.trim();
-    if(!/^[0-9]{6}$/.test(token)) throw new Error('أدخل رمزاً صحيحاً من 6 أرقام.');
+    if(!/^[0-9]{8}$/.test(token)) throw new Error('أدخل رمزاً صحيحاً من 8 أرقام.');
     const {error}=await db.auth.verifyOtp({email:recoveryEmail,token,type:'recovery'});
     if(error) throw error;
     setStage('password');
