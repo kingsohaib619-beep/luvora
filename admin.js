@@ -28,13 +28,13 @@ async function load(){
  document.getElementById('templatesCount').textContent=templates.toLocaleString('ar-DZ');
  document.getElementById('pendingCount').textContent=pending.toLocaleString('ar-DZ');
  const [u,g,t,p]=await Promise.all([
- db.from('profiles').select('id,email,role,created_at').order('created_at',{ascending:false}).limit(10),
+ db.from('profiles').select('id,username,display_name,role,created_at').order('created_at',{ascending:false}).limit(1000),
  db.from('gifts').select('id,title,recipient,created_at').order('created_at',{ascending:false}).limit(10),
  db.from('templates').select('id,name,category,is_active,created_at').order('created_at',{ascending:false}).limit(30),
  db.from('template_uploads').select('id,name,status,created_at').eq('status','pending').order('created_at',{ascending:false}).limit(20)
  ]);
  if(u.error||g.error||t.error||p.error)throw (u.error||g.error||t.error||p.error);
- document.getElementById('usersTable').innerHTML=u.data?.length?u.data.map(x=>'<tr><td>'+esc(x.email||'—')+'</td><td><span class="role-pill '+(x.role==='admin'?'admin':'')+'">'+(x.role==='admin'?'مدير':'مستخدم')+'</span></td><td>'+date(x.created_at)+'</td></tr>').join(''):'<tr><td colspan="3">لا يوجد مستخدمون.</td></tr>';
+ document.getElementById('usersTable').innerHTML=u.data?.length?u.data.map(x=>'<tr><td><strong dir="ltr">@'+esc(x.username||'—')+'</strong></td><td>'+esc(x.display_name||'—')+'</td><td><span class="role-pill '+(x.role==='admin'?'admin':'')+'">'+(x.role==='admin'?'مدير':'مستخدم')+'</span></td><td>'+date(x.created_at)+'</td></tr>').join(''):'<tr><td colspan="4">لا يوجد مستخدمون.</td></tr>';
  document.getElementById('giftsTable').innerHTML=g.data?.length?g.data.map(x=>'<tr><td>'+esc(x.title)+'</td><td>'+esc(x.recipient)+'</td><td>'+date(x.created_at)+'</td></tr>').join(''):'<tr><td colspan="3">لا توجد هدايا بعد.</td></tr>';
  document.getElementById('templatesList').innerHTML=t.data?.length?t.data.map(x=>'<div class="item-row"><div><b>'+esc(x.name)+'</b><small>'+esc(x.category)+' · '+(x.is_active?'منشور':'مخفي')+'</small></div><div class="item-actions"><button class="item-action" data-template="'+esc(x.id)+'" data-active="'+x.is_active+'">'+(x.is_active?'إخفاء القالب':'نشر القالب')+'</button></div></div>').join(''):'<div class="empty">لا توجد قوالب إضافية.</div>';
  document.getElementById('uploadsList').innerHTML=p.data?.length?p.data.map(x=>'<div class="item-row"><div><b>'+esc(x.name)+'</b><small>أُرسل في '+date(x.created_at)+'</small></div><div class="item-actions"><button class="item-action" data-upload="'+esc(x.id)+'" data-status="approved">قبول</button><button class="item-action danger" data-upload="'+esc(x.id)+'" data-status="rejected">رفض</button></div></div>').join(''):'<div class="empty">لا توجد طلبات قيد المراجعة.</div>';
