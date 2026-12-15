@@ -615,3 +615,25 @@ body.theme-light .top nav #myProfileLink:hover .toolbar-svg{
 .profile-remove-media{align-self:flex-start;padding:8px 12px;color:#e8a0b8;border-color:#9b526c66;font-size:12px}
 .profile-remove-media:disabled{opacity:.4;cursor:not-allowed}
 .profile-remove-media:not(:disabled):hover{background:#8b345322;border-color:#d78ca8}
+
+
+/* Fix default avatar visibility and prevent overlapping profile images */
+.profile-avatar-wrap img.hidden,
+.profile-avatar-wrap .profile-avatar-default.hidden{
+  display:none!important;
+}
+.profile-avatar-wrap img:not(.hidden){
+  display:block;
+  width:100%;
+  height:100%;
+  max-width:100%;
+  max-height:100%;
+  object-fit:cover;
+  border-radius:50%;
+}
+.profile-avatar-wrap .profile-avatar-default:not(.hidden){
+  position:absolute;
+  inset:0;
+  margin:auto;
+}
+.profile-avatar-wrap{position:relative;isolation:isolate;}
