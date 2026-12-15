@@ -404,3 +404,17 @@ html[dir="ltr"] .gift-signature{text-align:center}
   .user-search-row .user-search-form input{font-size:13px}
   .user-search-row .user-search-form button{width:30px;height:30px;flex-basis:30px}
 }
+
+
+/* Social platform buttons inspired by the selected Uiverse design */
+.public-link-list{display:grid;gap:13px;width:min(100%,420px);margin:24px auto}
+.public-link.social-link{position:relative;display:flex;align-items:center;justify-content:flex-start;gap:13px;min-height:58px;padding:10px 17px;border:1px solid color-mix(in srgb,var(--social-accent,#d78ca8) 48%,transparent);border-radius:15px;background:linear-gradient(110deg,color-mix(in srgb,var(--social-accent,#d78ca8) 16%,#211b29),#211b29 72%);color:#fff;text-decoration:none;font:600 15px Tajawal,'DM Sans',sans-serif;box-shadow:0 8px 24px #0002;transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease,background .22s ease}
+.public-link.social-link:hover{transform:translateY(-3px);border-color:var(--social-accent,#d78ca8);box-shadow:0 12px 28px color-mix(in srgb,var(--social-accent,#d78ca8) 20%,transparent);background:linear-gradient(110deg,color-mix(in srgb,var(--social-accent,#d78ca8) 25%,#211b29),#211b29 78%)}
+.social-link-icon{width:35px;height:35px;flex:0 0 35px;display:grid;place-items:center;border-radius:11px;background:color-mix(in srgb,var(--social-accent,#d78ca8) 18%,#17131d);color:var(--social-accent,#d78ca8);font:700 23px 'DM Sans',sans-serif}
+.social-link-icon img{display:block;width:19px;height:19px;object-fit:contain;filter:brightness(0) invert(1)}
+.social-link-title{flex:1;text-align:start;overflow-wrap:anywhere}
+.social-link-arrow{font:18px 'DM Sans';opacity:.65;transition:transform .2s ease}
+.public-link.social-link:hover .social-link-arrow{transform:translate(2px,-2px);opacity:1}
+.link-detected-platform{align-self:center;white-space:nowrap;color:var(--pink);font-size:11px;padding:5px 8px;border:1px solid #d78ca844;border-radius:20px}
+.link-edit-row{align-items:center}
+@media(max-width:600px){.public-link.social-link{min-height:54px;padding:9px 13px}.link-detected-platform{font-size:10px}}
