@@ -544,3 +544,27 @@ body.theme-light .bg-orb{opacity:.09}
   .top nav .language-picker select{display:block;max-width:38px!important;font-size:9px!important}
   .top nav .language-picker .toolbar-svg{width:16px;height:16px}
 }
+
+/* Unified toolbar icon color across every page */
+.top nav .toolbar-svg{
+  color:#e7a8c2!important;
+  stroke:currentColor!important;
+}
+body.theme-light .top nav .toolbar-svg{
+  color:#98516f!important;
+  stroke:currentColor!important;
+}
+.top nav .toolbar-icon:hover .toolbar-svg,
+.top nav #profileHomeLink:hover .toolbar-svg,
+.top nav #publicHomeLink:hover .toolbar-svg,
+.top nav #profileSignOutPage:hover .toolbar-svg,
+.top nav #myProfileLink:hover .toolbar-svg{
+  color:#f4c8d9!important;
+}
+body.theme-light .top nav .toolbar-icon:hover .toolbar-svg,
+body.theme-light .top nav #profileHomeLink:hover .toolbar-svg,
+body.theme-light .top nav #publicHomeLink:hover .toolbar-svg,
+body.theme-light .top nav #profileSignOutPage:hover .toolbar-svg,
+body.theme-light .top nav #myProfileLink:hover .toolbar-svg{
+  color:#71364f!important;
+}
