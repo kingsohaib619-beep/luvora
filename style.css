@@ -604,3 +604,9 @@ body.theme-light .top nav #myProfileLink:hover .toolbar-svg{
     min-width:39px!important;
   }
 }
+
+/* Render cover files as real images so animated GIF covers animate reliably. */
+.profile-cover{isolation:isolate;background-image:radial-gradient(ellipse at 80% 10%,#b96f91 0%,#694057 32%,#2a202e 75%)}
+.profile-cover-media{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1;pointer-events:none}
+.profile-cover.has-cover:after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,#17131dcc,#17131d22);z-index:-1;pointer-events:none}
+.profile-cover .eyebrow,.profile-cover .profile-spark{position:relative;z-index:1}
