@@ -14,6 +14,17 @@ async function guard(){
  document.getElementById('welcomeText').textContent='مرحباً '+(profile.display_name||user.email)+' — إليك ملخص نشاط الموقع.';
  return true;
 }
+async function allProfiles(){
+ let rows=[],start=0;
+ while(true){
+  const {data,error}=await db.from('profiles').select('id,username,display_name,role,created_at').order('created_at',{ascending:false}).range(start,start+999);
+  if(error)throw error;
+  rows.push(...(data||[]));
+  if(!data||data.length<1000)break;
+  start+=1000;
+ }
+ return {data:rows,error:null};
+}
 async function count(table,extra){
  let q=db.from(table).select('id',{count:'exact',head:true});
  if(extra)q=extra(q);
@@ -28,7 +39,7 @@ async function load(){
  document.getElementById('templatesCount').textContent=templates.toLocaleString('ar-DZ');
  document.getElementById('pendingCount').textContent=pending.toLocaleString('ar-DZ');
  const [u,g,t,p]=await Promise.all([
- db.from('profiles').select('id,username,display_name,role,created_at').order('created_at',{ascending:false}).limit(1000),
+ allProfiles(),
  db.from('gifts').select('id,title,recipient,created_at').order('created_at',{ascending:false}).limit(10),
  db.from('templates').select('id,name,category,is_active,created_at').order('created_at',{ascending:false}).limit(30),
  db.from('template_uploads').select('id,name,status,created_at').eq('status','pending').order('created_at',{ascending:false}).limit(20)
