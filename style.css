@@ -713,28 +713,8 @@ body.theme-light .profile-music-player{background:#302633eF;border-color:#ffffff
 }
 
 
-/* Profile page: normalize Arabic glyph size to the English visual scale.
-   Tajawal's Arabic glyphs render taller than DM Sans Latin at identical px sizes. */
-html[lang="ar"] #profilePage .section-head h2{font-size:32.4px;line-height:1.35}
-html[lang="ar"] #profilePage .section-head p{font-size:14.4px;line-height:1.7}
-html[lang="ar"] #profilePage .profile-identity h3{font-size:23.4px;line-height:1.4}
-html[lang="ar"] #profilePage .profile-identity p,
-html[lang="ar"] #profilePage .profile-bio{font-size:14.4px;line-height:1.7}
-html[lang="ar"] #profilePage .profile-form-head h3{font-size:18px;line-height:1.4}
-html[lang="ar"] #profilePage .profile-form-head p,
-html[lang="ar"] #profilePage .profile-form-grid label,
-html[lang="ar"] #profilePage .profile-form-grid small,
-html[lang="ar"] #profilePage #profileStatus{font-size:12.6px;line-height:1.65}
-html[lang="ar"] #profilePage .profile-form-grid input:not([type="file"]),
-html[lang="ar"] #profilePage .profile-form-grid textarea,
-html[lang="ar"] #profilePage .profile-form-grid select{font-size:12.6px;line-height:1.5}
-html[lang="ar"] #profilePage .profile-edit-trigger .btn,
-html[lang="ar"] #profilePage .profile-form>.btn,
-html[lang="ar"] #profilePage .profile-quick-actions .ghost,
-html[lang="ar"] #profilePage .profile-remove-media{font-size:13.5px;line-height:1.4}
-html[lang="ar"] #profilePage .eyebrow{font-size:9px}
-html[lang="ar"] #profilePage .profile-username{font-size:12.6px}
-@media(max-width:700px){
-  html[lang="ar"] #profilePage .section-head h2{font-size:26.1px}
-  html[lang="ar"] #profilePage .profile-identity h3{font-size:18px}
+/* Profile typography: use one font family in both languages to keep visual sizing consistent. */
+#profilePage,
+#profilePage *{
+  font-family:'Tajawal',sans-serif!important;
 }
