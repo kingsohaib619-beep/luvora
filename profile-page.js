@@ -68,8 +68,6 @@ $('#profileMusicFile').onchange=e=>{
 };
 $('#removeMusicBtn').onclick=()=>{musicFile=null;$('#profileMusicFile').value='';removeMusic=true;$('#profileMusicAudio').pause();$('#profileMusicAudio').removeAttribute('src');$('#profileMusicPlayer').classList.add('hidden');$('#removeMusicBtn').disabled=true};
 $('#profileMusicToggle').onclick=async()=>{const audio=$('#profileMusicAudio');if(audio.paused){try{await audio.play();$('#profileMusicToggle').textContent='Ⅱ'}catch{status('تعذر تشغيل الأغنية. حاول مرة أخرى.')}}else{audio.pause();$('#profileMusicToggle').textContent='▶'}};
-
-};
 $('#removeAvatarBtn').onclick=()=>{
  avatarFile=null;$('#profileAvatarFile').value='';removeAvatar=true;
  renderAvatar(null,$('#profileGender').value||currentProfile?.gender);
