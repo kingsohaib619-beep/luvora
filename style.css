@@ -539,6 +539,7 @@ body.theme-light .bg-orb{opacity:.09}
   .top nav #profileSignOutPage::before,
   .top nav #myProfileLink::before{font-size:18px}
   .top nav #themeToggle{font-size:19px!important}
-  .top nav .language-picker select{display:none}
-  .top nav .language-picker span::before{font-size:18px}
+  .top nav .language-picker{width:auto!important;min-width:68px!important;padding:0 5px!important;gap:3px}
+  .top nav .language-picker select{display:block;max-width:38px!important;font-size:9px!important}
+  .top nav .language-picker span::before{font-size:16px}
 }
