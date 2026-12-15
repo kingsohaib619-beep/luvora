@@ -1,6 +1,7 @@
 (()=>{
 const cfg=window.LUVORA_CONFIG||{},client=window.supabase;
 const status=document.getElementById('statusMessage');
+let currentAdminId=null;
 const say=m=>{status.textContent=m;status.classList.add('show');setTimeout(()=>status.classList.remove('show'),3200)};
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const date=v=>v?new Date(v).toLocaleDateString('ar-DZ',{year:'numeric',month:'short',day:'numeric'}):'—';
@@ -9,6 +10,7 @@ const db=client.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY);
 async function guard(){
  const {data:{user},error}=await db.auth.getUser();
  if(error||!user){location.replace('index.html');return false}
+ currentAdminId=user.id;
  const {data:profile,error:profileError}=await db.from('profiles').select('role,display_name').eq('id',user.id).maybeSingle();
  if(profileError||profile?.role!=='admin'){document.body.innerHTML='<main class="main"><h1>غير مصرح بالدخول</h1><p>هذه الصفحة مخصصة لحساب المدير فقط.</p><a href="index.html">العودة إلى Luvora</a></main>';return false}
  document.getElementById('welcomeText').textContent='مرحباً '+(profile.display_name||user.email)+' — إليك ملخص نشاط الموقع.';
@@ -45,7 +47,7 @@ async function load(){
  db.from('template_uploads').select('id,name,status,created_at').eq('status','pending').order('created_at',{ascending:false}).limit(20)
  ]);
  if(u.error||g.error||t.error||p.error)throw (u.error||g.error||t.error||p.error);
- document.getElementById('usersTable').innerHTML=u.data?.length?u.data.map(x=>'<tr><td><strong dir="ltr">@'+esc(x.username||'—')+'</strong></td><td>'+esc(x.display_name||'—')+'</td><td><span class="role-pill '+(x.role==='admin'?'admin':'')+'">'+(x.role==='admin'?'مدير':'مستخدم')+'</span></td><td><span class="verify-pill '+(x.verified?'verified':'')+'">'+(x.verified?'موثّق':'غير موثّق')+'</span></td><td>'+(x.role==='admin'?'<span class="muted">—</span>':'<button class="item-action '+(x.verified?'danger':'')+'" data-verify-user="'+esc(x.id)+'" data-verified="'+String(!!x.verified)+'">'+(x.verified?'إزالة التوثيق':'منح التوثيق')+'</button>')+'</td><td>'+date(x.created_at)+'</td></tr>').join(''):'<tr><td colspan="6">لا يوجد مستخدمون.</td></tr>';
+ document.getElementById('usersTable').innerHTML=u.data?.length?u.data.map(x=>'<tr><td><strong dir="ltr">@'+esc(x.username||'—')+'</strong></td><td>'+esc(x.display_name||'—')+'</td><td><span class="role-pill '+(x.role==='admin'?'admin':'')+'">'+(x.role==='admin'?'مدير':'مستخدم')+'</span></td><td><span class="verify-pill '+(x.verified?'verified':'')+'">'+(x.verified?'موثّق':'غير موثّق')+'</span></td><td>'+(x.role==='admin'&&x.id!==currentAdminId?'<span class="muted">مدير محمي</span>':'<button class="item-action '+(x.verified?'danger':'')+'" data-verify-user="'+esc(x.id)+'" data-verified="'+String(!!x.verified)+'">'+(x.verified?'إزالة التوثيق':'منح التوثيق')+'</button>')+'</td><td>'+date(x.created_at)+'</td></tr>').join(''):'<tr><td colspan="6">لا يوجد مستخدمون.</td></tr>';
  document.getElementById('giftsTable').innerHTML=g.data?.length?g.data.map(x=>'<tr><td>'+esc(x.title)+'</td><td>'+esc(x.recipient)+'</td><td>'+date(x.created_at)+'</td></tr>').join(''):'<tr><td colspan="3">لا توجد هدايا بعد.</td></tr>';
  document.getElementById('templatesList').innerHTML=t.data?.length?t.data.map(x=>'<div class="item-row"><div><b>'+esc(x.name)+'</b><small>'+esc(x.category)+' · '+(x.is_active?'منشور':'مخفي')+'</small></div><div class="item-actions"><button class="item-action" data-template="'+esc(x.id)+'" data-active="'+x.is_active+'">'+(x.is_active?'إخفاء القالب':'نشر القالب')+'</button></div></div>').join(''):'<div class="empty">لا توجد قوالب إضافية.</div>';
  document.getElementById('uploadsList').innerHTML=p.data?.length?p.data.map(x=>'<div class="item-row"><div><b>'+esc(x.name)+'</b><small>أُرسل في '+date(x.created_at)+'</small></div><div class="item-actions"><button class="item-action" data-upload="'+esc(x.id)+'" data-status="approved">قبول</button><button class="item-action danger" data-upload="'+esc(x.id)+'" data-status="rejected">رفض</button></div></div>').join(''):'<div class="empty">لا توجد طلبات قيد المراجعة.</div>';
