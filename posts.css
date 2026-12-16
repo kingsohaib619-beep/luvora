@@ -1,0 +1,29 @@
+/* Luvora profile posts and reels */
+.luv-posts-section{width:min(100%,420px);margin:0 auto 30px;border-top:1px solid #ffffff18}
+.luv-posts-tabs{display:grid;grid-template-columns:repeat(3,1fr);height:58px;background:#100e14}
+.luv-post-tab{position:relative;display:grid;place-items:center;border:0;background:transparent;color:#92909a;cursor:pointer}
+.luv-post-tab svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.luv-post-tab:first-child svg rect{fill:currentColor;stroke:none}
+.luv-post-tab.active{color:#f5edf2}
+.luv-post-tab.active:after{content:"";position:absolute;bottom:0;left:15%;right:15%;height:3px;background:#d99bb1}
+.luv-posts-composer{padding:10px 12px}
+.luv-posts-composer button,.luv-publish,.luv-repost-button{border:1px solid #704d60;background:#2b202c;color:#f0c6d8;border-radius:12px;padding:10px 16px;font-weight:700}
+.luv-posts-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}
+.luv-post-tile{position:relative;aspect-ratio:1/1;overflow:hidden;background:#211a25;cursor:pointer}
+.luv-post-tile img,.luv-post-tile video{width:100%;height:100%;object-fit:cover;display:block}
+.luv-post-text{height:100%;display:grid;place-items:center;padding:12px;color:#f3e8ef;text-align:center;overflow:hidden;font-size:12px;background:linear-gradient(145deg,#392536,#1b1720)}
+.luv-video-mark,.luv-repost-tag{position:absolute;top:8px;inset-inline-end:8px;color:#fff;background:#17131dcc;border-radius:7px;padding:4px 6px;font-size:11px}
+.luv-post-loading,.luv-posts-empty{grid-column:1/-1;text-align:center;padding:34px 12px;color:#b9aab6;font-size:13px}
+.luv-post-viewer,.luv-post-composer-dialog{width:min(92vw,480px);max-height:88vh;overflow:auto;border:1px solid #ffffff20;border-radius:22px;background:#1c1720;color:#f5edf2;padding:20px}
+.luv-post-viewer::backdrop,.luv-post-composer-dialog::backdrop{background:#000b;backdrop-filter:blur(5px)}
+.luv-dialog-close{float:inline-end;border:0;background:transparent;color:#f5edf2;font-size:28px}
+.luv-viewer-media img,.luv-viewer-media video{display:block;width:100%;max-height:65vh;object-fit:contain;border-radius:12px;background:#08070a}
+.luv-viewer-copy{padding:12px 2px;color:#eee}
+.luv-viewer-copy p{white-space:pre-wrap;overflow-wrap:anywhere}
+.luv-post-composer-dialog form{display:grid;gap:13px;clear:both}
+.luv-post-composer-dialog h3{margin:0 0 8px}
+.luv-post-composer-dialog label{display:grid;gap:7px;color:#e9d9e3;font-size:13px}
+.luv-post-composer-dialog input,.luv-post-composer-dialog textarea,.luv-post-composer-dialog select{width:100%;padding:11px;border-radius:10px;border:1px solid #ffffff22;background:#251d29;color:#fff}
+.luv-upload-note{font-size:11px;color:#bcaeb9}
+.luv-delete-post{border:1px solid #874c5c;color:#f4b6c6;background:#2b1821;border-radius:10px;padding:10px 14px}
+@media(max-width:600px){.luv-posts-section{width:100%}.luv-posts-tabs{height:55px}.luv-post-tab svg{width:26px;height:26px}}
