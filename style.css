@@ -866,6 +866,7 @@ body.theme-light .profile-music-player{background:#302633eF;border-color:#ffffff
 /* Profile name placement follows the selected language direction */
 html[dir="rtl"] #profilePage .profile-display-name-line{
   direction:rtl!important;
+  flex-direction:row-reverse!important;
   justify-content:flex-start!important;
   text-align:right!important;
 }
