@@ -58,3 +58,80 @@ html[dir=ltr] .profile-cover>.eyebrow{right:auto;left:20px}
 #publicProfileStatus p{color:#d6c5d0}
 @media(max-width:600px){#profilePage,#publicProfilePage{padding:26px 14px 48px!important}.profile-card{border-radius:24px!important}.profile-cover{height:145px!important}.follow-stats button{min-width:104px!important}}
 @media(max-width:360px){#publicProfileCard .follow-action-line{gap:7px!important}#publicFollowButton,#publicMessageButton{font-size:12px!important;padding:9px 6px!important}}
+
+
+/* Place follower totals beside the profile avatar, matching the supplied reference layout. */
+#profilePage .profile-main-with-stats,
+#publicProfileCard .profile-main-with-stats{
+ display:grid!important;
+ grid-template-columns:112px minmax(0,1fr)!important;
+ grid-template-areas:"avatar stats" "identity identity"!important;
+ align-items:center!important;
+ column-gap:18px!important;
+ row-gap:12px!important;
+ direction:ltr!important;
+ padding:0 18px!important;
+ margin-top:-42px!important;
+}
+#profilePage .profile-main-with-stats>.profile-avatar-column,
+#publicProfileCard .profile-main-with-stats>.profile-avatar-column{
+ grid-area:avatar!important;
+ width:112px!important;
+ min-width:0!important;
+ align-items:center!important;
+}
+#profilePage .profile-main-with-stats>.profile-identity,
+#publicProfileCard .profile-main-with-stats>.profile-identity{
+ grid-area:identity!important;
+ width:100%!important;
+ text-align:start!important;
+ margin:8px 0 0!important;
+ direction:inherit!important;
+}
+#profilePage .profile-main-with-stats>.profile-inline-stats,
+#publicProfileCard .profile-main-with-stats>.profile-inline-stats{
+ grid-area:stats!important;
+ width:100%!important;
+ min-width:0!important;
+ display:flex!important;
+ align-items:center!important;
+ justify-content:space-around!important;
+ gap:4px!important;
+ margin:0!important;
+ padding:8px 0!important;
+ border:0!important;
+ direction:ltr!important;
+}
+#profilePage .profile-main-with-stats>.profile-inline-stats.hidden,
+#publicProfileCard .profile-main-with-stats>.profile-inline-stats.hidden{display:none!important}
+#profilePage .profile-main-with-stats>.profile-inline-stats button,
+#publicProfileCard .profile-main-with-stats>.profile-inline-stats button{
+ min-width:0!important;
+ flex:1 1 0!important;
+ padding:4px 2px!important;
+ display:flex!important;
+ flex-direction:column!important;
+ align-items:center!important;
+ justify-content:center!important;
+ gap:2px!important;
+ border:0!important;
+ background:transparent!important;
+ white-space:nowrap!important;
+}
+#profilePage .profile-main-with-stats>.profile-inline-stats button+button,
+#publicProfileCard .profile-main-with-stats>.profile-inline-stats button+button{border-inline-start:1px solid #ffffff18!important}
+#profilePage .profile-main-with-stats>.profile-inline-stats button b,
+#publicProfileCard .profile-main-with-stats>.profile-inline-stats button b{font:800 24px/1.15 Inter,"DM Sans",sans-serif!important;color:#fff!important}
+#profilePage .profile-main-with-stats>.profile-inline-stats button span,
+#publicProfileCard .profile-main-with-stats>.profile-inline-stats button span{font-size:12px!important;color:#c8bac4!important}
+#profilePage .profile-main-with-stats .profile-avatar-wrap,
+#publicProfileCard .profile-main-with-stats .profile-avatar-wrap{width:112px!important;height:112px!important;min-width:112px!important}
+#profilePage .profile-main-with-stats .profile-display-name-line,
+#publicProfileCard .profile-main-with-stats .profile-name-line{width:100%!important;max-width:112px!important;padding:0!important;margin:8px 0 0!important;justify-content:center!important;text-align:center!important}
+#publicProfileCard .follow-profile-actions{padding-top:12px!important}
+@media(max-width:390px){
+ #profilePage .profile-main-with-stats,#publicProfileCard .profile-main-with-stats{grid-template-columns:92px minmax(0,1fr)!important;column-gap:12px!important;padding-inline:14px!important}
+ #profilePage .profile-main-with-stats .profile-avatar-wrap,#publicProfileCard .profile-main-with-stats .profile-avatar-wrap{width:92px!important;height:92px!important;min-width:92px!important}
+ #profilePage .profile-main-with-stats>.profile-inline-stats button b,#publicProfileCard .profile-main-with-stats>.profile-inline-stats button b{font-size:21px!important}
+ #profilePage .profile-main-with-stats>.profile-inline-stats button span,#publicProfileCard .profile-main-with-stats>.profile-inline-stats button span{font-size:10px!important}
+}
