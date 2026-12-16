@@ -57,3 +57,14 @@ body.chat-page #activeProfileLink:after{content:'⋯';font-size:25px;line-height
 .message-reactions .reaction-chip{border:1px solid #ffffff24;border-radius:14px;background:#ffffff12;color:#fff;padding:3px 8px;font-size:12px;cursor:pointer}
 .audio-speed{margin:4px 5px;padding:4px 9px;border:1px solid #ffffff25;border-radius:10px;background:#ffffff12;color:#f4cddd;font-size:11px}
 #activeUsername.online-status{color:#65dda7}
+
+
+/* Long-press message reactions; floating palette does not alter message layout. */
+body.chat-page #messageList .message-bubble{touch-action:pan-y;-webkit-user-select:none;user-select:none}
+body.chat-page #messageList .reaction-picker{position:relative;z-index:8;display:flex;align-items:center;flex-wrap:wrap;gap:4px;width:max-content;max-width:min(330px,78vw);margin:0 0 5px;padding:7px;background:#211a28;border:1px solid rgba(225,169,195,.3);border-radius:22px;box-shadow:0 8px 28px #0008}
+body.chat-page #messageList .reaction-picker button{display:grid;place-items:center;flex:0 0 32px;width:32px;height:32px;border:0;border-radius:50%;background:transparent;color:#fff;font-size:21px;cursor:pointer}
+body.chat-page #messageList .reaction-picker button:active,body.chat-page #messageList .reaction-picker button:hover{background:#ffffff20;transform:scale(1.12)}
+body.chat-page #messageList .reaction-picker .reaction-more{font-size:22px;background:#ffffff12}
+body.chat-page #messageList .reaction-picker .reaction-extra{display:flex;flex-wrap:wrap;gap:3px;flex-basis:100%;max-width:280px;padding-top:5px;border-top:1px solid #ffffff20}
+body.chat-page #messageList .message-reactions{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}
+body.chat-page #messageList .message-reactions .reaction-chip{border:1px solid #ffffff2b;border-radius:14px;background:#ffffff12;color:#fff;padding:3px 8px;font-size:12px;cursor:pointer}
