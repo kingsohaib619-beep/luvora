@@ -47,7 +47,7 @@ async function openConversation(id,p){
  $('#activeProfileLink').href='public-profile.html?username='+encodeURIComponent(activeProfile.username||'');
  await loadMessages();await db.rpc('luvora_mark_messages_read',{p_other_user:id});await loadConversations();await loadLastSeen();
  if(channel)await db.removeChannel(channel);
- channel=db.channel('luvora-chat-'+me.id+'-'+id).on('broadcast',{event:'typing'},payload=>{if(payload.payload?.user_id===active&&payload.payload?.typing){status('يكتب الآن...');clearTimeout(typingTimer);typingTimer=setTimeout(()=>status(''),1800)}}).on('postgres_changes',{event:'*',schema:'public',table:'direct_messages'},payload=>{
+ channel=db.channel('luvora-chat-'+me.id+'-'+id).on('broadcast',{event:'typing'},payload=>{if(payload.payload?.user_id===active){if(payload.payload?.typing){status('يكتب الآن...');clearTimeout(typingTimer);typingTimer=setTimeout(()=>status(''),1800)}else{clearTimeout(typingTimer);status('')}}}).on('postgres_changes',{event:'*',schema:'public',table:'direct_messages'},payload=>{
   const row=payload.new||payload.old;if(!row||!active||(row.sender_id!==me.id&&row.sender_id!==active)||(row.recipient_id!==me.id&&row.recipient_id!==active))return;
   if(payload.eventType==='INSERT'&&row.sender_id===me.id)return;
   clearTimeout(refreshTimer);refreshTimer=setTimeout(async()=>{await loadMessages();await loadConversations();if(row.sender_id===active)await db.rpc('luvora_mark_messages_read',{p_other_user:active})},220);
