@@ -29,7 +29,9 @@ create policy "sender inserts direct messages" on public.direct_messages
    auth.uid() = sender_id and sender_id <> recipient_id
    and exists(select 1 from public.profiles p where p.id = recipient_id)
  );
-revoke all on public.direct_messages from anon;\ngrant select, insert on public.direct_messages to authenticated;\nrevoke update, delete on public.direct_messages from anon, authenticated;
+revoke all on public.direct_messages from anon;
+grant select, insert on public.direct_messages to authenticated;
+revoke update, delete on public.direct_messages from anon, authenticated;
 
 create or replace function public.luvora_mark_messages_read(p_other_user uuid)
 returns void language plpgsql security definer set search_path=public as $$
