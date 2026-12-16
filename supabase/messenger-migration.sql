@@ -56,9 +56,8 @@ revoke all on function public.luvora_delete_message(uuid) from public;
 grant execute on function public.luvora_delete_message(uuid) to authenticated;
 
 insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types)
-values ('luvora-chat-media','luvora-chat-media',false,52428800,
- array['image/jpeg','image/png','image/webp','image/gif','audio/webm','audio/ogg','audio/mpeg','audio/mp4','audio/aac','audio/wav','audio/x-wav','video/mp4','video/webm','application/pdf','text/plain'])
-on conflict(id) do update set public=false, file_size_limit=52428800;
+values ('luvora-chat-media','luvora-chat-media',false,209715200,null)
+on conflict(id) do update set public=false, file_size_limit=209715200, allowed_mime_types=null;
 drop policy if exists "chat users upload own media" on storage.objects;
 create policy "chat users upload own media" on storage.objects for insert to authenticated
  with check (bucket_id='luvora-chat-media' and (storage.foldername(name))[1]=auth.uid()::text);
