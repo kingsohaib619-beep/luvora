@@ -944,3 +944,36 @@ html[dir="rtl"] #profilePage .profile-display-name-line{
 .top nav .luvora-messages-link:has(.luvora-unread-badge.is-visible) .toolbar-svg{opacity:0}
 
 
+
+
+/* Slightly larger toolbar controls across all pages, preserving the icon-only layout. */
+.top nav .toolbar-icon,
+.top nav #profileHomeLink,
+.top nav #publicHomeLink,
+.top nav #profileSignOutPage,
+.top nav #myProfileLink,
+.top nav .language-picker{
+  width:52px!important;
+  min-width:52px!important;
+  height:52px!important;
+  min-height:52px!important;
+}
+.top nav .toolbar-svg{width:23px;height:23px}
+.top nav #themeToggle .toolbar-svg{width:24px;height:24px}
+.top nav .language-picker .toolbar-svg{width:21px;height:21px}
+@media(max-width:800px){
+  .top nav .toolbar-icon,
+  .top nav #profileHomeLink,
+  .top nav #publicHomeLink,
+  .top nav #profileSignOutPage,
+  .top nav #myProfileLink,
+  .top nav .language-picker{
+    width:43px!important;
+    min-width:43px!important;
+    height:43px!important;
+    min-height:43px!important;
+  }
+  .top nav .toolbar-svg{width:20px;height:20px}
+  .top nav #themeToggle .toolbar-svg{width:21px;height:21px}
+  .top nav .language-picker .toolbar-svg{width:18px;height:18px}
+}
