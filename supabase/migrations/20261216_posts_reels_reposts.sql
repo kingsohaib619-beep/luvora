@@ -26,17 +26,44 @@ using (
  or exists(select 1 from public.profiles p where p.id=posts.author_id and not p.is_private)
  or exists(select 1 from public.follows f where f.follower_id=auth.uid() and f.following_id=posts.author_id and f.status='accepted')
 );
+create or replace function public.can_repost_post(target_post_id uuid, viewer_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+set row_security = off
+as $$
+ select exists (
+  select 1
+  from public.posts op
+  left join public.profiles p on p.id = op.author_id
+  where op.id = target_post_id
+    and (
+      op.author_id = viewer_id
+      or coalesce(p.is_private, false) = false
+      or exists (
+        select 1 from public.follows f
+        where f.follower_id = viewer_id
+          and f.following_id = op.author_id
+          and f.status = 'accepted'
+      )
+    )
+ );
+$$;
+revoke all on function public.can_repost_post(uuid,uuid) from public, anon;
+grant execute on function public.can_repost_post(uuid,uuid) to authenticated;
+
 drop policy if exists "authors create own posts" on public.posts;
-create policy "authors create own posts" on public.posts for insert to authenticated
+create policy "authors create own posts" on public.posts
+for insert to authenticated
 with check (
- author_id=auth.uid()
+ author_id = auth.uid()
  and (
   (post_type in ('post','reel') and original_post_id is null)
-  or (post_type='repost' and original_post_id is not null
-      and exists(select 1 from public.posts op where op.id=original_post_id
-        and (op.author_id=auth.uid()
-          or exists(select 1 from public.profiles p where p.id=op.author_id and not p.is_private)
-          or exists(select 1 from public.follows f where f.follower_id=auth.uid() and f.following_id=op.author_id and f.status='accepted'))))
+  or
+  (post_type = 'repost' and original_post_id is not null
+    and public.can_repost_post(original_post_id, auth.uid()))
  )
 );
 drop policy if exists "authors delete own posts" on public.posts;
