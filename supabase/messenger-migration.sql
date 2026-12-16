@@ -13,7 +13,7 @@ create table if not exists public.direct_messages (
   deleted_at timestamptz,
   constraint direct_messages_not_self check (sender_id <> recipient_id),
   constraint direct_messages_content_check check (
-    (body is not null and length(btrim(body)) > 0) or media_path is not null
+    (body is not null and length(btrim(body)) > 0) or media_path is not null or deleted_at is not null
   )
 );
 create index if not exists direct_messages_sender_created_idx on public.direct_messages(sender_id, created_at desc);
@@ -55,7 +55,7 @@ grant execute on function public.luvora_delete_message(uuid) to authenticated;
 
 insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types)
 values ('luvora-chat-media','luvora-chat-media',false,52428800,
- array['image/jpeg','image/png','image/webp','image/gif','audio/webm','audio/ogg','audio/mpeg','audio/mp4','audio/wav','video/mp4','video/webm','application/pdf','text/plain'])
+ array['image/jpeg','image/png','image/webp','image/gif','audio/webm','audio/ogg','audio/mpeg','audio/mp4','audio/aac','audio/wav','audio/x-wav','video/mp4','video/webm','application/pdf','text/plain'])
 on conflict(id) do update set public=false, file_size_limit=52428800;
 drop policy if exists "chat users upload own media" on storage.objects;
 create policy "chat users upload own media" on storage.objects for insert to authenticated
