@@ -5,6 +5,26 @@
  db.auth.getUser().then(({data})=>{
   if(!data?.user)return;
   const nav=document.querySelector('.top nav');
+  const messagesLink=nav?.querySelector('a[aria-label="الرسائل"][href="inbox.html"]');
+  if(messagesLink){
+   messagesLink.classList.add('luvora-messages-link');
+   let badge=messagesLink.querySelector('.luvora-unread-badge');
+   if(!badge){badge=document.createElement('span');badge.className='luvora-unread-badge';badge.setAttribute('aria-live','polite');badge.setAttribute('aria-atomic','true');messagesLink.append(badge)}
+   const refreshUnread=async()=>{
+    const {count,error}=await db.from('direct_messages').select('id',{count:'exact',head:true}).eq('recipient_id',data.user.id).is('read_at',null).is('deleted_at',null);
+    if(error)return;
+    const total=count||0;
+    badge.textContent=total>99?'99+':String(total);
+    badge.classList.toggle('is-visible',total>0);
+    messagesLink.setAttribute('aria-label',total?'الرسائل، '+total+' غير مقروءة':'الرسائل');
+    messagesLink.title=total?'الرسائل ('+total+' غير مقروءة)':'الرسائل';
+   };
+   refreshUnread();
+   db.channel('luvora-home-unread-'+data.user.id)
+    .on('postgres_changes',{event:'*',schema:'public',table:'direct_messages',filter:'recipient_id=eq.'+data.user.id},refreshUnread)
+    .subscribe();
+   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refreshUnread()});
+  }
   if(nav&&!document.querySelector('[data-luvora-chat-link]')){
    const a=document.createElement('a');a.href='inbox.html';a.className='ghost';a.dataset.luvoraChatLink='1';a.textContent='المحادثات';a.setAttribute('aria-label','المحادثات');nav.prepend(a);
   }
