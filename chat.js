@@ -30,6 +30,7 @@ async function searchPeople(q){
  if(!data?.length)box.innerHTML='<p class="chat-muted">لم نعثر على مستخدم.</p>';box.classList.remove('hidden');
 }
 async function openConversation(id,p){
+ document.body.classList.add('chat-open');
  const changed=active!==id;active=id;if(changed){renderVersion++;$('#messageList').scrollTop=0;$('#messageList').dataset.hasRendered=''}activeProfile=p||await profileById(id);if(!activeProfile)return;
  $('#chatEmpty').classList.add('hidden');$('#chatConversation').classList.remove('hidden');
  $('#activeAvatar').src=avatar(activeProfile);$('#activeName').textContent=label(activeProfile);$('#activeUsername').textContent='@'+(activeProfile.username||'');
@@ -96,6 +97,7 @@ async function sendMessage(body,file=null){
  }catch(e){status('تعذر الإرسال: '+(e.message||'حدث خطأ'))}finally{busy=false;$('#sendButton').disabled=false}
 }
 function setup(){
+ $('#chatBackButton').onclick=()=>{document.body.classList.remove('chat-open');$('#chatConversation').classList.add('hidden');$('#chatEmpty').classList.remove('hidden')};
  $('#sendButton').onclick=()=>sendMessage($('#messageInput').value);
  $('#messageInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage($('#messageInput').value)}});
  $('#attachmentInput').onchange=async e=>{const f=e.target.files?.[0];if(f)await sendMessage('',f);e.target.value=''};
