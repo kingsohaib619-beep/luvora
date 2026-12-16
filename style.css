@@ -977,3 +977,13 @@ html[dir="rtl"] #profilePage .profile-display-name-line{
   .top nav #themeToggle .toolbar-svg{width:21px;height:21px}
   .top nav .language-picker .toolbar-svg{width:18px;height:18px}
 }
+
+/* Luvora follow system */
+.follow-profile-actions{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:22px 0 4px;border-top:1px solid var(--line);margin-top:20px}
+.follow-stats{display:flex;gap:28px}.follow-stats button{display:flex;gap:5px;align-items:center;border:0;background:none;color:var(--text);cursor:pointer;font:inherit}.follow-stats button b{font-weight:800;font-size:19px}.follow-stats button span{color:var(--muted);font-size:13px}
+.follow-action-line{display:flex;align-items:center;gap:12px}.follow-action-line .btn{min-width:130px}.follow-action-line .is-following{background:#ffffff12;color:var(--text);border:1px solid var(--line)}.follow-you{font-size:12px;color:var(--pink);border:1px solid #d78ca855;border-radius:30px;padding:6px 10px}
+.follow-management{margin-top:22px;padding:18px;background:var(--panel);border:1px solid var(--line);border-radius:16px}.follow-management h3{margin:0 0 14px;font-size:17px}
+.follow-user-row,.follow-note{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);color:var(--text);text-decoration:none}.follow-user-row:last-child,.follow-note:last-child{border-bottom:0}.follow-user-row>span:nth-child(2),.follow-note>span{display:flex;flex:1;flex-direction:column;gap:3px}.follow-user-row small,.follow-note small{color:var(--muted);font-size:11px}
+.follow-avatar{width:42px;height:42px;flex:0 0 42px;border-radius:50%;object-fit:cover;background:var(--panel2);display:grid;place-items:center}.follow-avatar-fallback{color:var(--pink);font-size:22px}.follow-user-row .btn,.follow-user-row .ghost{padding:8px 12px;font-size:12px}
+.follow-dialog{width:min(460px,calc(100% - 28px));max-height:75vh;border:1px solid var(--line);border-radius:18px;background:var(--panel);color:var(--text);padding:20px}.follow-dialog::backdrop{background:#08060bbd;backdrop-filter:blur(4px)}.follow-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.follow-dialog-head h3{margin:0;font-size:19px}.follow-dialog-body{overflow:auto;max-height:58vh;margin-top:12px}
+@media(max-width:600px){.follow-profile-actions{gap:14px}.follow-stats{gap:16px}.follow-user-row{flex-wrap:wrap}.follow-user-row .btn{margin-inline-start:auto}}
