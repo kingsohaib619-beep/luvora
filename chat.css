@@ -51,3 +51,9 @@ body.chat-page #activeProfileLink:after{content:'⋯';font-size:25px;line-height
  body.chat-page .send-btn{flex:0 0 40px!important;width:40px!important;height:40px!important;border-radius:50%!important;background:#9638d4!important;color:#fff!important;transform:none!important}
  body.chat-page .chat-status{flex:0 0 auto!important;height:auto!important;min-height:0!important;padding:0 14px 3px!important;background:#151a21!important}
 }
+
+/* Messenger enhancement details; preserve existing message geometry. */
+.message-reactions{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}
+.message-reactions .reaction-chip{border:1px solid #ffffff24;border-radius:14px;background:#ffffff12;color:#fff;padding:3px 8px;font-size:12px;cursor:pointer}
+.audio-speed{margin:4px 5px;padding:4px 9px;border:1px solid #ffffff25;border-radius:10px;background:#ffffff12;color:#f4cddd;font-size:11px}
+#activeUsername.online-status{color:#65dda7}
