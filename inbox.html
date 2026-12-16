@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#17131d">
+<title>الرسائل — Luvora</title>
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="inbox.css?v=20261216-1">
+</head>
+<body class="inbox-page">
+<div class="bg-orb orb1"></div><div class="bg-orb orb2"></div>
+<header class="top inbox-topbar"><a class="brand" href="index.html">luv<span>o</span>ra</a><nav><a class="ghost" href="index.html">⌂ <span>الرئيسية</span></a><button class="ghost inbox-new-btn" id="newChatButton" type="button" aria-label="محادثة جديدة">＋ <span>محادثة جديدة</span></button></nav></header>
+<main class="inbox-shell">
+ <section class="inbox-panel">
+  <div class="inbox-heading"><div><span class="eyebrow">YOUR PRIVATE SPACE</span><h1>الرسائل</h1><p>كل محادثاتك في مكان واحد.</p></div><span class="inbox-count" id="conversationCount">0</span></div>
+  <label class="inbox-search"><span>⌕</span><input id="inboxSearch" type="search" placeholder="ابحث بالاسم أو بآخر رسالة..." autocomplete="off"></label>
+  <div id="searchResults" class="inbox-search-results hidden"></div>
+  <section class="active-section"><div class="inbox-section-title"><strong>النشطون الآن</strong><span>متصلون</span></div><div id="activeUsers" class="active-users"><p class="inbox-muted">جارٍ التحقق من المتصلين...</p></div></section>
+  <div class="inbox-section-title conversation-title"><strong>كل الرسائل</strong><span id="inboxSubLabel">الأحدث أولاً</span></div>
+  <div id="inboxList" class="inbox-list"><p class="inbox-muted">جارٍ تحميل المحادثات...</p></div>
+ </section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="inbox.js?v=20261216-1"></script><script src="theme.js"></script>
+</body></html>
