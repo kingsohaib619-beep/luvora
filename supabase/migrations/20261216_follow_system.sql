@@ -147,3 +147,35 @@ $$;
 
 revoke all on function public.follow_user(text),public.unfollow_user(text),public.respond_follow_request(uuid,boolean),public.get_follow_overview(text),public.get_follow_list(text,text),public.get_follow_requests(),public.get_my_notifications(),public.mark_notifications_read() from public,anon;
 grant execute on function public.follow_user(text),public.unfollow_user(text),public.respond_follow_request(uuid,boolean),public.get_follow_overview(text),public.get_follow_list(text,text),public.get_follow_requests(),public.get_my_notifications(),public.mark_notifications_read() to authenticated;
+
+
+-- Respect private-account visibility at the database view layer, not only in the UI.
+create or replace view public.public_profiles
+with (security_barrier = true) as
+select
+ p.username,
+ p.display_name,
+ case when (not p.is_private or p.id=auth.uid() or exists (
+   select 1 from public.follows f
+   where f.follower_id=auth.uid() and f.following_id=p.id and f.status='accepted'
+ )) then p.bio else null end as bio,
+ p.avatar_url,
+ p.gender,
+ case when (not p.is_private or p.id=auth.uid() or exists (
+   select 1 from public.follows f
+   where f.follower_id=auth.uid() and f.following_id=p.id and f.status='accepted'
+ )) then p.cover_url else null end as cover_url,
+ p.verified,
+ case when (not p.is_private or p.id=auth.uid() or exists (
+   select 1 from public.follows f
+   where f.follower_id=auth.uid() and f.following_id=p.id and f.status='accepted'
+ )) then p.profile_music_url else null end as profile_music_url,
+ case when (not p.is_private or p.id=auth.uid() or exists (
+   select 1 from public.follows f
+   where f.follower_id=auth.uid() and f.following_id=p.id and f.status='accepted'
+ )) then p.profile_music_title else null end as profile_music_title,
+ p.is_private
+from public.profiles p
+where p.username is not null and p.username <> '';
+
+grant select on public.public_profiles to authenticated;
