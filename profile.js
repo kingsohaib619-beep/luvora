@@ -1,7 +1,7 @@
 (()=>{
+const $=s=>document.querySelector(s);
 const username=new URLSearchParams(location.search).get('username')?.trim().replace(/^@/,'').toLowerCase();
 if(username){
-const $=s=>document.querySelector(s);
 const cfg=window.LUVORA_CONFIG||{};
 const ready=cfg.SUPABASE_URL?.startsWith('https://')&&cfg.SUPABASE_ANON_KEY&&!cfg.SUPABASE_ANON_KEY.startsWith('YOUR_');
 const db=ready?window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY):null;
@@ -51,8 +51,9 @@ async function init(){
 $('#profileCard').classList.add('hidden');document.querySelector('.section-head')?.classList.add('hidden');$('#profileSignOutPage')?.classList.add('hidden');$('#myProfileLink')?.classList.remove('hidden');
 init();
 }else{
-$('#publicProfileStatus')?.classList.add('hidden');$('#publicProfileCard')?.classList.add('hidden');
-const $=s=>document.querySelector(s);
+const loadStatus=$('#publicProfileStatus');
+if(loadStatus){loadStatus.textContent='جارٍ تحميل بروفايلك...';loadStatus.classList.remove('hidden')}
+$('#publicProfileCard')?.classList.add('hidden');
 const cfg=window.LUVORA_CONFIG||{};
 const configured=cfg.SUPABASE_URL?.startsWith('https://')&&cfg.SUPABASE_ANON_KEY&&!cfg.SUPABASE_ANON_KEY.startsWith('YOUR_');
 const db=configured?window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY):null;
@@ -99,6 +100,7 @@ async function init(){
  currentProfile=p||{};
  if(!currentProfile.username){const base=(user.email?.split('@')[0]||'member').toLowerCase().replace(/[^a-z0-9_]/g,'').slice(0,12)||'member';currentProfile.username=base+'_'+user.id.replace(/-/g,'').slice(0,6);const {error:ue}=await db.from('profiles').update({username:currentProfile.username}).eq('id',user.id);if(ue)status('تعذر إعداد اسم المستخدم: '+ue.message)}
  render();
+ const loadStatus=$('#publicProfileStatus');if(loadStatus)loadStatus.classList.add('hidden');
  if(window.LuvoraFollow&&currentProfile.username)await window.LuvoraFollow.initOwn(db,currentProfile.username);
 }
 $('#toggleProfileEdit').onclick=()=>{
@@ -191,6 +193,6 @@ $('#profileSignOutPage').onclick=async()=>{
  if(!confirm(en?'Are you sure you want to sign out?':'هل أنت متأكد أنك تريد تسجيل الخروج؟'))return;
  if(db)await db.auth.signOut();location.replace('index.html');
 };
-init();
+init().catch(err=>{const el=$('#publicProfileStatus');if(el){el.textContent='تعذر تحميل بروفايلك: '+(err?.message||'حدث خطأ غير متوقع.');el.classList.remove('hidden')}console.error('Luvora profile initialization failed:',err)});
 }
 })();
