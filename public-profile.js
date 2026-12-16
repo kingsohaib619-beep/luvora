@@ -16,6 +16,7 @@ async function init(){
  $('#publicName').textContent=p.display_name||'عضو Luvora';
  $('#publicVerifiedBadge').classList.toggle('hidden',!p.verified&&!p.is_admin);$('#publicVerifiedBadge').classList.toggle('admin-badge',!!p.is_admin);
  $('#publicUsername').textContent='@'+p.username;
+ const messageButton=$('#publicMessageButton');if(messageButton){messageButton.href='chat.html?username='+encodeURIComponent(p.username);messageButton.classList.toggle('hidden',p.username===auth.user.user_metadata?.username);}
  $('#publicBio').textContent=p.bio||'';
  if(window.LuvoraFollow)await window.LuvoraFollow.initPublic(db,p.username);
  if(p.cover_url){$('#publicCoverImage').src=p.cover_url;$('#publicCoverImage').classList.remove('hidden');$('#publicCover').classList.add('has-cover')}
