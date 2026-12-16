@@ -107,7 +107,6 @@ html[dir="ltr"] .gift-signature{text-align:center}
   gap:12px;
 }
 .top nav #accountBtn,
-.top nav #followInboxNav,
 .top nav .language-picker{
   box-sizing:border-box;
   height:54px;
@@ -143,7 +142,6 @@ html[dir="ltr"] .gift-signature{text-align:center}
 }
 .top nav .language-picker select option{background:#211b29;color:#fff}
 .top nav #accountBtn:hover,
-.top nav #followInboxNav:hover,
 .top nav .language-picker:hover{
   background:#302437;
   border-color:#d78ca8;
