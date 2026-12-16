@@ -1,7 +1,7 @@
 (()=>{
 const $=s=>document.querySelector(s),cfg=window.LUVORA_CONFIG||{};
 const db=cfg.SUPABASE_URL&&cfg.SUPABASE_ANON_KEY?window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY):null;
-let me=null,active=null,activeProfile=null,replyTo=null,recorder=null,recordChunks=[],channel=null,allProfiles=new Map(),busy=false;
+let me=null,meProfile=null,active=null,activeProfile=null,replyTo=null,recorder=null,recordChunks=[],channel=null,allProfiles=new Map(),busy=false,refreshTimer=null,renderVersion=0;const signedUrlCache=new Map();
 const emojis=['😀','😂','🥰','😍','😘','❤️','💕','💗','💖','🔥','✨','🌹','👍','🙏','😭','😊','😉','🤍','💔','🎉','😎','🥹','💞','🫶','🌙','☀️','💐','💌'];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const status=s=>$('#chatStatus').textContent=s||'';
@@ -13,12 +13,13 @@ async function profileById(id){
  if(data)allProfiles.set(id,data);return data;
 }
 async function loadConversations(){
- const {data,error}=await db.from('direct_messages').select('id,sender_id,recipient_id,body,media_type,created_at,read_at,deleted_at').or('sender_id.eq.'+me.id+',recipient_id.eq.'+me.id).order('created_at',{ascending:false}).limit(300);
+ const {data,error}=await db.from('direct_messages').select('id,sender_id,recipient_id,body,media_type,created_at,read_at,deleted_at').or('sender_id.eq.'+me.id+',recipient_id.eq.'+me.id).order('created_at',{ascending:false}).limit(100);
  if(error){$('#conversationList').innerHTML='<p class="chat-muted">تعذر تحميل المحادثات. تأكد من تشغيل تحديث قاعدة البيانات.</p>';return}
  const latest=new Map();for(const m of data||[]){const id=m.sender_id===me.id?m.recipient_id:m.sender_id;if(!latest.has(id))latest.set(id,m)}
  $('#conversationList').innerHTML='';
  if(!latest.size){$('#conversationList').innerHTML='<p class="chat-muted">لا توجد محادثات بعد. ابحث عن مستخدم لبدء محادثة.</p>';return}
- for(const [id,m] of latest){const p=await profileById(id);if(!p)continue;const b=document.createElement('button');b.className='conversation-item'+(active===id?' active':'');const preview=m.deleted_at?'تم حذف الرسالة':m.body|| (m.media_type?.startsWith('audio')?'🎙 رسالة صوتية':m.media_type?.startsWith('image')?'📷 صورة':m.media_type?.startsWith('video')?'🎬 فيديو':'📎 ملف');b.innerHTML='<img src="'+esc(avatar(p))+'" alt=""><span class="conversation-meta"><strong>'+esc(label(p))+'</strong><small>'+esc(preview)+'</small></span>'+(m.recipient_id===me.id&&!m.read_at?'<span class="unread-count">•</span>':'');b.onclick=()=>openConversation(id,p);$('#conversationList').append(b)}
+ const missing=[...latest.keys()].filter(id=>!allProfiles.has(id));if(missing.length){const {data:profiles}=await db.from('profiles').select('id,username,display_name,avatar_url,verified,gender').in('id',missing);(profiles||[]).forEach(p=>allProfiles.set(p.id,p))}
+ for(const [id,m] of latest){const p=allProfiles.get(id);if(!p)continue;const b=document.createElement('button');b.className='conversation-item'+(active===id?' active':'');const preview=m.deleted_at?'تم حذف الرسالة':m.body|| (m.media_type?.startsWith('audio')?'🎙 رسالة صوتية':m.media_type?.startsWith('image')?'📷 صورة':m.media_type?.startsWith('video')?'🎬 فيديو':'📎 ملف');b.innerHTML='<img src="'+esc(avatar(p))+'" alt=""><span class="conversation-meta"><strong>'+esc(label(p))+'</strong><small>'+esc(preview)+'</small></span>'+(m.recipient_id===me.id&&!m.read_at?'<span class="unread-count">•</span>':'');b.onclick=()=>openConversation(id,p);$('#conversationList').append(b)}
 }
 async function searchPeople(q){
  const box=$('#peopleResults');if(q.trim().length<2){box.classList.add('hidden');box.innerHTML='';return}
@@ -35,29 +36,45 @@ async function openConversation(id,p){
  $('#activeProfileLink').href='public-profile.html?username='+encodeURIComponent(activeProfile.username||'');
  await loadMessages();await db.rpc('luvora_mark_messages_read',{p_other_user:id});await loadConversations();
  if(channel)await db.removeChannel(channel);
- channel=db.channel('luvora-chat-'+me.id+'-'+id).on('postgres_changes',{event:'*',schema:'public',table:'direct_messages'},async payload=>{
-  const row=payload.new||payload.old;if(row&&(row.sender_id===me.id||row.sender_id===active)&&(row.recipient_id===me.id||row.recipient_id===active)){await loadMessages();await loadConversations();if(row.sender_id===active)await db.rpc('luvora_mark_messages_read',{p_other_user:active})}
+ channel=db.channel('luvora-chat-'+me.id+'-'+id).on('postgres_changes',{event:'*',schema:'public',table:'direct_messages'},payload=>{
+  const row=payload.new||payload.old;if(!row||!active||(row.sender_id!==me.id&&row.sender_id!==active)||(row.recipient_id!==me.id&&row.recipient_id!==active))return;
+  if(payload.eventType==='INSERT'&&row.sender_id===me.id)return;
+  clearTimeout(refreshTimer);refreshTimer=setTimeout(async()=>{await loadMessages();await loadConversations();if(row.sender_id===active)await db.rpc('luvora_mark_messages_read',{p_other_user:active})},220);
  }).subscribe();
 }
-async function signedMedia(path){const {data,error}=await db.storage.from('luvora-chat-media').createSignedUrl(path,3600);return error?'':data.signedUrl}
+async function signedMedia(path){const cached=signedUrlCache.get(path);if(cached&&cached.until>Date.now())return cached.url;const {data,error}=await db.storage.from('luvora-chat-media').createSignedUrl(path,3600);if(error)return '';signedUrlCache.set(path,{url:data.signedUrl,until:Date.now()+3300000});return data.signedUrl}
 async function loadMessages(){
  if(!active)return;
- const {data,error}=await db.from('direct_messages').select('*').or('and(sender_id.eq.'+me.id+',recipient_id.eq.'+active+'),and(sender_id.eq.'+active+',recipient_id.eq.'+me.id+')').order('created_at',{ascending:true}).limit(120);
+ const version=++renderVersion;
+ const list=$('#messageList'),wasNearBottom=list.scrollHeight-list.scrollTop-list.clientHeight<100;
+ const {data,error}=await db.from('direct_messages').select('*').or('and(sender_id.eq.'+me.id+',recipient_id.eq.'+active+'),and(sender_id.eq.'+active+',recipient_id.eq.'+me.id+')').order('created_at',{ascending:true}).limit(100);
  if(error){status('تعذر تحميل الرسائل: '+error.message);return}
- const rows=data||[];const list=$('#messageList');list.innerHTML='';
- const byId=new Map(rows.map(x=>[x.id,x]));
+ if(version!==renderVersion)return;
+ const rows=data||[],byId=new Map(rows.map(x=>[x.id,x]));
+ const mediaRows=rows.filter(m=>m.media_path&&!m.deleted_at);
+ const mediaUrls=await Promise.all(mediaRows.map(m=>signedMedia(m.media_path)));
+ if(version!==renderVersion)return;
+ const urls=new Map(mediaRows.map((m,i)=>[m.id,mediaUrls[i]]));
+ const myProfile=meProfile||{id:me.id,avatar_url:'',username:'أنت'};
+ const otherProfile=activeProfile||await profileById(active);
+ const fragment=document.createDocumentFragment();
  for(const m of rows){
-  const mine=m.sender_id===me.id,row=document.createElement('div');row.className='message-row'+(mine?' mine':'');
+  const mine=m.sender_id===me.id,sender=mine?myProfile:otherProfile,row=document.createElement('div');
+  row.className='message-row'+(mine?' mine':'');
+  const avatarHtml='<img class="message-avatar" src="'+esc(avatar(sender))+'" alt="" loading="lazy">';
   let content=m.deleted_at?'<i>تم حذف هذه الرسالة</i>':esc(m.body||'');
   if(m.reply_to_id){const parent=byId.get(m.reply_to_id);if(parent)content='<div class="reply-quote">'+esc(parent.body||'مرفق')+'</div>'+content}
-  if(m.media_path&&!m.deleted_at){const url=await signedMedia(m.media_path);if(url){if(m.media_type?.startsWith('image/'))content+='<img src="'+esc(url)+'" alt="صورة مرسلة" loading="lazy">';else if(m.media_type?.startsWith('audio/'))content+='<audio controls preload="metadata" src="'+esc(url)+'"></audio>';else if(m.media_type?.startsWith('video/'))content+='<video controls playsinline src="'+esc(url)+'"></video>';else content+='<a class="message-file" href="'+esc(url)+'" target="_blank" rel="noopener">📎 '+esc(m.media_name||'فتح الملف')+'</a>'}}
+  const url=urls.get(m.id);
+  if(url){if(m.media_type?.startsWith('image/'))content+='<img src="'+esc(url)+'" alt="صورة مرسلة" loading="lazy">';else if(m.media_type?.startsWith('audio/'))content+='<audio controls preload="none" playsinline src="'+esc(url)+'"></audio>';else if(m.media_type?.startsWith('video/'))content+='<video controls playsinline preload="none" src="'+esc(url)+'"></video>';else content+='<a class="message-file" href="'+esc(url)+'" target="_blank" rel="noopener">📎 '+esc(m.media_name||'فتح الملف')+'</a>'}
   const time=new Date(m.created_at).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
-  row.innerHTML='<div class="message-bubble">'+content+'</div><div class="message-time">'+time+(mine?(m.read_at?' · تمت القراءة':' · تم الإرسال'):'')+'</div><div class="message-actions"><button data-reply="'+m.id+'">رد</button>'+(mine&&!m.deleted_at?'<button data-delete="'+m.id+'">حذف</button>':'')+'</div>';
-  list.append(row);
+  row.innerHTML=(mine?'':'<div class="message-avatar-wrap">'+avatarHtml+'</div>')+'<div class="message-content-wrap"><div class="message-bubble">'+content+'</div><div class="message-meta"><div class="message-time">'+time+(mine?(m.read_at?' · تمت القراءة':' · تم الإرسال'):'')+'</div><div class="message-actions"><button data-reply="'+m.id+'">رد</button>'+(mine&&!m.deleted_at?'<button data-delete="'+m.id+'">حذف</button>':'')+'</div></div></div>'+(mine?'<div class="message-avatar-wrap">'+avatarHtml+'</div>':'');
+  fragment.append(row);
  }
- list.scrollTop=list.scrollHeight;
+ list.replaceChildren(fragment);
+ if(wasNearBottom||!list.dataset.hasRendered)list.scrollTop=list.scrollHeight;
+ list.dataset.hasRendered='1';
  list.querySelectorAll('[data-reply]').forEach(b=>b.onclick=()=>{const m=byId.get(b.dataset.reply);replyTo=m;$('#replyText').textContent='رد على: '+(m.body||'مرفق');$('#replyBar').classList.remove('hidden');$('#messageInput').focus()});
- list.querySelectorAll('[data-delete]').forEach(b=>b.onclick=async()=>{if(!confirm('هل تريد حذف هذه الرسالة؟'))return;const {error}=await db.rpc('luvora_delete_message',{p_message_id:b.dataset.delete});if(error)status(error.message);else await loadMessages()});
+ list.querySelectorAll('[data-delete]').forEach(b=>b.onclick=async()=>{if(!confirm('هل تريد حذف هذه الرسالة؟'))return;const {error}=await db.rpc('luvora_delete_message',{p_message_id:b.dataset.delete});if(error)status(error.message);else{signedUrlCache.clear();await loadMessages()}});
 }
 async function sendMessage(body,file=null){
  if(!active||busy)return;body=body.trim();if(!body&&!file)return;
@@ -67,8 +84,8 @@ async function sendMessage(body,file=null){
   if(file){
    if(file.size>50*1024*1024)throw Error('الحد الأقصى للمرفق 50 ميغابايت.');
    const allowed=/^(image\/(jpeg|png|webp|gif)|audio\/(webm|ogg|mpeg|mp4|wav)|video\/(mp4|webm)|application\/pdf|text\/plain)$/;
-   if(!allowed.test(file.type))throw Error('نوع الملف غير مدعوم.');
-   media_type=file.type;media_name=file.name;const ext=(file.name.split('.').pop()||'bin').toLowerCase().replace(/[^a-z0-9]/g,'');
+   if(!allowed.test((file.type||'').split(';')[0]))throw Error('نوع الملف غير مدعوم.');
+   media_type=(file.type||'application/octet-stream').split(';')[0].toLowerCase();media_name=file.name;const extMap={'audio/mp4':'m4a','audio/aac':'aac','audio/ogg':'ogg','audio/webm':'webm','audio/mpeg':'mp3','audio/wav':'wav','audio/x-wav':'wav'};const ext=extMap[media_type]||(file.name.split('.').pop()||'bin').toLowerCase().replace(/[^a-z0-9]/g,'');
    media_path=me.id+'/'+active+'/'+crypto.randomUUID()+'.'+ext;
    const {error}=await db.storage.from('luvora-chat-media').upload(media_path,file,{contentType:file.type,cacheControl:'3600',upsert:false});if(error)throw error;
   }
@@ -90,13 +107,13 @@ function setup(){
   const b=$('#recordButton');
   if(recorder?.state==='recording'){recorder.stop();b.classList.remove('recording');b.textContent='🎙';return}
   if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){status('تسجيل الصوت غير مدعوم في هذا المتصفح.');return}
-  try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});recordChunks=[];recorder=new MediaRecorder(stream);recorder.ondataavailable=e=>{if(e.data.size)recordChunks.push(e.data)};recorder.onstop=async()=>{stream.getTracks().forEach(t=>t.stop());const audioType=(recorder.mimeType||'audio/webm').split(';')[0];const blob=new Blob(recordChunks,{type:audioType});const file=new File([blob],'voice-message.webm',{type:audioType});await sendMessage('',file)};recorder.start();b.classList.add('recording');b.textContent='■';status('جارٍ تسجيل الرسالة الصوتية... اضغط ■ للإيقاف والإرسال.')}catch(e){status('لم نتمكن من استخدام الميكروفون: '+e.message)}
+  try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});recordChunks=[];recorder=new MediaRecorder(stream);recorder.ondataavailable=e=>{if(e.data.size)recordChunks.push(e.data)};recorder.onstop=async()=>{stream.getTracks().forEach(t=>t.stop());const audioType=(recorder.mimeType||'audio/webm').split(';')[0];const blob=new Blob(recordChunks,{type:audioType});const ext=audioType==='audio/mp4'?'m4a':audioType==='audio/ogg'?'ogg':audioType==='audio/webm'?'webm':audioType==='audio/aac'?'aac':'wav';const file=new File([blob],'voice-message.'+ext,{type:audioType});await sendMessage('',file)};recorder.start();b.classList.add('recording');b.textContent='■';status('جارٍ تسجيل الرسالة الصوتية... اضغط ■ للإيقاف والإرسال.')}catch(e){status('لم نتمكن من استخدام الميكروفون: '+e.message)}
  };
  $('#chatSignOut').onclick=async()=>{if(confirm('هل تريد تسجيل الخروج؟')){await db.auth.signOut();location.href='index.html'}};
 }
 async function init(){
  if(!db){location.href='index.html';return}
- const {data,error}=await db.auth.getUser();if(error||!data.user){location.href='index.html';return}me=data.user;setup();
+ const {data,error}=await db.auth.getUser();if(error||!data.user){location.href='index.html';return}me=data.user;const {data:mp}=await db.from('profiles').select('id,username,display_name,avatar_url,verified,gender').eq('id',me.id).maybeSingle();meProfile=mp||{id:me.id,username:'أنت'};if(mp)allProfiles.set(me.id,mp);setup();
  await loadConversations();
  const username=new URLSearchParams(location.search).get('username')?.trim().replace(/^@/,'');
  if(username){const {data:p}=await db.from('profiles').select('id,username,display_name,avatar_url,verified,gender').ilike('username',username).maybeSingle();if(p)await openConversation(p.id,p);else status('لم نعثر على هذا المستخدم.')}
