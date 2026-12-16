@@ -21,8 +21,11 @@ body.chat-page #messageList .message-bubble img,body.chat-page #messageList .mes
 body.chat-page .conversation-head{display:flex!important;flex-direction:row!important;direction:ltr!important;align-items:center!important;justify-content:space-between!important;gap:12px!important}
 body.chat-page .chat-back-button{order:0!important;flex:0 0 40px!important}
 body.chat-page .conversation-person{order:1!important;display:flex!important;flex:1 1 auto!important;min-width:0!important;flex-direction:row!important;direction:ltr!important;align-items:center!important;justify-content:flex-start!important}
-body.chat-page #activeProfileLink{order:2!important;flex:0 0 38px!important;width:38px!important;min-width:38px!important;overflow:hidden!important;font-size:0!important;text-align:center!important}
-body.chat-page #activeProfileLink:after{content:'⋯';font-size:25px;line-height:1}
+body.chat-page #activeProfileLink.conversation-profile-link{order:1!important;display:flex!important;flex:1 1 auto!important;min-width:0!important;width:auto!important;max-width:calc(100% - 56px)!important;overflow:hidden!important;align-items:center!important;justify-content:flex-start!important;gap:11px!important;padding:0!important;border:0!important;background:transparent!important;color:#fff!important;text-decoration:none!important;text-align:left!important;cursor:pointer!important}
+body.chat-page #activeProfileLink.conversation-profile-link:hover{opacity:.88}
+body.chat-page #activeProfileLink .conversation-person-info{min-width:0!important}
+body.chat-page #activeProfileLink #activeName{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.chat-page #activeProfileLink #activeUsername{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:760px){
  body.chat-page{overflow:hidden!important;background:#090d12!important}
  body.chat-page .messenger-shell{display:block!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important;height:100dvh!important;min-height:100dvh!important}
@@ -81,3 +84,7 @@ body.chat-page .chat-top-profile .chat-verified-mark{display:inline-grid;place-i
 @media(max-width:760px){
  body.chat-page .chat-topbar{display:none!important}
 }
+
+/* The conversation avatar and name are the profile link; no overflow menu. */
+body.chat-page .conversation-profile-link{outline-offset:4px}
+body.chat-page .conversation-profile-link:focus-visible{outline:2px solid #d78ca8;border-radius:12px}
