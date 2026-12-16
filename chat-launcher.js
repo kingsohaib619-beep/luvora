@@ -6,7 +6,7 @@
   if(!data?.user)return;
   const nav=document.querySelector('.top nav');
   if(nav&&!document.querySelector('[data-luvora-chat-link]')){
-   const a=document.createElement('a');a.href='chat.html';a.className='ghost';a.dataset.luvoraChatLink='1';a.textContent='المحادثات';a.setAttribute('aria-label','المحادثات');nav.prepend(a);
+   const a=document.createElement('a');a.href='inbox.html';a.className='ghost';a.dataset.luvoraChatLink='1';a.textContent='المحادثات';a.setAttribute('aria-label','المحادثات');nav.prepend(a);
   }
   const card=document.querySelector('#publicProfileCard');
   if(card&&!card.querySelector('[data-luvora-message-user]')){
