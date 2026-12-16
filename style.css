@@ -933,14 +933,14 @@ html[dir="rtl"] #profilePage .profile-display-name-line{
 /* Unread message counter: overlays the inbox icon without changing toolbar dimensions. */
 .top nav .luvora-messages-link{position:relative!important;overflow:visible!important}
 .top nav .luvora-messages-link .luvora-unread-badge{
- position:absolute;top:-6px;right:-6px;z-index:5;
- min-width:17px;height:17px;padding:0 4px;box-sizing:border-box;
+ position:absolute;inset:0;z-index:5;
+ width:100%;height:100%;padding:0;box-sizing:border-box;
  display:none;align-items:center;justify-content:center;
- border:2px solid #17131d;border-radius:999px;
- background:#e94f87;color:#fff;font:700 10px/1 system-ui,sans-serif;
+ border:0;border-radius:inherit;
+ background:#e94f87;color:#fff;font:700 12px/1 system-ui,sans-serif;
  white-space:nowrap;pointer-events:none;
 }
-.top nav .luvora-messages-link .luvora-unread-badge.is-visible{display:inline-flex}
-@media(max-width:800px){
- .top nav .luvora-messages-link .luvora-unread-badge{top:-5px;right:-5px}
-}
+.top nav .luvora-messages-link .luvora-unread-badge.is-visible{display:flex}
+.top nav .luvora-messages-link:has(.luvora-unread-badge.is-visible) .toolbar-svg{opacity:0}
+
+
