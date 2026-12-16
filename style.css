@@ -985,3 +985,35 @@ html[dir="rtl"] #profilePage .profile-display-name-line{
 .follow-avatar{width:42px;height:42px;flex:0 0 42px;border-radius:50%;object-fit:cover;background:var(--panel2);display:grid;place-items:center}.follow-avatar-fallback{color:var(--pink);font-size:22px}.follow-user-row .btn,.follow-user-row .ghost{padding:8px 12px;font-size:12px}
 .follow-dialog{width:min(460px,calc(100% - 28px));max-height:75vh;border:1px solid var(--line);border-radius:18px;background:var(--panel);color:var(--text);padding:20px}.follow-dialog::backdrop{background:#08060bbd;backdrop-filter:blur(4px)}.follow-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.follow-dialog-head h3{margin:0;font-size:19px}.follow-dialog-body{overflow:auto;max-height:58vh;margin-top:12px}
 @media(max-width:600px){.follow-profile-actions{gap:14px}.follow-stats{gap:16px}.follow-user-row{flex-wrap:wrap}.follow-user-row .btn{margin-inline-start:auto}}
+
+
+/* Keep the verification mark immediately after the display name without moving the name line. */
+#profilePage .profile-display-name-line{
+  direction:ltr!important;
+  flex-direction:row!important;
+}
+#profilePage .profile-display-name-line .profile-display-name{
+  order:1!important;
+  direction:auto!important;
+  unicode-bidi:isolate!important;
+}
+#profilePage .profile-display-name-line .name-verified-badge{
+  order:2!important;
+  margin-inline-start:0!important;
+  margin-inline-end:0!important;
+}
+.public-profile-page .profile-name-line,
+#publicProfileCard .profile-name-line{
+  direction:ltr!important;
+  flex-direction:row!important;
+}
+#publicProfileCard .profile-name-line>span:first-child{
+  order:1!important;
+  direction:auto!important;
+  unicode-bidi:isolate!important;
+}
+#publicProfileCard .profile-name-line .name-verified-badge{
+  order:2!important;
+  margin-inline-start:0!important;
+  margin-inline-end:0!important;
+}
