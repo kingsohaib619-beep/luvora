@@ -22,7 +22,7 @@ async function loadConversations(){
 }
 async function searchPeople(q){
  const box=$('#peopleResults');if(q.trim().length<2){box.classList.add('hidden');box.innerHTML='';return}
- const term=q.trim().replace(/[%_]/g,'');
+ const term=q.trim().replace(/[^a-zA-Z0-9\\s]/g,' ').replace(/\\s+/g,' ').trim();
  const {data,error}=await db.from('profiles').select('id,username,display_name,avatar_url,verified,gender').or('username.ilike.%'+term+'%,display_name.ilike.%'+term+'%').neq('id',me.id).limit(12);
  if(error){box.innerHTML='<p class="chat-muted">تعذر البحث.</p>';box.classList.remove('hidden');return}
  box.innerHTML='';for(const p of data||[]){allProfiles.set(p.id,p);const b=document.createElement('button');b.className='person-result';b.innerHTML='<img src="'+esc(avatar(p))+'" alt=""><span>'+esc(label(p))+' · @'+esc(p.username||'')+'</span><b>مراسلة</b>';b.onclick=()=>{openConversation(p.id,p);box.classList.add('hidden');$('#peopleSearch').value=''};box.append(b)}
@@ -42,7 +42,7 @@ async function openConversation(id,p){
 async function signedMedia(path){const {data,error}=await db.storage.from('luvora-chat-media').createSignedUrl(path,3600);return error?'':data.signedUrl}
 async function loadMessages(){
  if(!active)return;
- const {data,error}=await db.from('direct_messages').select('*').or('and(sender_id.eq.'+me.id+',recipient_id.eq.'+active+'),and(sender_id.eq.'+active+',recipient_id.eq.'+me.id+')').order('created_at',{ascending:true}).limit(500);
+ const {data,error}=await db.from('direct_messages').select('*').or('and(sender_id.eq.'+me.id+',recipient_id.eq.'+active+'),and(sender_id.eq.'+active+',recipient_id.eq.'+me.id+')').order('created_at',{ascending:true}).limit(120);
  if(error){status('تعذر تحميل الرسائل: '+error.message);return}
  const rows=data||[];const list=$('#messageList');list.innerHTML='';
  const byId=new Map(rows.map(x=>[x.id,x]));
@@ -90,7 +90,7 @@ function setup(){
   const b=$('#recordButton');
   if(recorder?.state==='recording'){recorder.stop();b.classList.remove('recording');b.textContent='🎙';return}
   if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){status('تسجيل الصوت غير مدعوم في هذا المتصفح.');return}
-  try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});recordChunks=[];recorder=new MediaRecorder(stream);recorder.ondataavailable=e=>{if(e.data.size)recordChunks.push(e.data)};recorder.onstop=async()=>{stream.getTracks().forEach(t=>t.stop());const blob=new Blob(recordChunks,{type:recorder.mimeType||'audio/webm'});const file=new File([blob],'voice-message.webm',{type:blob.type||'audio/webm'});await sendMessage('',file)};recorder.start();b.classList.add('recording');b.textContent='■';status('جارٍ تسجيل الرسالة الصوتية... اضغط ■ للإيقاف والإرسال.')}catch(e){status('لم نتمكن من استخدام الميكروفون: '+e.message)}
+  try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});recordChunks=[];recorder=new MediaRecorder(stream);recorder.ondataavailable=e=>{if(e.data.size)recordChunks.push(e.data)};recorder.onstop=async()=>{stream.getTracks().forEach(t=>t.stop());const audioType=(recorder.mimeType||'audio/webm').split(';')[0];const blob=new Blob(recordChunks,{type:audioType});const file=new File([blob],'voice-message.webm',{type:audioType});await sendMessage('',file)};recorder.start();b.classList.add('recording');b.textContent='■';status('جارٍ تسجيل الرسالة الصوتية... اضغط ■ للإيقاف والإرسال.')}catch(e){status('لم نتمكن من استخدام الميكروفون: '+e.message)}
  };
  $('#chatSignOut').onclick=async()=>{if(confirm('هل تريد تسجيل الخروج؟')){await db.auth.signOut();location.href='index.html'}};
 }
