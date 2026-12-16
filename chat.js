@@ -46,8 +46,8 @@ async function openConversation(id,p){
  const changed=active!==id;active=id;if(changed){renderVersion++;$('#messageList').scrollTop=0;$('#messageList').dataset.hasRendered=''}activeProfile=p||await profileById(id);if(!activeProfile)return;
  $('#chatEmpty').classList.add('hidden');$('#chatConversation').classList.remove('hidden');
  $('#activeAvatar').src=avatar(activeProfile);$('#activeName').textContent=label(activeProfile);$('#activeUsername').textContent='@'+(activeProfile.username||'');
- $('#activeProfileLink').href='public-profile.html?username='+encodeURIComponent(activeProfile.username||'');
- const topProfile=$('#topActiveProfile');if(topProfile){topProfile.href='public-profile.html?username='+encodeURIComponent(activeProfile.username||'');$('#topActiveAvatar').src=avatar(activeProfile);$('#topActiveName').textContent=label(activeProfile);$('#topActiveVerified').classList.toggle('hidden',!activeProfile.verified);}
+ $('#activeProfileLink').href='profile.html?username='+encodeURIComponent(activeProfile.username||'');
+ const topProfile=$('#topActiveProfile');if(topProfile){topProfile.href='profile.html?username='+encodeURIComponent(activeProfile.username||'');$('#topActiveAvatar').src=avatar(activeProfile);$('#topActiveName').textContent=label(activeProfile);$('#topActiveVerified').classList.toggle('hidden',!activeProfile.verified);}
  await loadMessages();await db.rpc('luvora_mark_messages_read',{p_other_user:id});await loadConversations();await loadLastSeen();
  if(channel)await db.removeChannel(channel);
  channel=db.channel('luvora-chat-'+me.id+'-'+id).on('broadcast',{event:'typing'},payload=>{if(payload.payload?.user_id===active){if(payload.payload?.typing){status('يكتب الآن...');clearTimeout(typingTimer);typingTimer=setTimeout(()=>status(''),1800)}else{clearTimeout(typingTimer);status('')}}}).on('postgres_changes',{event:'*',schema:'public',table:'luvora_message_reactions'},()=>{clearTimeout(refreshTimer);refreshTimer=setTimeout(loadMessages,180)}).on('postgres_changes',{event:'*',schema:'public',table:'direct_messages'},payload=>{
@@ -76,7 +76,7 @@ async function loadMessages(){
  for(const m of rows){
   const mine=m.sender_id===me.id,sender=mine?myProfile:otherProfile,row=document.createElement('div');
   row.className='message-row'+(mine?' mine':' received');row.dataset.side=mine?'sent':'received';
-  const profileHref=mine?'profile.html':'public-profile.html?username='+encodeURIComponent(sender.username||'');
+  const profileHref=mine?'profile.html':'profile.html?username='+encodeURIComponent(sender.username||'');
   const avatarHtml='<a class="message-avatar-link" href="'+esc(profileHref)+'" aria-label="عرض الملف الشخصي لـ '+esc(label(sender))+'"><img class="message-avatar" src="'+esc(avatar(sender))+'" alt="" loading="lazy"></a>';
   let content=m.deleted_at?'<i>تم حذف هذه الرسالة</i>':esc(m.body||'');
   if(m.reply_to_id){const parent=byId.get(m.reply_to_id);if(parent)content='<div class="reply-quote">'+esc(parent.body||'مرفق')+'</div>'+content}
