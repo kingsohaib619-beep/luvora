@@ -43,6 +43,7 @@ async function openConversation(id,p){
   clearTimeout(refreshTimer);refreshTimer=setTimeout(async()=>{await loadMessages();await loadConversations();if(row.sender_id===active)await db.rpc('luvora_mark_messages_read',{p_other_user:active})},220);
  }).subscribe();
 }
+function isVideoMessage(m){const ext=(m.media_name||m.media_path||'').split('.').pop().toLowerCase();return (m.media_type||'').toLowerCase().startsWith('video/')||['mp4','mov','qt','m4v','webm','mkv','avi','3gp','3g2','mpeg','mpg','ogv','ogg','ts','mts','m2ts','wmv','flv','asf','dv','vob'].includes(ext)}
 async function signedMedia(path){const cached=signedUrlCache.get(path);if(cached&&cached.until>Date.now())return cached.url;const {data,error}=await db.storage.from('luvora-chat-media').createSignedUrl(path,3600);if(error)return '';signedUrlCache.set(path,{url:data.signedUrl,until:Date.now()+3300000});return data.signedUrl}
 async function loadMessages(){
  if(!active)return;
@@ -67,7 +68,7 @@ async function loadMessages(){
   let content=m.deleted_at?'<i>تم حذف هذه الرسالة</i>':esc(m.body||'');
   if(m.reply_to_id){const parent=byId.get(m.reply_to_id);if(parent)content='<div class="reply-quote">'+esc(parent.body||'مرفق')+'</div>'+content}
   const url=urls.get(m.id);
-  if(url){if(m.media_type?.startsWith('image/'))content+='<img src="'+esc(url)+'" alt="صورة مرسلة" loading="lazy">';else if(m.media_type?.startsWith('audio/'))content+='<audio class="message-audio" controls preload="metadata" playsinline src="'+esc(url)+'"></audio>';else if(m.media_type?.startsWith('video/'))content+='<video controls playsinline preload="none" src="'+esc(url)+'"></video>';else content+='<a class="message-file" href="'+esc(url)+'" target="_blank" rel="noopener">📎 '+esc(m.media_name||'فتح الملف')+'</a>'}
+  if(url){if(m.media_type?.startsWith('image/'))content+='<img src="'+esc(url)+'" alt="صورة مرسلة" loading="lazy">';else if(m.media_type?.startsWith('audio/'))content+='<audio class="message-audio" controls preload="metadata" playsinline src="'+esc(url)+'"></audio>';else if(isVideoMessage(m))content+='<video controls playsinline preload="metadata" src="'+esc(url)+'"></video>';else content+='<a class="message-file" href="'+esc(url)+'" target="_blank" rel="noopener">📎 '+esc(m.media_name||'فتح الملف')+'</a>'}
   const time=new Date(m.created_at).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
   row.innerHTML=(mine?'':'<div class="message-avatar-wrap">'+avatarHtml+'</div>')+'<div class="message-content-wrap message-stack"><div class="message-bubble">'+content+'</div><div class="message-meta"><div class="message-time">'+time+(mine?(m.read_at?' · تمت القراءة':' · تم الإرسال'):'')+'</div><div class="message-actions"><button data-reply="'+m.id+'">رد</button>'+(mine&&!m.deleted_at?'<button data-delete="'+m.id+'">حذف</button>':'')+'</div></div></div>';
   fragment.append(row);
@@ -84,12 +85,19 @@ async function sendMessage(body,file=null){
  try{
   let media_path=null,media_type=null,media_name=null;
   if(file){
-   if(file.size>50*1024*1024)throw Error('الحد الأقصى للمرفق 50 ميغابايت.');
-   const allowed=/^(image\/(jpeg|png|webp|gif)|audio\/(webm|ogg|mpeg|mp4|aac|wav|x-wav)|video\/(mp4|webm)|application\/pdf|text\/plain)$/;
-   if(!allowed.test((file.type||'').split(';')[0]))throw Error('نوع الملف غير مدعوم.');
-   media_type=(file.type||'application/octet-stream').split(';')[0].toLowerCase();media_name=file.name;const extMap={'audio/mp4':'m4a','audio/aac':'aac','audio/ogg':'ogg','audio/webm':'webm','audio/mpeg':'mp3','audio/wav':'wav','audio/x-wav':'wav'};const ext=extMap[media_type]||(file.name.split('.').pop()||'bin').toLowerCase().replace(/[^a-z0-9]/g,'');
-   media_path=me.id+'/'+active+'/'+crypto.randomUUID()+'.'+ext;
-   const {error}=await db.storage.from('luvora-chat-media').upload(media_path,file,{contentType:file.type,cacheControl:'3600',upsert:false});if(error)throw error;
+   if(file.size>200*1024*1024)throw Error('الحد الأقصى للمرفق 200 ميغابايت.');
+   const rawType=(file.type||'').split(';')[0].trim().toLowerCase();
+   const ext=(file.name.split('.').pop()||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+   const videoExtMime={'mp4':'video/mp4','mov':'video/quicktime','qt':'video/quicktime','m4v':'video/x-m4v','webm':'video/webm','mkv':'video/x-matroska','avi':'video/x-msvideo','3gp':'video/3gpp','3g2':'video/3gpp2','mpeg':'video/mpeg','mpg':'video/mpeg','ogv':'video/ogg','ogg':'video/ogg','ts':'video/mp2t','mts':'video/mp2t','m2ts':'video/mp2t','wmv':'video/x-ms-wmv','flv':'video/x-flv','asf':'video/x-ms-asf','dv':'video/x-dv','vob':'video/mpeg'};
+   const isVideo=rawType.startsWith('video/')||!!videoExtMime[ext];
+   const allowedNonVideo=/^(image\/(jpeg|png|webp|gif)|audio\/(webm|ogg|mpeg|mp4|aac|wav|x-wav)|application\/pdf|text\/plain)$/;
+   if(!isVideo&&!allowedNonVideo.test(rawType))throw Error('نوع الملف غير مدعوم.');
+   media_type=isVideo?(rawType.startsWith('video/')?rawType:videoExtMime[ext]):rawType;
+   media_name=file.name;
+   const extMap={'audio/mp4':'m4a','audio/aac':'aac','audio/ogg':'ogg','audio/webm':'webm','audio/mpeg':'mp3','audio/wav':'wav','audio/x-wav':'wav','video/mp4':'mp4','video/quicktime':'mov','video/x-m4v':'m4v','video/webm':'webm','video/x-matroska':'mkv','video/x-msvideo':'avi','video/3gpp':'3gp','video/3gpp2':'3g2','video/mpeg':'mpg','video/ogg':'ogv','video/mp2t':'ts','video/x-ms-wmv':'wmv','video/x-flv':'flv'};
+   const fileExt=ext||extMap[media_type]||(media_type.startsWith('video/')?'video':'bin');
+   media_path=me.id+'/'+active+'/'+crypto.randomUUID()+'.'+fileExt;
+   const {error}=await db.storage.from('luvora-chat-media').upload(media_path,file,{contentType:media_type,cacheControl:'3600',upsert:false});if(error)throw error;
   }
   const payload={sender_id:me.id,recipient_id:active,body:body||null,media_path,media_type,media_name,reply_to_id:replyTo?.id||null};
   const {error}=await db.from('direct_messages').insert(payload);if(error)throw error;
