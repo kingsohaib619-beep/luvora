@@ -67,7 +67,7 @@ async function loadMessages(){
   let content=m.deleted_at?'<i>تم حذف هذه الرسالة</i>':esc(m.body||'');
   if(m.reply_to_id){const parent=byId.get(m.reply_to_id);if(parent)content='<div class="reply-quote">'+esc(parent.body||'مرفق')+'</div>'+content}
   const url=urls.get(m.id);
-  if(url){if(m.media_type?.startsWith('image/'))content+='<img src="'+esc(url)+'" alt="صورة مرسلة" loading="lazy">';else if(m.media_type?.startsWith('audio/'))content+='<audio controls preload="none" playsinline src="'+esc(url)+'"></audio>';else if(m.media_type?.startsWith('video/'))content+='<video controls playsinline preload="none" src="'+esc(url)+'"></video>';else content+='<a class="message-file" href="'+esc(url)+'" target="_blank" rel="noopener">📎 '+esc(m.media_name||'فتح الملف')+'</a>'}
+  if(url){if(m.media_type?.startsWith('image/'))content+='<img src="'+esc(url)+'" alt="صورة مرسلة" loading="lazy">';else if(m.media_type?.startsWith('audio/'))content+='<audio class="message-audio" controls preload="metadata" playsinline src="'+esc(url)+'"></audio>';else if(m.media_type?.startsWith('video/'))content+='<video controls playsinline preload="none" src="'+esc(url)+'"></video>';else content+='<a class="message-file" href="'+esc(url)+'" target="_blank" rel="noopener">📎 '+esc(m.media_name||'فتح الملف')+'</a>'}
   const time=new Date(m.created_at).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
   row.innerHTML=(mine?'':'<div class="message-avatar-wrap">'+avatarHtml+'</div>')+'<div class="message-content-wrap"><div class="message-bubble">'+content+'</div><div class="message-meta"><div class="message-time">'+time+(mine?(m.read_at?' · تمت القراءة':' · تم الإرسال'):'')+'</div><div class="message-actions"><button data-reply="'+m.id+'">رد</button>'+(mine&&!m.deleted_at?'<button data-delete="'+m.id+'">حذف</button>':'')+'</div></div></div>';
   fragment.append(row);
@@ -93,12 +93,13 @@ async function sendMessage(body,file=null){
   }
   const payload={sender_id:me.id,recipient_id:active,body:body||null,media_path,media_type,media_name,reply_to_id:replyTo?.id||null};
   const {error}=await db.from('direct_messages').insert(payload);if(error)throw error;
-  $('#messageInput').value='';replyTo=null;$('#replyBar').classList.add('hidden');await loadMessages();await loadConversations();status('');
+  $('#messageInput').value='';$('#messageInput').style.height='44px';replyTo=null;$('#replyBar').classList.add('hidden');await loadMessages();await loadConversations();status('');
  }catch(e){status('تعذر الإرسال: '+(e.message||'حدث خطأ'))}finally{busy=false;$('#sendButton').disabled=false}
 }
 function setup(){
  $('#chatBackButton').onclick=()=>{document.body.classList.remove('chat-open');$('#chatConversation').classList.add('hidden');$('#chatEmpty').classList.remove('hidden')};
  $('#sendButton').onclick=()=>sendMessage($('#messageInput').value);
+ $('#messageInput').addEventListener('input',e=>{e.target.style.height='44px';e.target.style.height=Math.min(e.target.scrollHeight,120)+'px'});
  $('#messageInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage($('#messageInput').value)}});
  $('#attachmentInput').onchange=async e=>{const f=e.target.files?.[0];if(f)await sendMessage('',f);e.target.value=''};
  $('#peopleSearch').oninput=e=>searchPeople(e.target.value);
