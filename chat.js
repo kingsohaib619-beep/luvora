@@ -61,7 +61,7 @@ async function loadMessages(){
  const fragment=document.createDocumentFragment();
  for(const m of rows){
   const mine=m.sender_id===me.id,sender=mine?myProfile:otherProfile,row=document.createElement('div');
-  row.className='message-row'+(mine?' mine':'');
+  row.className='message-row'+(mine?' mine':' received');row.dataset.side=mine?'sent':'received';
   const profileHref=mine?'profile.html':'public-profile.html?username='+encodeURIComponent(sender.username||'');
   const avatarHtml='<a class="message-avatar-link" href="'+esc(profileHref)+'" aria-label="عرض الملف الشخصي لـ '+esc(label(sender))+'"><img class="message-avatar" src="'+esc(avatar(sender))+'" alt="" loading="lazy"></a>';
   let content=m.deleted_at?'<i>تم حذف هذه الرسالة</i>':esc(m.body||'');
@@ -69,7 +69,7 @@ async function loadMessages(){
   const url=urls.get(m.id);
   if(url){if(m.media_type?.startsWith('image/'))content+='<img src="'+esc(url)+'" alt="صورة مرسلة" loading="lazy">';else if(m.media_type?.startsWith('audio/'))content+='<audio class="message-audio" controls preload="metadata" playsinline src="'+esc(url)+'"></audio>';else if(m.media_type?.startsWith('video/'))content+='<video controls playsinline preload="none" src="'+esc(url)+'"></video>';else content+='<a class="message-file" href="'+esc(url)+'" target="_blank" rel="noopener">📎 '+esc(m.media_name||'فتح الملف')+'</a>'}
   const time=new Date(m.created_at).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
-  row.innerHTML=(mine?'':'<div class="message-avatar-wrap">'+avatarHtml+'</div>')+'<div class="message-content-wrap"><div class="message-bubble">'+content+'</div><div class="message-meta"><div class="message-time">'+time+(mine?(m.read_at?' · تمت القراءة':' · تم الإرسال'):'')+'</div><div class="message-actions"><button data-reply="'+m.id+'">رد</button>'+(mine&&!m.deleted_at?'<button data-delete="'+m.id+'">حذف</button>':'')+'</div></div></div>';
+  row.innerHTML=(mine?'':'<div class="message-avatar-wrap">'+avatarHtml+'</div>')+'<div class="message-content-wrap message-stack"><div class="message-bubble">'+content+'</div><div class="message-meta"><div class="message-time">'+time+(mine?(m.read_at?' · تمت القراءة':' · تم الإرسال'):'')+'</div><div class="message-actions"><button data-reply="'+m.id+'">رد</button>'+(mine&&!m.deleted_at?'<button data-delete="'+m.id+'">حذف</button>':'')+'</div></div></div>';
   fragment.append(row);
  }
  list.replaceChildren(fragment);
