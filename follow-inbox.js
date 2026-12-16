@@ -4,7 +4,7 @@ const params=new URLSearchParams(location.search),demo=params.get('demo')==='1';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const avatar=p=>p?.avatar_url||'assets/avatar-default-male.svg';
 const display=p=>p?.display_name||p?.username||'مستخدم Luvora';
-const profileUrl=u=>'public-profile.html?username='+encodeURIComponent(u||'');
+const profileUrl=u=>'profile.html?username='+encodeURIComponent(u||'');
 const now=Date.now();
 let db=null,me=null,filter='all',notifications=[],requests=[],overview=new Map(),demoState={};
 const demoRows=[
