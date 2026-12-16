@@ -875,3 +875,56 @@ html[dir="ltr"] #profilePage .profile-display-name-line{
   justify-content:flex-start!important;
   text-align:left!important;
 }
+
+
+/* Keep the display name and verification badge directly beneath the avatar
+   in both languages; only the inline text direction changes. */
+#profilePage .profile-display-name-line{
+  display:flex!important;
+  flex:0 0 132px!important;
+  width:132px!important;
+  max-width:calc(100% - 60px)!important;
+  min-width:0!important;
+  margin:0 0 30px 30px!important;
+  padding:0!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  flex-wrap:wrap!important;
+  gap:9px!important;
+}
+html[dir="ltr"] #profilePage .profile-display-name-line{
+  direction:ltr!important;
+  margin-left:30px!important;
+  margin-right:auto!important;
+  text-align:left!important;
+}
+html[dir="rtl"] #profilePage .profile-display-name-line{
+  direction:rtl!important;
+  flex-direction:row!important;
+  margin-right:30px!important;
+  margin-left:auto!important;
+  text-align:right!important;
+}
+#profilePage .profile-display-name-line .profile-display-name{
+  min-width:0!important;
+  overflow-wrap:anywhere!important;
+}
+@media(max-width:700px){
+  #profilePage .profile-display-name-line{
+    flex-basis:112px!important;
+    width:112px!important;
+    max-width:calc(100% - 40px)!important;
+    margin-bottom:26px!important;
+  }
+  html[dir="ltr"] #profilePage .profile-display-name-line{margin-left:20px!important;margin-right:auto!important}
+  html[dir="rtl"] #profilePage .profile-display-name-line{margin-right:20px!important;margin-left:auto!important}
+}
+@media(max-width:390px){
+  #profilePage .profile-display-name-line{
+    flex-basis:92px!important;
+    width:92px!important;
+    max-width:calc(100% - 30px)!important;
+  }
+  html[dir="ltr"] #profilePage .profile-display-name-line{margin-left:15px!important}
+  html[dir="rtl"] #profilePage .profile-display-name-line{margin-right:15px!important}
+}
