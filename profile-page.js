@@ -25,6 +25,7 @@ function render(){
  f.elements.username.value=p.username||'';
  f.elements.bio.value=p.bio||'';
  f.elements.gender.value=p.gender||'';
+ f.elements.is_private.checked=!!p.is_private;
  f.elements.avatar_file.value='';
  f.elements.cover_file.value='';
  f.elements.music_file.value='';
@@ -121,7 +122,7 @@ $('#profileForm').onsubmit=async e=>{
   const username=e.target.elements.username.value.trim().toLowerCase();
   if(!/^[a-z0-9_]{3,20}$/.test(username))throw Error('Username يجب أن يكون من 3 إلى 20 حرفاً إنجليزياً أو رقماً أو _');
   const oldAvatar=currentProfile?.avatar_url,oldCover=currentProfile?.cover_url,oldMusic=currentProfile?.profile_music_url;
-  const payload={username,display_name:e.target.elements.display_name.value.trim(),bio:e.target.elements.bio.value.trim(),gender:e.target.elements.gender.value||null,avatar_url:avatarUrl,cover_url:coverUrl,profile_music_url:musicUrl,profile_music_title:musicTitle,updated_at:new Date().toISOString()};
+  const payload={username,display_name:e.target.elements.display_name.value.trim(),bio:e.target.elements.bio.value.trim(),gender:e.target.elements.gender.value||null,avatar_url:avatarUrl,cover_url:coverUrl,profile_music_url:musicUrl,profile_music_title:musicTitle,is_private:!!e.target.elements.is_private.checked,updated_at:new Date().toISOString()};
   const {error}=await db.from('profiles').update(payload).eq('id',user.id);
   if(error)throw error;
   currentProfile={...currentProfile,...payload};avatarFile=null;coverFile=null;musicFile=null;removeAvatar=false;removeCover=false;removeMusic=false;render();
