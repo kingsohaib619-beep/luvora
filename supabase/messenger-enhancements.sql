@@ -3,7 +3,7 @@ create table if not exists public.luvora_message_reactions (
  id uuid primary key default gen_random_uuid(),
  message_id uuid not null references public.direct_messages(id) on delete cascade,
  user_id uuid not null references auth.users(id) on delete cascade,
- emoji text not null check (emoji in ('❤️','😂','😍','👍','🔥')),
+ emoji text not null check (char_length(emoji) between 1 and 16),
  created_at timestamptz not null default now(),
  unique(message_id,user_id,emoji)
 );
