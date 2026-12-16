@@ -135,7 +135,7 @@ async function sendMessage(body,file=null){
  }catch(e){status('تعذر الإرسال: '+(e.message||'حدث خطأ'))}finally{busy=false;$('#sendButton').disabled=false}
 }
 function setup(){
- $('#chatBackButton').onclick=()=>{document.body.classList.remove('chat-open');$('#chatConversation').classList.add('hidden');$('#chatEmpty').classList.remove('hidden')};
+ $('#chatBackButton').onclick=()=>{location.href='inbox.html'};
  $('#sendButton').onclick=()=>sendMessage($('#messageInput').value);
  $('#messageInput').addEventListener('input',e=>{if(!typingActive){typingActive=true;sendTyping(true)}clearTimeout(typingStopTimer);typingStopTimer=setTimeout(()=>{typingActive=false;sendTyping(false)},1400);e.target.style.height='44px';e.target.style.height=Math.min(e.target.scrollHeight,120)+'px'});
  $('#messageInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage($('#messageInput').value)}});
@@ -156,7 +156,8 @@ async function init(){
  if(!db){location.href='index.html';return}
  const {data,error}=await db.auth.getUser();if(error||!data.user){location.href='index.html';return}me=data.user;const {data:mp}=await db.from('profiles').select('id,username,display_name,avatar_url,verified,gender').eq('id',me.id).maybeSingle();meProfile=mp||{id:me.id,username:'أنت'};if(mp)allProfiles.set(me.id,mp);setup();startPresence();
  await loadConversations();
- const username=new URLSearchParams(location.search).get('username')?.trim().replace(/^@/,'');
+ const params=new URLSearchParams(location.search);const targetId=params.get('userId');if(targetId){const p=await profileById(targetId);if(p)await openConversation(targetId,p);else status('لم نعثر على هذا المستخدم.');return}
+ const username=params.get('username')?.trim().replace(/^@/,'');
  if(username){const {data:p}=await db.from('profiles').select('id,username,display_name,avatar_url,verified,gender').ilike('username',username).maybeSingle();if(p)await openConversation(p.id,p);else status('لم نعثر على هذا المستخدم.')}
 }
 init();
