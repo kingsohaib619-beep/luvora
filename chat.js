@@ -61,7 +61,8 @@ async function loadMessages(){
  for(const m of rows){
   const mine=m.sender_id===me.id,sender=mine?myProfile:otherProfile,row=document.createElement('div');
   row.className='message-row'+(mine?' mine':'');
-  const avatarHtml='<img class="message-avatar" src="'+esc(avatar(sender))+'" alt="" loading="lazy">';
+  const profileHref=mine?'profile.html':'public-profile.html?username='+encodeURIComponent(sender.username||'');
+  const avatarHtml='<a class="message-avatar-link" href="'+esc(profileHref)+'" aria-label="عرض الملف الشخصي لـ '+esc(label(sender))+'"><img class="message-avatar" src="'+esc(avatar(sender))+'" alt="" loading="lazy"></a>';
   let content=m.deleted_at?'<i>تم حذف هذه الرسالة</i>':esc(m.body||'');
   if(m.reply_to_id){const parent=byId.get(m.reply_to_id);if(parent)content='<div class="reply-quote">'+esc(parent.body||'مرفق')+'</div>'+content}
   const url=urls.get(m.id);
