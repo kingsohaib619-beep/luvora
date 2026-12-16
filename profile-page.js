@@ -40,7 +40,7 @@ async function init(){
  const {data,error}=await db.auth.getUser();
  if(error||!data.user){location.replace('index.html');return}
  user=data.user;
- const {data:p,error:pe}=await db.from('profiles').select('display_name,bio,avatar_url,gender,cover_url,username,role,verified,profile_music_url,profile_music_title').eq('id',user.id).maybeSingle();
+ const {data:p,error:pe}=await db.from('profiles').select('display_name,bio,avatar_url,gender,cover_url,username,role,verified,profile_music_url,profile_music_title,is_private').eq('id',user.id).maybeSingle();
  if(pe){status('تعذر تحميل الملف الشخصي: '+pe.message);return}
  currentProfile=p||{};
  if(!currentProfile.username){const base=(user.email?.split('@')[0]||'member').toLowerCase().replace(/[^a-z0-9_]/g,'').slice(0,12)||'member';currentProfile.username=base+'_'+user.id.replace(/-/g,'').slice(0,6);const {error:ue}=await db.from('profiles').update({username:currentProfile.username}).eq('id',user.id);if(ue)status('تعذر إعداد اسم المستخدم: '+ue.message)}
