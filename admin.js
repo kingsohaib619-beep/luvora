@@ -1,7 +1,7 @@
 (()=>{
 const cfg=window.LUVORA_CONFIG||{},client=window.supabase;
 const status=document.getElementById('statusMessage');
-let currentAdminId=null;
+let currentAdminId=null,allUsersCache=[];
 const say=m=>{status.textContent=m;status.classList.add('show');setTimeout(()=>status.classList.remove('show'),3200)};
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const date=v=>v?new Date(v).toLocaleDateString('ar-DZ',{year:'numeric',month:'short',day:'numeric'}):'—';
@@ -32,6 +32,20 @@ async function count(table,extra){
  if(extra)q=extra(q);
  const {count,error}=await q;if(error)throw error;return count??0;
 }
+
+function renderUsers(){
+ const q=(document.getElementById('usersSearch')?.value||'').trim().toLocaleLowerCase();
+ const filtered=allUsersCache.filter(x=>[x.username,x.display_name,x.role].some(v=>String(v||'').toLocaleLowerCase().includes(q)));
+ const countEl=document.getElementById('usersSearchCount');
+ if(countEl)countEl.textContent=q?'نتائج البحث: '+filtered.length.toLocaleString('ar-DZ'):'جميع المستخدمين: '+allUsersCache.length.toLocaleString('ar-DZ');
+ allUsersCache=u.data||[];renderUsers();
+ document.querySelectorAll('[data-verify-user]').forEach(b=>b.addEventListener('click',async()=>{
+  const next=b.dataset.verified!=='true';if(!confirm(next?'منح علامة التوثيق لهذا الحساب؟':'إزالة علامة التوثيق من هذا الحساب؟'))return;b.disabled=true;
+  const {error}=await db.rpc('admin_set_user_verified',{target_user_id:b.dataset.verifyUser,verified_value:next});
+  if(error){say('تعذر تغيير التوثيق: '+error.message);b.disabled=false}else{say(next?'تم توثيق الحساب بنجاح.':'تمت إزالة التوثيق.');await load()}
+ }));
+}
+
 async function load(){
  const [users,gifts,templates,pending]=await Promise.all([
  count('profiles'),count('gifts'),count('templates'),count('template_uploads',q=>q.eq('status','pending'))
@@ -65,6 +79,7 @@ async function load(){
   if(error)say('تعذر تحديث الطلب: '+error.message);else{say('تم تحديث الطلب.');await load()}
  }));
 }
+document.getElementById('usersSearch')?.addEventListener('input',renderUsers);
 document.getElementById('refreshBtn').addEventListener('click',()=>load().catch(e=>say('تعذر تحميل البيانات: '+e.message)));
 document.getElementById('signOutBtn').addEventListener('click',async()=>{await db.auth.signOut();location.replace('index.html')});
 guard().then(ok=>{if(ok)load().catch(e=>say('تعذر تحميل البيانات: '+e.message))});
