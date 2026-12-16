@@ -174,6 +174,7 @@ select
    select 1 from public.follows f
    where f.follower_id=auth.uid() and f.following_id=p.id and f.status='accepted'
  )) then p.profile_music_title else null end as profile_music_title,
+ public.is_admin() as is_admin,
  p.is_private
 from public.profiles p
 where p.username is not null and p.username <> '';
