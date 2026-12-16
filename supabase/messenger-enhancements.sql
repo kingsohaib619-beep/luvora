@@ -7,6 +7,8 @@ create table if not exists public.luvora_message_reactions (
  created_at timestamptz not null default now(),
  unique(message_id,user_id,emoji)
 );
+alter table public.luvora_message_reactions drop constraint if exists luvora_message_reactions_emoji_check;
+alter table public.luvora_message_reactions add constraint luvora_message_reactions_emoji_check check (char_length(emoji) between 1 and 16);
 alter table public.luvora_message_reactions enable row level security;
 drop policy if exists "chat participants read reactions" on public.luvora_message_reactions;
 create policy "chat participants read reactions" on public.luvora_message_reactions
