@@ -6,10 +6,11 @@ const cfg=window.LUVORA_CONFIG||{};
 const ready=cfg.SUPABASE_URL?.startsWith('https://')&&cfg.SUPABASE_ANON_KEY&&!cfg.SUPABASE_ANON_KEY.startsWith('YOUR_');
 const db=ready?window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY):null;
 const status=m=>{$('#publicProfileStatus').textContent=m;$('#publicProfileStatus').classList.remove('hidden')};
+const getCachedUser=async()=>{const {data,error}=await db.auth.getSession();if(error)throw error;return data.session?.user||null};
 async function init(){
  if(!db){status('تعذر الاتصال بالخدمة.');return}
- const {data:auth,error:ae}=await db.auth.getUser();
- if(ae||!auth.user){status('يجب تسجيل الدخول إلى Luvora لعرض ملفات المستخدمين.');return}
+ const authUser=await getCachedUser();
+ if(!authUser){status('يجب تسجيل الدخول إلى Luvora لعرض ملفات المستخدمين.');return}
  const username=new URLSearchParams(location.search).get('username')?.trim().replace(/^@/,'').toLowerCase();
  if(!username||!/^[a-z0-9_]{3,20}$/.test(username)){status('اسم المستخدم غير صحيح.');return}
  // Read from the restricted view so public profile pages never expose email or role.
@@ -92,16 +93,19 @@ function render(){
 }
 async function init(){
  if(!db){status('تعذر الاتصال بالخدمة. تحقق من إعداد Supabase.');return}
- const {data,error}=await db.auth.getUser();
- if(error||!data.user){location.replace('index.html');return}
- user=data.user;
+ // Restore the persisted session locally; Supabase refreshes expired tokens when the data request runs.
+ const {data:sessionData,error:sessionError}=await db.auth.getSession();
+ if(sessionError)throw sessionError;
+ user=sessionData.session?.user||null;
+ if(!user){location.replace('index.html');return}
  const {data:p,error:pe}=await db.from('profiles').select('display_name,bio,avatar_url,gender,cover_url,username,role,verified,profile_music_url,profile_music_title,is_private').eq('id',user.id).maybeSingle();
  if(pe){status('تعذر تحميل الملف الشخصي: '+pe.message);return}
  currentProfile=p||{};
- if(!currentProfile.username){const base=(user.email?.split('@')[0]||'member').toLowerCase().replace(/[^a-z0-9_]/g,'').slice(0,12)||'member';currentProfile.username=base+'_'+user.id.replace(/-/g,'').slice(0,6);const {error:ue}=await db.from('profiles').update({username:currentProfile.username}).eq('id',user.id);if(ue)status('تعذر إعداد اسم المستخدم: '+ue.message)}
+ if(!currentProfile.username){const base=(user.email?.split('@')[0]||'member').toLowerCase().replace(/[^a-z0-9_]/g,'').slice(0,12)||'member';currentProfile.username=base+'_'+user.id.replace(/-/g,'').slice(0,6);db.from('profiles').update({username:currentProfile.username}).eq('id',user.id).then(({error:ue})=>{if(ue)console.warn('Could not initialize profile username:',ue.message)}).catch(e=>console.warn('Could not initialize profile username:',e))}
  render();
+ // Reveal the profile as soon as its own data is ready; follow widgets load independently.
  const loadStatus=$('#publicProfileStatus');if(loadStatus)loadStatus.classList.add('hidden');
- if(window.LuvoraFollow&&currentProfile.username)await window.LuvoraFollow.initOwn(db,currentProfile.username);
+ if(window.LuvoraFollow&&currentProfile.username)window.LuvoraFollow.initOwn(db,currentProfile.username).catch(e=>console.warn('Follow widgets failed to load:',e));
 }
 $('#toggleProfileEdit').onclick=()=>{
  const form=$('#profileForm'),button=$('#toggleProfileEdit'),opening=form.classList.contains('hidden');
