@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#17131d">
+<title>إشعارات المتابعة — Luvora</title>
+<link rel="stylesheet" href="style.css?v=20261216-follow-inbox"><link rel="stylesheet" href="follow-inbox.css?v=20261216-1">
+</head>
+<body class="follow-inbox-page">
+<div class="bg-orb orb1"></div><div class="bg-orb orb2"></div>
+<header class="top follow-inbox-topbar">
+<a class="brand" href="index.html">luv<span>o</span>ra</a>
+<nav><a class="ghost" href="index.html" aria-label="العودة للرئيسية">⌂ <span>الرئيسية</span></a></nav>
+</header>
+<main class="follow-inbox-shell">
+<section class="follow-inbox-panel">
+<div class="follow-inbox-heading">
+<div><span class="eyebrow">YOUR SOCIAL SPACE</span><h1>إشعارات المتابعة</h1><p>ابقَ على اطلاع بمن يتابعك ويتفاعل معك.</p></div>
+<div class="follow-inbox-heading-icon" aria-hidden="true">♡</div>
+</div>
+<div id="followDemoBanner" class="follow-demo-banner hidden">وضع المعاينة التجريبية — البيانات هنا غير حقيقية ولن تُحفظ.</div>
+<div class="follow-inbox-toolbar">
+<div class="follow-tabs" role="tablist" aria-label="تصفية الإشعارات">
+<button type="button" class="follow-tab active" data-filter="all" role="tab" aria-selected="true">الكل</button>
+<button type="button" class="follow-tab" data-filter="unread" role="tab" aria-selected="false">غير المقروءة</button>
+<button type="button" class="follow-tab" data-filter="requests" role="tab" aria-selected="false">طلبات المتابعة <span id="followRequestCount" class="follow-tab-count">0</span></button>
+</div>
+<button type="button" class="follow-mark-all" id="markAllFollowRead">تحديد الكل كمقروء</button>
+</div>
+<div id="followInboxStatus" class="follow-inbox-status" role="status"></div>
+<div id="followInboxList" class="follow-inbox-list"><div class="follow-loading">جارٍ تحميل الإشعارات...</div></div>
+</section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script><script src="follow-inbox.js?v=20261216-1"></script><script src="theme.js"></script><script src="i18n.js"></script>
+</body></html>
