@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#17131d"><title>المحادثات — Luvora</title>
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="chat.css?v=20261216-messenger1">
+</head>
+<body class="chat-page">
+<div class="bg-orb orb1"></div><div class="bg-orb orb2"></div>
+<header class="top"><a class="brand" href="index.html">luv<span>o</span>ra</a><nav class="profile-header-actions"><a class="ghost" href="index.html">الرئيسية</a><a class="ghost" href="profile.html">بروفايلي</a><button id="chatSignOut" class="ghost" type="button">خروج</button></nav></header>
+<main class="messenger-shell">
+ <aside class="chat-sidebar">
+  <div class="chat-sidebar-head"><div><span class="eyebrow">YOUR PRIVATE SPACE</span><h1>المحادثات</h1></div><span class="chat-live-dot" title="متصل"></span></div>
+  <label class="chat-search"><span>⌕</span><input id="peopleSearch" type="search" placeholder="ابحث عن مستخدم بالاسم أو Username"></label>
+  <div id="peopleResults" class="people-results hidden"></div>
+  <div class="chat-list-heading">رسائلك</div>
+  <div id="conversationList" class="conversation-list"><p class="chat-muted">جارٍ تحميل المحادثات...</p></div>
+ </aside>
+ <section class="chat-main">
+  <div id="chatEmpty" class="chat-empty"><div class="chat-empty-icon">♡</div><h2>كل محادثة تبدأ بكلمة</h2><p>اختر شخصاً من القائمة وابدأ الحديث معه.</p></div>
+  <div id="chatConversation" class="chat-conversation hidden">
+   <header class="conversation-head">
+    <div class="conversation-person"><img id="activeAvatar" alt=""><div><strong id="activeName"></strong><small id="activeUsername"></small></div></div>
+    <a id="activeProfileLink" class="ghost" href="#">عرض الملف</a>
+   </header>
+   <div id="messageList" class="message-list" aria-live="polite"></div>
+   <div id="replyBar" class="reply-bar hidden"><span id="replyText"></span><button id="cancelReply" type="button" aria-label="إلغاء الرد">×</button></div>
+   <div class="composer">
+    <div class="composer-tools">
+     <button id="emojiToggle" class="tool-btn" type="button" title="إيموجي">☺</button>
+     <label class="tool-btn" title="إرسال صورة أو ملف">＋<input id="attachmentInput" type="file" accept="image/*,video/*,audio/*,.pdf,.txt" hidden></label>
+     <button id="recordButton" class="tool-btn record-btn" type="button" title="تسجيل رسالة صوتية">🎙</button>
+    </div>
+    <textarea id="messageInput" rows="1" maxlength="5000" placeholder="اكتب رسالتك..."></textarea>
+    <button id="sendButton" class="send-btn" type="button" aria-label="إرسال">➤</button>
+    <div id="emojiPicker" class="emoji-picker hidden"></div>
+   </div>
+   <p id="chatStatus" class="chat-status" role="status"></p>
+  </div>
+ </section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script><script src="chat.js?v=20261216-messenger1"></script><script src="theme.js"></script>
+</body></html>
