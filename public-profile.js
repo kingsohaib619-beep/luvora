@@ -17,6 +17,7 @@ async function init(){
  $('#publicVerifiedBadge').classList.toggle('hidden',!p.verified&&!p.is_admin);$('#publicVerifiedBadge').classList.toggle('admin-badge',!!p.is_admin);
  $('#publicUsername').textContent='@'+p.username;
  $('#publicBio').textContent=p.bio||'';
+ if(window.LuvoraFollow)await window.LuvoraFollow.initPublic(db,p.username);
  if(p.cover_url){$('#publicCoverImage').src=p.cover_url;$('#publicCoverImage').classList.remove('hidden');$('#publicCover').classList.add('has-cover')}
  if(p.profile_music_url){
   const audio=$('#publicMusicAudio'),player=$('#publicMusicPlayer'),toggle=$('#publicMusicToggle');
