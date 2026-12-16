@@ -44,6 +44,7 @@ async function init(){
  currentProfile=p||{};
  if(!currentProfile.username){const base=(user.email?.split('@')[0]||'member').toLowerCase().replace(/[^a-z0-9_]/g,'').slice(0,12)||'member';currentProfile.username=base+'_'+user.id.replace(/-/g,'').slice(0,6);const {error:ue}=await db.from('profiles').update({username:currentProfile.username}).eq('id',user.id);if(ue)status('تعذر إعداد اسم المستخدم: '+ue.message)}
  render();
+ if(window.LuvoraFollow&&currentProfile.username)await window.LuvoraFollow.initOwn(db,currentProfile.username);
 }
 $('#toggleProfileEdit').onclick=()=>{
  const form=$('#profileForm'),button=$('#toggleProfileEdit'),opening=form.classList.contains('hidden');
