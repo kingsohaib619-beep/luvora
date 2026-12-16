@@ -1,0 +1,60 @@
+/* Luvora profile reference design — matched to the supplied HTML mockup */
+body:has(#profilePage),body:has(#publicProfilePage){background:#120e16!important;color:#f5edf2}
+body:has(#profilePage) .bg-orb,body:has(#publicProfilePage) .bg-orb{display:none}
+#profilePage,#publicProfilePage{width:100%;max-width:100%;min-height:calc(100vh - 76px);margin:0 auto;padding:42px 16px 64px!important;border:0!important;display:flex;flex-direction:column;align-items:center}
+#profilePage>.section-head{width:min(100%,420px);order:0;margin:0 auto 18px}
+#profilePage>.section-head h2{font-size:22px;margin:6px 0}
+#profilePage>.section-head p{font-size:13px;margin:0}
+#profilePage>.section-head .eyebrow{font-size:9px;letter-spacing:2px}
+.profile-card{width:min(100%,420px)!important;max-width:420px!important;margin:0 auto!important;padding:0 0 20px!important;overflow:hidden;background:#1c1720!important;border:1px solid #ffffff12!important;border-radius:26px!important;box-shadow:0 22px 70px #0006!important;color:#f5edf2}
+.profile-cover{height:145px!important;min-height:145px!important;position:relative!important;overflow:hidden!important;border-radius:26px 26px 0 0!important;background:linear-gradient(125deg,#3b2735 0%,#241c2a 48%,#56364b 100%)!important}
+.profile-cover:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#120e1640,transparent 55%,#120e1630);pointer-events:none}
+.profile-cover-media{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.profile-cover>.eyebrow{position:absolute;z-index:1;top:18px;right:20px;color:#f1c8d9!important;font:600 9px Inter,"DM Sans",sans-serif!important;letter-spacing:2px!important}
+html[dir=ltr] .profile-cover>.eyebrow{right:auto;left:20px}
+.profile-music-player{position:absolute!important;z-index:2;bottom:12px;right:14px;max-width:calc(100% - 28px);padding:7px 10px!important;border:1px solid #ffffff22!important;border-radius:30px!important;background:#120e16b8!important;backdrop-filter:blur(12px);color:#fff}
+.profile-main{display:flex!important;flex-direction:column!important;align-items:center!important;gap:0!important;padding:0 22px!important;margin-top:-46px!important;position:relative!important;z-index:2}
+.profile-avatar-column{display:flex!important;flex-direction:column!important;align-items:center!important;width:100%!important}
+.profile-avatar-wrap{width:90px!important;height:90px!important;min-width:90px!important;border-radius:50%!important;border:4px solid #1c1720!important;box-shadow:0 6px 24px #0007!important;background:#322432!important;overflow:hidden!important;display:grid!important;place-items:center!important}
+.profile-avatar-wrap img,.profile-avatar-wrap>span{width:100%!important;height:100%!important;object-fit:cover!important;border-radius:50%!important}
+.profile-avatar-wrap>span{display:grid;place-items:center;color:#e5a9c1;font-size:35px}
+.profile-identity{width:100%!important;text-align:center!important;margin:12px 0 0!important;padding:0!important}
+.profile-name-line,.profile-display-name-line{display:flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;margin:0!important;padding:0!important;width:100%!important;max-width:none!important;flex:initial!important;direction:inherit!important;text-align:center!important}
+.profile-name-line{font-size:21px!important;font-weight:800!important;line-height:1.45!important;color:#fff!important}
+.profile-display-name{font-size:21px!important;font-weight:800!important;line-height:1.45!important;margin:0!important;color:#fff!important}
+.profile-username,.profile-identity .profile-username{font:500 12px Inter,"DM Sans",sans-serif!important;color:#d99bb1!important;letter-spacing:.2px;margin:5px 0 0!important;direction:ltr!important}
+#profileEmail{font-size:10px!important;margin:4px 0 0!important;opacity:.65}
+.profile-bio{max-width:330px;margin:12px auto 0!important;color:#c8bac4!important;font-size:13px!important;line-height:1.8!important;text-align:center!important;white-space:pre-wrap;overflow-wrap:anywhere}
+.verified-badge,.name-verified-badge{display:inline-grid!important;place-items:center!important;width:17px!important;height:17px!important;min-width:17px!important;border-radius:50%!important;background:#d99bb1!important;color:#241720!important;font-size:10px!important;font-weight:900!important}
+#profilePage .profile-display-name-line{display:flex!important;width:100%!important;max-width:100%!important;min-width:0!important;flex:initial!important;margin:8px 0 0!important;padding:0 18px!important;justify-content:center!important;align-items:center!important;direction:inherit!important;text-align:center!important}
+#profilePage .profile-display-name-line .profile-display-name{font-size:21px!important}
+#profilePage .profile-edit-trigger{display:flex;justify-content:center;margin:18px 20px 0!important}
+#toggleProfileEdit{min-height:39px!important;padding:9px 16px!important;border-radius:12px!important;background:#2a202b!important;border:1px solid #ffffff16!important;color:#e9c0d0!important;font-size:12px!important}
+#myFollowStats,#publicFollowStats{width:100%!important;display:flex!important;justify-content:center!important;gap:0!important;margin:20px 0 0!important;padding:16px 12px!important;border-top:1px solid #ffffff12!important;border-bottom:1px solid #ffffff12!important}
+#myFollowStats.hidden,#publicFollowStats.hidden{display:none!important}
+.follow-stats button{min-width:112px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:2px!important;padding:0 12px!important}
+.follow-stats button+button{border-inline-start:1px solid #ffffff18!important}
+.follow-stats button b{font:800 19px Inter,"DM Sans",sans-serif!important;color:#fff!important}
+.follow-stats button span{font-size:11px!important;color:#bcaeb9!important}
+#publicProfileCard .follow-profile-actions{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:13px!important;padding:17px 20px 0!important;border:0!important;margin:0!important}
+#publicProfileCard .follow-stats{width:100%!important;justify-content:center!important}
+#publicProfileCard .follow-action-line{display:grid!important;grid-template-columns:1fr 1fr!important;gap:10px!important;width:100%!important}
+#publicFollowButton,#publicMessageButton{width:100%!important;min-width:0!important;min-height:44px!important;border-radius:13px!important;font:700 13px Tajawal,sans-serif!important;display:flex!important;align-items:center!important;justify-content:center!important;text-decoration:none!important}
+#publicFollowButton{background:#d99bb1!important;color:#241720!important;border:1px solid #d99bb1!important}
+#publicFollowButton.is-following{background:#2c222c!important;color:#f1c8d9!important;border:1px solid #6d4a5d!important}
+#publicMessageButton{background:#2a202b!important;color:#f4eaf0!important;border:1px solid #ffffff20!important}
+#publicFollowsYou{align-self:center!important;background:#302331!important;color:#e8b5ca!important;border:1px solid #6e4b5d!important;padding:6px 13px!important}
+#publicPrivateHint,#followStatus{width:100%;text-align:center!important;font-size:11px!important;line-height:1.7}
+#profilePage .follow-management{width:calc(100% - 36px)!important;margin:17px 18px 0!important;padding:14px!important;border-radius:15px!important;background:#17121a!important;border:1px solid #ffffff12!important}
+#profilePage .profile-quick-actions{display:flex;justify-content:center;margin:16px 18px 0!important}
+#profilePage .profile-quick-actions a{border:1px solid #ffffff18!important;background:#2a202b!important;color:#e9c0d0!important;border-radius:12px!important;padding:10px 16px!important;font-size:12px!important}
+#profileForm{margin:18px!important;padding:16px!important;background:#17121a!important;border:1px solid #ffffff12!important;border-radius:17px!important}
+#profileForm .profile-form-head h3{font-size:16px!important}
+#profileForm .profile-form-grid{display:grid;grid-template-columns:1fr!important;gap:12px!important}
+#profileForm label{font-size:12px!important;color:#e8dce6!important}
+#profileForm input:not([type=file]):not([type=checkbox]),#profileForm textarea,#profileForm select{background:#211a24!important;border:1px solid #ffffff18!important;color:#fff!important;border-radius:10px!important}
+#profileForm .btn{width:100%;border-radius:12px!important;background:#d99bb1!important;color:#241720!important}
+#publicProfileStatus{width:min(100%,420px)!important;border-radius:20px!important;background:#1c1720!important;border:1px solid #ffffff12!important;color:#f5edf2!important}
+#publicProfileStatus p{color:#d6c5d0}
+@media(max-width:600px){#profilePage,#publicProfilePage{padding:26px 14px 48px!important}.profile-card{border-radius:24px!important}.profile-cover{height:145px!important}.follow-stats button{min-width:104px!important}}
+@media(max-width:360px){#publicProfileCard .follow-action-line{gap:7px!important}#publicFollowButton,#publicMessageButton{font-size:12px!important;padding:9px 6px!important}}
