@@ -47,6 +47,7 @@ async function openConversation(id,p){
  $('#chatEmpty').classList.add('hidden');$('#chatConversation').classList.remove('hidden');
  $('#activeAvatar').src=avatar(activeProfile);$('#activeName').textContent=label(activeProfile);$('#activeUsername').textContent='@'+(activeProfile.username||'');
  $('#activeProfileLink').href='public-profile.html?username='+encodeURIComponent(activeProfile.username||'');
+ const topProfile=$('#topActiveProfile');if(topProfile){topProfile.href='public-profile.html?username='+encodeURIComponent(activeProfile.username||'');$('#topActiveAvatar').src=avatar(activeProfile);$('#topActiveName').textContent=label(activeProfile);$('#topActiveVerified').classList.toggle('hidden',!activeProfile.verified);}
  await loadMessages();await db.rpc('luvora_mark_messages_read',{p_other_user:id});await loadConversations();await loadLastSeen();
  if(channel)await db.removeChannel(channel);
  channel=db.channel('luvora-chat-'+me.id+'-'+id).on('broadcast',{event:'typing'},payload=>{if(payload.payload?.user_id===active){if(payload.payload?.typing){status('يكتب الآن...');clearTimeout(typingTimer);typingTimer=setTimeout(()=>status(''),1800)}else{clearTimeout(typingTimer);status('')}}}).on('postgres_changes',{event:'*',schema:'public',table:'luvora_message_reactions'},()=>{clearTimeout(refreshTimer);refreshTimer=setTimeout(loadMessages,180)}).on('postgres_changes',{event:'*',schema:'public',table:'direct_messages'},payload=>{
@@ -150,7 +151,6 @@ function setup(){
   if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){status('تسجيل الصوت غير مدعوم في هذا المتصفح.');return}
   try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});recordChunks=[];recorder=new MediaRecorder(stream);recorder.ondataavailable=e=>{if(e.data.size)recordChunks.push(e.data)};recorder.onstop=async()=>{stream.getTracks().forEach(t=>t.stop());const audioType=(recorder.mimeType||'audio/webm').split(';')[0];const blob=new Blob(recordChunks,{type:audioType});const ext=audioType==='audio/mp4'?'m4a':audioType==='audio/ogg'?'ogg':audioType==='audio/webm'?'webm':audioType==='audio/aac'?'aac':'wav';const file=new File([blob],'voice-message.'+ext,{type:audioType});await sendMessage('',file)};recorder.start();b.classList.add('recording');b.textContent='■';status('جارٍ تسجيل الرسالة الصوتية... اضغط ■ للإيقاف والإرسال.')}catch(e){status('لم نتمكن من استخدام الميكروفون: '+e.message)}
  };
- $('#chatSignOut').onclick=async()=>{if(confirm('هل تريد تسجيل الخروج؟')){await db.auth.signOut();location.href='index.html'}};
 }
 async function init(){
  if(!db){location.href='index.html';return}
