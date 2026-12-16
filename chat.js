@@ -30,7 +30,7 @@ async function searchPeople(q){
  if(!data?.length)box.innerHTML='<p class="chat-muted">لم نعثر على مستخدم.</p>';box.classList.remove('hidden');
 }
 async function openConversation(id,p){
- active=id;activeProfile=p||await profileById(id);if(!activeProfile)return;
+ const changed=active!==id;active=id;if(changed){renderVersion++;$('#messageList').scrollTop=0;$('#messageList').dataset.hasRendered=''}activeProfile=p||await profileById(id);if(!activeProfile)return;
  $('#chatEmpty').classList.add('hidden');$('#chatConversation').classList.remove('hidden');
  $('#activeAvatar').src=avatar(activeProfile);$('#activeName').textContent=label(activeProfile);$('#activeUsername').textContent='@'+(activeProfile.username||'');
  $('#activeProfileLink').href='public-profile.html?username='+encodeURIComponent(activeProfile.username||'');
@@ -83,7 +83,7 @@ async function sendMessage(body,file=null){
   let media_path=null,media_type=null,media_name=null;
   if(file){
    if(file.size>50*1024*1024)throw Error('الحد الأقصى للمرفق 50 ميغابايت.');
-   const allowed=/^(image\/(jpeg|png|webp|gif)|audio\/(webm|ogg|mpeg|mp4|wav)|video\/(mp4|webm)|application\/pdf|text\/plain)$/;
+   const allowed=/^(image\/(jpeg|png|webp|gif)|audio\/(webm|ogg|mpeg|mp4|aac|wav|x-wav)|video\/(mp4|webm)|application\/pdf|text\/plain)$/;
    if(!allowed.test((file.type||'').split(';')[0]))throw Error('نوع الملف غير مدعوم.');
    media_type=(file.type||'application/octet-stream').split(';')[0].toLowerCase();media_name=file.name;const extMap={'audio/mp4':'m4a','audio/aac':'aac','audio/ogg':'ogg','audio/webm':'webm','audio/mpeg':'mp3','audio/wav':'wav','audio/x-wav':'wav'};const ext=extMap[media_type]||(file.name.split('.').pop()||'bin').toLowerCase().replace(/[^a-z0-9]/g,'');
    media_path=me.id+'/'+active+'/'+crypto.randomUUID()+'.'+ext;
