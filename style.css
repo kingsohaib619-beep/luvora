@@ -861,3 +861,16 @@ body.theme-light .profile-music-player{background:#302633eF;border-color:#ffffff
  #profilePage #profileBio{font-size:13px!important}
  #profilePage .profile-display-name-line{margin-inline:15px!important}
 }
+
+
+/* Profile name placement follows the selected language direction */
+html[dir="rtl"] #profilePage .profile-display-name-line{
+  direction:rtl!important;
+  justify-content:flex-start!important;
+  text-align:right!important;
+}
+html[dir="ltr"] #profilePage .profile-display-name-line{
+  direction:ltr!important;
+  justify-content:flex-start!important;
+  text-align:left!important;
+}
