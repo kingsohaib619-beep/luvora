@@ -38,7 +38,7 @@ if(userSearchForm)userSearchForm.addEventListener('submit',async e=>{
  if(!/^[a-z0-9_]{3,20}$/.test(username)){toast('اكتب Username صحيحاً من 3 إلى 20 حرفاً أو رقماً أو _');return}
  await refresh();
  if(!user){toast('سجّل الدخول للبحث عن المستخدمين.');show('auth');return}
- location.href='public-profile.html?username='+encodeURIComponent(username);
+ location.href='profile.html?username='+encodeURIComponent(username);
 });
 
 $('#closeAuth').onclick=()=>show(null);$('#closeEditor').onclick=()=>show(null);
