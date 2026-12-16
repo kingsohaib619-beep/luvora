@@ -3,7 +3,9 @@ const $=s=>document.querySelector(s),cfg=window.LUVORA_CONFIG||{};
 const db=cfg.SUPABASE_URL&&cfg.SUPABASE_ANON_KEY?window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY):null;
 let me=null,meProfile=null,active=null,activeProfile=null,replyTo=null,recorder=null,recordChunks=[],channel=null,allProfiles=new Map(),busy=false,refreshTimer=null,renderVersion=0;const signedUrlCache=new Map();
 let presenceChannel=null, typingTimer=null, typingStopTimer=null, typingActive=false, otherOnline=false, lastSeenValue=null;
-const reactionChoices=['❤️','😂','😍','👍','🔥'];
+const reactionChoices=['❤️','😂','😔','🤨','😍','😡'];
+const extraReactionChoices=['👍','👎','🥰','😘','😭','😢','😆','🤣','😊','😉','😎','🤔','🙄','😮','😱','🥳','👏','🙏','💯','🔥','✨','💔','🤍','💜','💖','🫶','🌹','🎉'];
+let reactionPressTimer=null;
 function presenceLabel(){const el=$('#activeUsername');if(!el||!activeProfile)return;el.textContent=otherOnline?'● متصل الآن':(lastSeenValue?'آخر ظهور '+new Date(lastSeenValue).toLocaleString('ar',{dateStyle:'short',timeStyle:'short'}):'غير متصل');el.classList.toggle('online-status',otherOnline)}
 async function updateLastSeen(){if(db&&me)await db.from('luvora_user_presence').upsert({user_id:me.id,last_seen_at:new Date().toISOString()},{onConflict:'user_id'})}
 function startPresence(){presenceChannel=db.channel('luvora-global-presence',{config:{presence:{key:me.id}}});presenceChannel.on('presence',{event:'sync'},()=>{const state=presenceChannel.presenceState();otherOnline=!!state[active]?.length;presenceLabel()});presenceChannel.subscribe(async state=>{if(state==='SUBSCRIBED'){await presenceChannel.track({user_id:me.id,online:true});await updateLastSeen()}});setInterval(updateLastSeen,30000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')updateLastSeen()})}
@@ -79,16 +81,29 @@ async function loadMessages(){
   if(m.reply_to_id){const parent=byId.get(m.reply_to_id);if(parent)content='<div class="reply-quote">'+esc(parent.body||'مرفق')+'</div>'+content}
   const url=urls.get(m.id);
   if(url){if(m.media_type?.startsWith('image/'))content+='<img src="'+esc(url)+'" alt="صورة مرسلة" loading="lazy">';else if(m.media_type?.startsWith('audio/'))content+='<audio class="message-audio" controls preload="metadata" playsinline src="'+esc(url)+'"></audio>';else if(isVideoMessage(m))content+='<video controls playsinline preload="metadata" src="'+esc(url)+'"></video>';else content+='<a class="message-file" href="'+esc(url)+'" target="_blank" rel="noopener">📎 '+esc(m.media_name||'فتح الملف')+'</a>'}
-  const reactionList=reactions.get(m.id)||[];const reactionHtml=reactionChoices.map(e=>{const n=reactionList.filter(r=>r.emoji===e).length;return n?'<button class="reaction-chip" data-react="'+e+'" data-message="'+m.id+'">'+e+' '+n+'</button>':''}).join('');
+  const reactionList=reactions.get(m.id)||[];const reactionCounts=new Map();reactionList.forEach(r=>reactionCounts.set(r.emoji,(reactionCounts.get(r.emoji)||0)+1));const reactionHtml=[...reactionCounts].map(([e,n])=>'<button class="reaction-chip" data-react="'+esc(e)+'" data-message="'+m.id+'" aria-label="تفاعل '+esc(e)+'">'+esc(e)+' <span>'+n+'</span></button>').join('');
   const time=new Date(m.created_at).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
-  row.innerHTML=(mine?'':'<div class="message-avatar-wrap">'+avatarHtml+'</div>')+'<div class="message-content-wrap message-stack"><div class="message-bubble">'+content+'</div><div class="message-meta"><div class="message-time">'+time+(mine?(m.read_at?' · تمت القراءة':' · تم الإرسال'):'')+'</div><div class="message-actions"><button data-reply="'+m.id+'">رد</button>'+(mine&&!m.deleted_at?'<button data-delete="'+m.id+'">حذف</button>':'')+'</div></div></div>';
+  row.innerHTML=(mine?'':'<div class="message-avatar-wrap">'+avatarHtml+'</div>')+'<div class="message-content-wrap message-stack"><div class="message-bubble" data-message-bubble="'+m.id+'">'+content+'</div><div class="message-meta"><div class="message-time">'+time+(mine?(m.read_at?' · تمت القراءة':' · تم الإرسال'):'')+'</div><div class="message-actions"><button data-reply="'+m.id+'">رد</button>'+(mine&&!m.deleted_at?'<button data-delete="'+m.id+'">حذف</button>':'')+'</div></div></div>';
   if(reactionHtml){const reactionsEl=document.createElement('div');reactionsEl.className='message-reactions';reactionsEl.innerHTML=reactionHtml;row.querySelector('.message-content-wrap').append(reactionsEl)}fragment.append(row);
  }
  list.replaceChildren(fragment);
  if(wasNearBottom||!list.dataset.hasRendered)list.scrollTop=list.scrollHeight;
  list.dataset.hasRendered='1';
  list.querySelectorAll('[data-reply]').forEach(b=>b.onclick=()=>{const m=byId.get(b.dataset.reply);replyTo=m;$('#replyText').textContent='رد على: '+(m.body||'مرفق');$('#replyBar').classList.remove('hidden');$('#messageInput').focus()});
- list.querySelectorAll('[data-react-menu]').forEach(b=>b.onclick=()=>{const choice=prompt('اختر تفاعلاً: ❤️ 😂 😍 👍 🔥');if(reactionChoices.includes(choice))toggleReaction(b.dataset.reactMenu,choice)});
+ list.querySelectorAll('.message-bubble[data-message-bubble]').forEach(b=>{
+  const openPicker=()=>{
+   list.querySelectorAll('.reaction-picker').forEach(p=>p.remove());
+   const picker=document.createElement('div');picker.className='reaction-picker';picker.dataset.forMessage=b.dataset.messageBubble;
+   picker.innerHTML=reactionChoices.map(e=>'<button type="button" class="reaction-option" data-choice="'+e+'" aria-label="'+e+'">'+e+'</button>').join('')+'<button type="button" class="reaction-more" aria-label="إيموجيات أخرى">＋</button><div class="reaction-extra hidden">'+extraReactionChoices.map(e=>'<button type="button" class="reaction-option" data-choice="'+e+'">'+e+'</button>').join('')+'</div>';
+   b.closest('.message-content-wrap').insertBefore(picker,b);
+   picker.querySelectorAll('[data-choice]').forEach(option=>option.onclick=async()=>{picker.remove();await toggleReaction(b.dataset.messageBubble,option.dataset.choice)});
+   picker.querySelector('.reaction-more').onclick=()=>{picker.querySelector('.reaction-extra').classList.toggle('hidden');picker.classList.toggle('expanded')};
+  };
+  const start=()=>{clearTimeout(reactionPressTimer);reactionPressTimer=setTimeout(openPicker,430)};
+  const cancel=()=>clearTimeout(reactionPressTimer);
+  b.addEventListener('pointerdown',start);['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,cancel));
+  b.addEventListener('contextmenu',e=>{e.preventDefault();cancel();openPicker()});
+ });
  list.querySelectorAll('[data-react]').forEach(b=>b.onclick=()=>toggleReaction(b.dataset.message,b.dataset.react));
  list.querySelectorAll('audio.message-audio').forEach(a=>{const speed=document.createElement('button');speed.className='audio-speed';speed.type='button';speed.textContent='1×';speed.onclick=()=>{a.playbackRate=a.playbackRate===2?1:a.playbackRate+.25;speed.textContent=a.playbackRate+'×'};a.parentElement.append(speed)});
  list.querySelectorAll('[data-delete]').forEach(b=>b.onclick=async()=>{if(!confirm('هل تريد حذف هذه الرسالة؟'))return;const {error}=await db.rpc('luvora_delete_message',{p_message_id:b.dataset.delete});if(error)status(error.message);else{signedUrlCache.clear();await loadMessages()}});
