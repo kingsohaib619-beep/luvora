@@ -13,6 +13,45 @@ alter table public.notifications add constraint notifications_kind_check
 create index if not exists notifications_user_unread_idx on public.notifications(user_id,created_at desc) where read_at is null;
 create unique index if not exists notifications_dedupe_idx on public.notifications(user_id,dedupe_key) where dedupe_key is not null;
 
+
+-- Per-account in-app notification preferences.
+create table if not exists public.notification_preferences (
+ user_id uuid primary key references auth.users(id) on delete cascade,
+ likes_enabled boolean not null default true,
+ reactions_enabled boolean not null default true,
+ comments_enabled boolean not null default true,
+ follows_enabled boolean not null default true,
+ messages_enabled boolean not null default true,
+ updated_at timestamptz not null default now()
+);
+alter table public.notification_preferences enable row level security;
+drop policy if exists "users read own notification preferences" on public.notification_preferences;
+create policy "users read own notification preferences" on public.notification_preferences for select to authenticated using(user_id=auth.uid());
+drop policy if exists "users create own notification preferences" on public.notification_preferences;
+create policy "users create own notification preferences" on public.notification_preferences for insert to authenticated with check(user_id=auth.uid());
+drop policy if exists "users update own notification preferences" on public.notification_preferences;
+create policy "users update own notification preferences" on public.notification_preferences for update to authenticated using(user_id=auth.uid()) with check(user_id=auth.uid());
+grant select,insert,update on public.notification_preferences to authenticated;
+
+create or replace function public.luvora_apply_notification_preferences()
+returns trigger language plpgsql security definer set search_path=public as $
+declare p public.notification_preferences%rowtype; enabled boolean:=true;
+begin
+ select * into p from public.notification_preferences where user_id=new.user_id;
+ if not found then return new; end if;
+ if new.kind in ('post_like') then enabled:=p.likes_enabled;
+ elsif new.kind in ('post_reaction','message_reaction') then enabled:=p.reactions_enabled;
+ elsif new.kind in ('post_comment','comment_reply') then enabled:=p.comments_enabled;
+ elsif new.kind in ('new_follower','follow_request','follow_accepted') then enabled:=p.follows_enabled;
+ elsif new.kind='new_message' then enabled:=p.messages_enabled;
+ end if;
+ if not enabled then return null; end if;
+ return new;
+end; $;
+drop trigger if exists luvora_notification_preferences_trigger on public.notifications;
+create trigger luvora_notification_preferences_trigger before insert on public.notifications
+for each row execute function public.luvora_apply_notification_preferences();
+
 -- Post engagement primitives. They are private to signed-in users and respect post visibility.
 create table if not exists public.post_likes (
  id uuid primary key default gen_random_uuid(),
