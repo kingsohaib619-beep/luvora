@@ -95,7 +95,14 @@ async function init(){
    onUnblock:safety?.blocked_by_me?async()=>{const {error}=await db.rpc('unblock_profile',{target_username:p.username});if(error){alert('تعذر إلغاء الحظر: '+error.message);return}location.reload()}:null
   });
   publicActionsHost.querySelector('.luv-profile-safety-actions')?.remove();
-  publicActionsHost.append(menu);
+  const actionLine=publicActionsHost.querySelector('.follow-action-line');
+  const messageButton=$('#publicMessageButton');
+  if(actionLine&&messageButton){
+   let messageActions=actionLine.querySelector('.public-message-actions');
+   if(!messageActions){messageActions=document.createElement('div');messageActions.className='public-message-actions';}
+   messageActions.append(menu,messageButton);
+   actionLine.append(messageActions);
+  }else{publicActionsHost.append(menu)}
   if(safety?.blocked_by_me){$('#publicFollowButton')?.classList.add('hidden');$('#publicMessageButton')?.classList.add('hidden')}
  }
  if(p.cover_url){$('#publicCoverImage').src=p.cover_url;$('#publicCoverImage').classList.remove('hidden');$('#publicCover').classList.add('has-cover')}
