@@ -222,3 +222,24 @@ grant execute on function public.get_notification_feed(),public.mark_notificatio
 do $$ begin
  alter publication supabase_realtime add table public.notifications;
 exception when duplicate_object then null; when undefined_object then null; end $$;
+
+-- Avoid duplicate follow alerts when the same pending/accepted relationship is submitted again.
+create or replace function public.follow_user(target_username text)
+returns jsonb language plpgsql security definer set search_path=public,auth as $$
+declare v_target uuid; v_private boolean; v_status text; v_old_status text; v_id uuid;
+begin
+ if auth.uid() is null then raise exception 'يجب تسجيل الدخول أولاً.' using errcode='42501'; end if;
+ select id,is_private into v_target,v_private from public.profiles where lower(username)=lower(trim(both '@' from target_username)) limit 1;
+ if v_target is null then raise exception 'لم يتم العثور على المستخدم.'; end if;
+ if v_target=auth.uid() then raise exception 'لا يمكنك متابعة حسابك الشخصي.'; end if;
+ select status into v_old_status from public.follows where follower_id=auth.uid() and following_id=v_target for update;
+ v_status:=case when coalesce(v_private,false) then 'pending' else 'accepted' end;
+ insert into public.follows(follower_id,following_id,status) values(auth.uid(),v_target,v_status)
+ on conflict(follower_id,following_id) do update set status=case when follows.status='accepted' then 'accepted' else excluded.status end
+ returning id,status into v_id,v_status;
+ if v_old_status is distinct from v_status then
+   insert into public.notifications(user_id,actor_id,kind)
+   values(v_target,auth.uid(),case when v_status='pending' then 'follow_request' else 'new_follower' end);
+ end if;
+ return jsonb_build_object('status',v_status,'relationship_id',v_id);
+end; $$;
