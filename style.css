@@ -1028,7 +1028,7 @@ html[dir="rtl"] #profilePage .profile-display-name-line{
 /* Luvora mobile app navigation */
 .luvora-bottom-nav{display:none}
 @media(max-width:800px){
- body{padding-bottom:calc(78px + env(safe-area-inset-bottom))}
+ body:not(.chat-page){padding-bottom:calc(78px + env(safe-area-inset-bottom))}
  .luvora-bottom-nav{position:fixed;z-index:80;inset-inline:12px;bottom:calc(10px + env(safe-area-inset-bottom));height:62px;display:flex;align-items:center;justify-content:space-around;padding:5px 8px;border:1px solid #ffffff1b;border-radius:20px;background:rgba(28,22,34,.94);backdrop-filter:blur(18px);box-shadow:0 12px 38px #0008}
  .luvora-bottom-nav a{position:relative;flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#a99bad;text-decoration:none;font:600 10px Tajawal}
  .luvora-bottom-nav svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
