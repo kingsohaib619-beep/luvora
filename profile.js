@@ -28,6 +28,26 @@ function reportProfile(db,username){
 function makeProfileAction(label,className,onClick){
  const b=document.createElement('button');b.type='button';b.className='luv-profile-action '+(className||'');b.textContent=label;b.addEventListener('click',onClick);return b;
 }
+function makeProfileMoreMenu(username,{isSelf=false,onShare,onReport,onBlock,onUnblock}={}){
+ const wrap=document.createElement('div');wrap.className='luv-profile-more';
+ const trigger=document.createElement('button');trigger.type='button';trigger.className='luv-profile-more-trigger';trigger.setAttribute('aria-label','المزيد');trigger.setAttribute('aria-haspopup','menu');trigger.setAttribute('aria-expanded','false');trigger.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.7" fill="currentColor"/><circle cx="12" cy="12" r="1.7" fill="currentColor"/><circle cx="12" cy="19" r="1.7" fill="currentColor"/></svg>';
+ const menu=document.createElement('div');menu.className='luv-profile-more-menu';menu.setAttribute('role','menu');menu.hidden=true;
+ const item=(label,icon,cls,action)=>{const b=document.createElement('button');b.type='button';b.className='luv-profile-more-item '+(cls||'');b.setAttribute('role','menuitem');b.innerHTML=icon+'<span></span>';b.querySelector('span').textContent=label;b.addEventListener('click',()=>{close();action?.()});menu.append(b)};
+ const icons={
+ share:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.6 6.6-4.2M8.7 13.4l6.6 4.2"/></svg>',
+ report:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4m0 1c6-4 8 4 14 0v11c-6 4-8-4-14 0"/></svg>',
+ block:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/></svg>'
+ };
+ const close=()=>{menu.hidden=true;trigger.setAttribute('aria-expanded','false');wrap.classList.remove('is-open')};
+ const open=()=>{menu.hidden=false;trigger.setAttribute('aria-expanded','true');wrap.classList.add('is-open')};
+ trigger.addEventListener('click',e=>{e.stopPropagation();menu.hidden?open():close()});
+ item('مشاركة الملف الشخصي',icons.share,'',onShare);
+ if(!isSelf){item('إبلاغ',icons.report,'',onReport);item(onUnblock?'إلغاء الحظر':'حظر',icons.block,'is-danger',onUnblock||onBlock)}
+ wrap.append(trigger,menu);
+ document.addEventListener('click',e=>{if(!wrap.contains(e.target))close()});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden){close();trigger.focus()}});
+ return wrap;
+}
 
 const username=new URLSearchParams(location.search).get('username')?.trim().replace(/^@/,'').toLowerCase();
 if(username){
@@ -67,18 +87,16 @@ async function init(){
  }
  const publicActionsHost=$('#publicProfileCard .follow-profile-actions');
  if(publicActionsHost){
-  let actions=publicActionsHost.querySelector('.luv-profile-safety-actions');
-  if(!actions){actions=document.createElement('div');actions.className='luv-profile-safety-actions';publicActionsHost.append(actions)}
-  actions.replaceChildren(makeProfileAction('مشاركة الملف الشخصي','',()=>shareProfile(p.username)));
-  if(!safety?.is_self){
-   actions.append(makeProfileAction('إبلاغ','is-report',()=>reportProfile(db,p.username)));
-   if(safety?.blocked_by_me){
-    $('#publicFollowButton')?.classList.add('hidden');$('#publicMessageButton')?.classList.add('hidden');
-    actions.append(makeProfileAction('إلغاء الحظر','',async()=>{const {error}=await db.rpc('unblock_profile',{target_username:p.username});if(error){alert('تعذر إلغاء الحظر: '+error.message);return}location.reload()}));
-   }else{
-    actions.append(makeProfileAction('حظر','is-danger',async()=>{if(!confirm('هل تريد حظر هذا المستخدم؟ لن تتمكن من التفاعل معه من ملفه الشخصي.'))return;const {error}=await db.rpc('block_profile',{target_username:p.username});if(error){alert('تعذر حظر المستخدم: '+error.message);return}location.reload()}));
-   }
-  }
+  const menu=makeProfileMoreMenu(p.username,{
+   isSelf:!!safety?.is_self,
+   onShare:()=>shareProfile(p.username),
+   onReport:()=>reportProfile(db,p.username),
+   onBlock:async()=>{if(!confirm('هل تريد حظر هذا المستخدم؟ لن تتمكن من التفاعل معه من ملفه الشخصي.'))return;const {error}=await db.rpc('block_profile',{target_username:p.username});if(error){alert('تعذر حظر المستخدم: '+error.message);return}location.reload()},
+   onUnblock:safety?.blocked_by_me?async()=>{const {error}=await db.rpc('unblock_profile',{target_username:p.username});if(error){alert('تعذر إلغاء الحظر: '+error.message);return}location.reload()}:null
+  });
+  publicActionsHost.querySelector('.luv-profile-safety-actions')?.remove();
+  publicActionsHost.append(menu);
+  if(safety?.blocked_by_me){$('#publicFollowButton')?.classList.add('hidden');$('#publicMessageButton')?.classList.add('hidden')}
  }
  if(p.cover_url){$('#publicCoverImage').src=p.cover_url;$('#publicCoverImage').classList.remove('hidden');$('#publicCover').classList.add('has-cover')}
  if(p.profile_music_url){
