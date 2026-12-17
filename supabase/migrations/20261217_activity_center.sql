@@ -67,11 +67,23 @@ create policy "read comments on visible posts" on public.post_comments for selec
 using(exists(select 1 from public.posts p where p.id=post_id));
 drop policy if exists "users comment on visible posts" on public.post_comments;
 create policy "users comment on visible posts" on public.post_comments for insert to authenticated
-with check(user_id=auth.uid() and exists(select 1 from public.posts p where p.id=post_id) and
- (parent_id is null or exists(select 1 from public.post_comments c where c.id=parent_id and c.post_id=post_id)));
+with check(user_id=auth.uid() and exists(select 1 from public.posts p where p.id=post_id));
 drop policy if exists "users delete own comments" on public.post_comments;
 create policy "users delete own comments" on public.post_comments for delete to authenticated using(user_id=auth.uid());
 grant select,insert,delete on public.post_likes,public.post_reactions,public.post_comments to authenticated;
+
+
+create or replace function public.luvora_validate_comment_parent()
+returns trigger language plpgsql security definer set search_path=public as $
+begin
+ if new.parent_id is not null and not exists(select 1 from public.post_comments where id=new.parent_id and post_id=new.post_id) then
+   raise exception 'لا يمكن الرد على تعليق تابع لمنشور آخر.';
+ end if;
+ return new;
+end; $;
+drop trigger if exists luvora_validate_comment_parent_trigger on public.post_comments;
+create trigger luvora_validate_comment_parent_trigger before insert or update of parent_id,post_id on public.post_comments
+for each row execute function public.luvora_validate_comment_parent();
 
 -- One secure trigger function routes activity events to the target user's notification inbox.
 create or replace function public.luvora_notify_activity()
