@@ -206,3 +206,63 @@ html[dir=ltr] .profile-cover>.eyebrow{right:auto;left:20px}
  #publicProfileCard .public-message-actions .luv-profile-more,
  #publicProfileCard .public-message-actions .luv-profile-more-trigger{width:36px!important;flex-basis:36px!important}
 }
+
+
+/* Public profile: Follow, Message and More controls share one compact row inside the card. */
+#publicProfileCard .follow-profile-actions .follow-action-line{
+ display:flex!important;
+ flex-direction:row!important;
+ align-items:stretch!important;
+ justify-content:center!important;
+ gap:0!important;
+ width:100%!important;
+ min-width:0!important;
+}
+#publicProfileCard .follow-profile-actions .public-message-actions{
+ display:flex!important;
+ flex-direction:row!important;
+ direction:rtl!important;
+ align-items:stretch!important;
+ justify-content:stretch!important;
+ gap:7px!important;
+ width:100%!important;
+ min-width:0!important;
+}
+#publicProfileCard .public-message-actions #publicMessageButton,
+#publicProfileCard .public-message-actions #publicFollowButton{
+ display:inline-flex!important;
+ flex:1 1 0!important;
+ align-items:center!important;
+ justify-content:center!important;
+ min-width:0!important;
+ min-height:40px!important;
+ max-width:none!important;
+ margin:0!important;
+ padding:8px 9px!important;
+ border-radius:12px!important;
+ font-size:12px!important;
+ line-height:1.2!important;
+ white-space:nowrap!important;
+}
+#publicProfileCard .public-message-actions #publicFollowButton.hidden,
+#publicProfileCard .public-message-actions #publicMessageButton.hidden{display:none!important}
+#publicProfileCard .public-message-actions .luv-profile-more{
+ flex:0 0 40px!important;
+ width:40px!important;
+ min-width:40px!important;
+ margin:0!important;
+}
+#publicProfileCard .public-message-actions .luv-profile-more-trigger{
+ width:40px!important;
+ height:40px!important;
+ min-height:40px!important;
+ border-radius:12px!important;
+}
+#publicProfileCard .follow-profile-actions .follow-you{display:none!important}
+@media(max-width:390px){
+ #publicProfileCard .public-message-actions{gap:6px!important}
+ #publicProfileCard .public-message-actions #publicMessageButton,
+ #publicProfileCard .public-message-actions #publicFollowButton{min-height:38px!important;padding:7px 6px!important;font-size:11px!important}
+ #publicProfileCard .public-message-actions .luv-profile-more,
+ #publicProfileCard .public-message-actions .luv-profile-more-trigger{width:38px!important;min-width:38px!important;flex-basis:38px!important;height:38px!important;min-height:38px!important}
+}
