@@ -266,3 +266,14 @@ html[dir=ltr] .profile-cover>.eyebrow{right:auto;left:20px}
  #publicProfileCard .public-message-actions .luv-profile-more,
  #publicProfileCard .public-message-actions .luv-profile-more-trigger{width:38px!important;min-width:38px!important;flex-basis:38px!important;height:38px!important;min-height:38px!important}
 }
+
+
+/* Render profile overflow menus above cards and page containers (no clipping). */
+.luv-profile-more-menu{
+ position:fixed!important;
+ inset:auto!important;
+ z-index:99999!important;
+ max-width:calc(100vw - 24px)!important;
+ transform-origin:top right!important;
+}
+.luv-profile-more-menu[hidden]{display:none!important}
