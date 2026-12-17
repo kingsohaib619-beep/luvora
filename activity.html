@@ -25,6 +25,7 @@
 <button type="button" class="activity-mark-all" id="activityMarkAll">تحديد الكل كمقروء</button>
 </div>
 <div id="activityStatus" class="activity-status" role="status"></div>
+<dialog id="activitySettingsDialog" class="activity-settings-dialog"><form id="activityPreferencesForm"><button type="button" class="activity-dialog-close" id="activitySettingsClose">×</button><h2>إعدادات الإشعارات</h2><p>اختر أنواع الإشعارات التي تريد استقبالها داخل Luvora.</p><label><span>الإعجابات</span><input type="checkbox" name="likes_enabled" checked></label><label><span>التفاعلات</span><input type="checkbox" name="reactions_enabled" checked></label><label><span>التعليقات والردود</span><input type="checkbox" name="comments_enabled" checked></label><label><span>المتابعات وطلبات المتابعة</span><input type="checkbox" name="follows_enabled" checked></label><label><span>الرسائل</span><input type="checkbox" name="messages_enabled" checked></label><button class="activity-save-settings" type="submit">حفظ التفضيلات</button><small id="activityPreferencesStatus" role="status"></small></form></dialog>
 <div id="activityList" class="activity-list"><div class="activity-loading">جارٍ تحميل الإشعارات...</div></div>
 </section>
 </main>
