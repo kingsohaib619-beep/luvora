@@ -46,17 +46,18 @@ function makeProfileMoreMenu(username,{isSelf=false,onShare,onReport,onBlock,onU
   // Render the menu in the document layer so profile-card overflow cannot clip it.
   const rect=trigger.getBoundingClientRect(),gap=8,pad=12;
   const width=Math.min(230,window.innerWidth-pad*2);
-  menu.style.position='fixed';
-  menu.style.width=width+'px';
-  menu.style.left='auto';
-  menu.style.right=Math.max(pad,window.innerWidth-rect.right)+'px';
-  menu.style.top='auto';
-  menu.style.bottom='auto';
+  menu.style.setProperty('position','fixed','important');
+  menu.style.setProperty('width',width+'px','important');
+  menu.style.setProperty('left','auto','important');
+  menu.style.setProperty('right',Math.max(pad,window.innerWidth-rect.right)+'px','important');
+  menu.style.setProperty('bottom','auto','important');
+  menu.style.setProperty('top','0px','important');
+  menu.style.setProperty('z-index','99999','important');
+  // Measure after removing the hidden state and attaching the menu to body.
   const menuHeight=menu.getBoundingClientRect().height;
   const below=window.innerHeight-rect.bottom-gap-pad;
   const top=below>=menuHeight?rect.bottom+gap:Math.max(pad,rect.top-gap-menuHeight);
-  menu.style.top=top+'px';
-  menu.style.zIndex='99999';
+  menu.style.setProperty('top',top+'px','important');
  };
  trigger.addEventListener('click',e=>{e.stopPropagation();menu.hidden?open():close()});
  item('مشاركة الملف الشخصي',icons.share,'',onShare);
