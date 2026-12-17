@@ -131,10 +131,62 @@ async function sendMessage(body,file=null){
   }
   const payload={sender_id:me.id,recipient_id:active,body:body||null,media_path,media_type,media_name,reply_to_id:replyTo?.id||null};
   const {error}=await db.from('direct_messages').insert(payload);if(error)throw error;
-  $('#messageInput').value='';typingActive=false;sendTyping(false);$('#messageInput').style.height='44px';replyTo=null;$('#replyBar').classList.add('hidden');await loadMessages();await loadConversations();status('');
- }catch(e){status('تعذر الإرسال: '+(e.message||'حدث خطأ'))}finally{busy=false;$('#sendButton').disabled=false}
+  $('#messageInput').value='';typingActive=false;sendTyping(false);$('#messageInput').style.height='44px';replyTo=null;$('#replyBar').classList.add('hidden');await loadMessages();await loadConversations();status('');return true;
+ }catch(e){status('تعذر الإرسال: '+(e.message||'حدث خطأ'));return false}finally{busy=false;$('#sendButton').disabled=false}
 }
+
+let voiceStream=null,voiceAudioContext=null,voiceAnalyser=null,voiceFrame=0,voiceTimer=null,voiceStartedAt=0,voiceBlob=null,voiceFile=null,discardVoice=false,voiceDragX=null;
+function voiceTime(ms){const total=Math.floor(ms/1000);return Math.floor(total/60)+':'+String(total%60).padStart(2,'0')}
+function stopVoiceVisuals(){if(voiceFrame)cancelAnimationFrame(voiceFrame);voiceFrame=0;if(voiceTimer)clearInterval(voiceTimer);voiceTimer=null;if(voiceAudioContext){voiceAudioContext.close().catch(()=>{});voiceAudioContext=null}voiceAnalyser=null}
+function releaseVoiceStream(){if(voiceStream){voiceStream.getTracks().forEach(t=>t.stop());voiceStream=null}}
+function resetVoiceUI(){stopVoiceVisuals();releaseVoiceStream();recorder=null;recordChunks=[];voiceBlob=null;voiceFile=null;discardVoice=false;voiceDragX=null;const panel=$('#voiceRecordingBar');if(panel)panel.classList.add('hidden');const composer=$('.composer');composer?.classList.remove('voice-recording-active','voice-cancel-near');const button=$('#recordButton');if(button){button.classList.remove('recording');button.textContent='🎙';button.disabled=false}status('')}
+function setVoiceBars(){const bars=$('#voiceWaveform');if(!bars)return;bars.innerHTML=Array.from({length:38},()=>'<i></i>').join('')}
+function animateVoiceWave(){if(!voiceAnalyser)return;const values=new Uint8Array(voiceAnalyser.frequencyBinCount);const bars=$('#voiceWaveform i');const draw=()=>{voiceAnalyser.getByteFrequencyData(values);bars.forEach((bar,i)=>{const v=values[Math.min(values.length-1,Math.floor(i/ bars.length*values.length))]||0;const h=5+Math.round(v/255*27);bar.style.height=h+'px';bar.style.opacity=String(.55+v/600)});voiceFrame=requestAnimationFrame(draw)};draw()}
+function updateVoiceTimer(){const el=$('#voiceTimer');if(el)el.textContent=voiceTime(Date.now()-voiceStartedAt)}
+function showVoicePanel(){const panel=$('#voiceRecordingBar');panel.classList.remove('hidden');$('.composer').classList.add('voice-recording-active');setVoiceBars();panel.classList.remove('is-preview','cancel-near');$('#voiceCancelButton').innerHTML='▤';$('#voiceCancelButton').setAttribute('aria-label','حذف التسجيل');$('#voiceStopButton').classList.remove('hidden');$('#voiceSendButton').classList.add('hidden');$('#voicePreviewAudio').classList.add('hidden');$('#voiceSwipeHint').textContent='اسحب لليسار للإلغاء';$('#voiceTimer').textContent='0:00'}
+function cancelVoiceRecording(){if(recorder&&recorder.state!=='inactive'){discardVoice=true;try{recorder.stop()}catch(e){}}resetVoiceUI()}
+async function startVoiceRecording(){
+ if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){status('تسجيل الصوت غير مدعوم في هذا المتصفح.');return}
+ try{
+  voiceStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+  recordChunks=[];voiceBlob=null;voiceFile=null;discardVoice=false;voiceStartedAt=Date.now();showVoicePanel();
+  const mime=['audio/mp4;codecs=mp4a.40.2','audio/webm;codecs=opus','audio/ogg;codecs=opus'].find(t=>MediaRecorder.isTypeSupported?.(t));
+  recorder=new MediaRecorder(voiceStream,mime?{mimeType:mime}:undefined);
+  recorder.ondataavailable=e=>{if(e.data?.size)recordChunks.push(e.data)};
+  recorder.onerror=e=>{status('حدث خطأ أثناء التسجيل.');cancelVoiceRecording()};
+  recorder.onstop=()=>{
+   stopVoiceVisuals();releaseVoiceStream();
+   if(discardVoice){recordChunks=[];return}
+   const type=(recorder?.mimeType||recordChunks[0]?.type||'audio/webm').split(';')[0];
+   voiceBlob=new Blob(recordChunks,{type});const ext=type==='audio/mp4'?'m4a':type==='audio/ogg'?'ogg':type==='audio/aac'?'aac':'webm';
+   voiceFile=new File([voiceBlob],'luvora-voice.'+ext,{type});
+   const audio=$('#voicePreviewAudio');audio.src=URL.createObjectURL(voiceBlob);audio.classList.remove('hidden');
+   $('#voiceRecordingBar').classList.add('is-preview');$('#voiceStopButton').classList.add('hidden');$('#voiceSendButton').classList.remove('hidden');$('#voiceSwipeHint').textContent='استمع إلى التسجيل قبل إرساله';$('#voiceCancelButton').innerHTML='▤';$('#voiceCancelButton').setAttribute('aria-label','حذف التسجيل');
+   const send=$('#voiceSendButton');send.disabled=!voiceBlob.size;
+  };
+  recorder.start(200);
+  const button=$('#recordButton');button.classList.add('recording');button.textContent='●';
+  voiceTimer=setInterval(updateVoiceTimer,250);
+  try{voiceAudioContext=new (window.AudioContext||window.webkitAudioContext)();voiceAnalyser=voiceAudioContext.createAnalyser();voiceAnalyser.fftSize=128;voiceAudioContext.createMediaStreamSource(voiceStream).connect(voiceAnalyser);animateVoiceWave()}catch(e){}
+  status('جارٍ تسجيل رسالتك الصوتية...');
+ }catch(e){releaseVoiceStream();resetVoiceUI();status('لم نتمكن من استخدام الميكروفون: '+(e.message||'تحقق من إذن الميكروفون'))}
+}
+function stopVoiceRecording(){if(recorder&&recorder.state==='recording'){recorder.stop();$('#recordButton').classList.remove('recording');$('#recordButton').textContent='🎙';updateVoiceTimer()}}
+function initVoiceRecorder(){
+ const composer=$('.composer');if(!composer||$('#voiceRecordingBar'))return;
+ composer.insertAdjacentHTML('afterbegin','<div id="voiceRecordingBar" class="voice-recording-bar hidden" dir="ltr"><button id="voiceCancelButton" class="voice-cancel-button" type="button" aria-label="حذف التسجيل">▤</button><div class="voice-live-area"><div class="voice-live-meta"><span class="voice-live-dot"></span><strong id="voiceTimer">0:00</strong><span id="voiceSwipeHint">اسحب لليسار للإلغاء</span></div><div id="voiceWaveform" class="voice-waveform" aria-label="موجات صوتية مباشرة"></div><audio id="voicePreviewAudio" class="voice-preview-audio hidden" controls playsinline></audio></div><button id="voiceStopButton" class="voice-stop-button" type="button" aria-label="إيقاف التسجيل">■</button><button id="voiceSendButton" class="voice-send-button hidden" type="button" aria-label="إرسال الرسالة الصوتية">➤</button></div>');
+ $('#voiceCancelButton').onclick=()=>cancelVoiceRecording();
+ $('#voiceStopButton').onclick=()=>stopVoiceRecording();
+ $('#voiceSendButton').onclick=async()=>{if(!voiceFile||!voiceBlob?.size)return;const b=$('#voiceSendButton');b.disabled=true;const ok=await sendMessage('',voiceFile);if(ok){const audio=$('#voicePreviewAudio');if(audio.src.startsWith('blob:'))URL.revokeObjectURL(audio.src);resetVoiceUI()}else b.disabled=false};
+ const panel=$('#voiceRecordingBar');
+ panel.addEventListener('pointerdown',e=>{if(e.target.closest('button,audio'))return;voiceDragX=e.clientX;panel.setPointerCapture?.(e.pointerId)});
+ panel.addEventListener('pointermove',e=>{if(voiceDragX===null||!recorder||recorder.state!=='recording')return;const dx=e.clientX-voiceDragX;const near=dx < -42;panel.classList.toggle('cancel-near',near);$('.composer').classList.toggle('voice-cancel-near',near);$('#voiceSwipeHint').textContent=near?'اترك للإلغاء ←':'اسحب لليسار للإلغاء'});
+ const finish=e=>{if(voiceDragX===null)return;const cancel=e.clientX-voiceDragX < -90;voiceDragX=null;panel.classList.remove('cancel-near');$('.composer').classList.remove('voice-cancel-near');if(cancel)cancelVoiceRecording();else $('#voiceSwipeHint').textContent=recorder?.state==='recording'?'اسحب لليسار للإلغاء':'استمع إلى التسجيل قبل إرساله'};
+ panel.addEventListener('pointerup',finish);panel.addEventListener('pointercancel',()=>{voiceDragX=null;panel.classList.remove('cancel-near');$('.composer').classList.remove('voice-cancel-near')});
+}
+
 function setup(){
+ initVoiceRecorder();
  $('#chatBackButton').onclick=()=>{location.href='inbox.html'};
  $('#sendButton').onclick=()=>sendMessage($('#messageInput').value);
  $('#messageInput').addEventListener('input',e=>{if(!typingActive){typingActive=true;sendTyping(true)}clearTimeout(typingStopTimer);typingStopTimer=setTimeout(()=>{typingActive=false;sendTyping(false)},1400);e.target.style.height='44px';e.target.style.height=Math.min(e.target.scrollHeight,120)+'px'});
@@ -145,12 +197,7 @@ function setup(){
  $('#emojiPicker').innerHTML=emojis.map(x=>'<button type="button">'+x+'</button>').join('');
  $('#emojiPicker').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('#messageInput').value+=$('#messageInput').value?' '+b.textContent:b.textContent;$('#emojiPicker').classList.add('hidden');$('#messageInput').focus()});
  $('#emojiToggle').onclick=()=>$('#emojiPicker').classList.toggle('hidden');
- $('#recordButton').onclick=async()=>{
-  const b=$('#recordButton');
-  if(recorder?.state==='recording'){recorder.stop();b.classList.remove('recording');b.textContent='🎙';return}
-  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){status('تسجيل الصوت غير مدعوم في هذا المتصفح.');return}
-  try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});recordChunks=[];recorder=new MediaRecorder(stream);recorder.ondataavailable=e=>{if(e.data.size)recordChunks.push(e.data)};recorder.onstop=async()=>{stream.getTracks().forEach(t=>t.stop());const audioType=(recorder.mimeType||'audio/webm').split(';')[0];const blob=new Blob(recordChunks,{type:audioType});const ext=audioType==='audio/mp4'?'m4a':audioType==='audio/ogg'?'ogg':audioType==='audio/webm'?'webm':audioType==='audio/aac'?'aac':'wav';const file=new File([blob],'voice-message.'+ext,{type:audioType});await sendMessage('',file)};recorder.start();b.classList.add('recording');b.textContent='■';status('جارٍ تسجيل الرسالة الصوتية... اضغط ■ للإيقاف والإرسال.')}catch(e){status('لم نتمكن من استخدام الميكروفون: '+e.message)}
- };
+ $('#recordButton').onclick=()=>{if(recorder?.state==='recording')stopVoiceRecording();else if(voiceFile)return;else startVoiceRecording()};
 }
 async function init(){
  if(!db){location.href='index.html';return}
