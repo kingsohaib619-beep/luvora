@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#17131d">
+<title>الإشعارات — Luvora</title>
+<link rel="stylesheet" href="style.css?v=20261217-activity"><link rel="stylesheet" href="activity.css?v=20261217-1">
+</head>
+<body class="activity-page">
+<div class="bg-orb orb1"></div><div class="bg-orb orb2"></div>
+<header class="top activity-topbar"><a class="brand" href="index.html">luv<span>o</span>ra</a><nav><a class="ghost" href="index.html">⌂ <span>الرئيسية</span></a></nav></header>
+<main class="activity-shell">
+<section class="activity-panel">
+<header class="activity-heading">
+<div><span class="eyebrow">YOUR SOCIAL SPACE</span><h1>الإشعارات</h1><p>كل ما يحدث حولك في Luvora، في مكان واحد.</p></div>
+<button type="button" class="activity-settings" id="activitySettings" aria-label="إعدادات الإشعارات" title="إعدادات الإشعارات">⚙</button>
+</header>
+<div class="activity-toolbar">
+<div class="activity-tabs" role="tablist" aria-label="تصفية الإشعارات">
+<button class="activity-tab active" data-filter="all" role="tab" aria-selected="true">الكل</button>
+<button class="activity-tab" data-filter="engagement" role="tab" aria-selected="false">التفاعلات</button>
+<button class="activity-tab" data-filter="comments" role="tab" aria-selected="false">التعليقات</button>
+<button class="activity-tab" data-filter="follows" role="tab" aria-selected="false">المتابعات</button>
+<button class="activity-tab" data-filter="messages" role="tab" aria-selected="false">الرسائل</button>
+</div>
+<button type="button" class="activity-mark-all" id="activityMarkAll">تحديد الكل كمقروء</button>
+</div>
+<div id="activityStatus" class="activity-status" role="status"></div>
+<div id="activityList" class="activity-list"><div class="activity-loading">جارٍ تحميل الإشعارات...</div></div>
+</section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script><script src="activity.js?v=20261217-1"></script><script src="notification-bell.js?v=20261217-1"></script><script src="theme.js"></script><script src="i18n.js"></script>
+</body></html>
