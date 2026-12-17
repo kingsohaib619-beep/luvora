@@ -172,3 +172,37 @@ html[dir=ltr] .profile-cover>.eyebrow{right:auto;left:20px}
 .luv-profile-more-item.is-danger:hover{background:#ff536b16}
 @keyframes luvMenuIn{from{opacity:0;transform:translateY(-6px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(max-width:480px){.luv-profile-more-menu{inset-inline-end:0;max-width:calc(100vw - 28px)}}
+
+
+/* Keep the overflow (three-dots) control immediately to the RIGHT of Message in RTL layouts. */
+#publicProfileCard .follow-action-line .public-message-actions{
+ display:flex!important;
+ flex-direction:row!important;
+ direction:rtl!important;
+ align-items:stretch!important;
+ gap:8px!important;
+ min-width:0!important;
+ width:100%!important;
+}
+#publicProfileCard .public-message-actions #publicMessageButton{
+ flex:1 1 auto!important;
+ min-width:0!important;
+}
+#publicProfileCard .public-message-actions .luv-profile-more{
+ flex:0 0 38px!important;
+ width:38px!important;
+}
+#publicProfileCard .public-message-actions .luv-profile-more-trigger{
+ width:38px!important;
+ height:44px!important;
+ border-radius:13px!important;
+}
+#publicProfileCard .public-message-actions .luv-profile-more-menu{
+ inset-inline-end:0!important;
+}
+@media(max-width:360px){
+ #publicProfileCard .follow-action-line{gap:7px!important}
+ #publicProfileCard .public-message-actions{gap:6px!important}
+ #publicProfileCard .public-message-actions .luv-profile-more,
+ #publicProfileCard .public-message-actions .luv-profile-more-trigger{width:36px!important;flex-basis:36px!important}
+}
