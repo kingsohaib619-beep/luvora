@@ -271,7 +271,6 @@ html[dir=ltr] .profile-cover>.eyebrow{right:auto;left:20px}
 /* Render profile overflow menus above cards and page containers (no clipping). */
 .luv-profile-more-menu{
  position:fixed!important;
- inset:auto!important;
  z-index:99999!important;
  max-width:calc(100vw - 24px)!important;
  transform-origin:top right!important;
