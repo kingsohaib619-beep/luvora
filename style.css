@@ -1017,3 +1017,10 @@ html[dir="rtl"] #profilePage .profile-display-name-line{
   margin-inline-start:0!important;
   margin-inline-end:0!important;
 }
+
+/* Unified Luvora notification bell */
+.top nav #followInboxNav{position:relative;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;min-width:44px;padding:0;border:1px solid #ffffff20;border-radius:14px;background:#211a29;color:#d7a0ef;text-decoration:none}
+.top nav #followInboxNav:hover{border-color:#9638d5;background:#2a2034}
+.notification-bell-count{position:absolute;top:-6px;left:-6px;min-width:18px;height:18px;padding:0 4px;display:grid;place-items:center;border:2px solid #17131d;border-radius:999px;background:#9638d5;color:#fff;font:700 10px Arial,sans-serif;line-height:1}
+.notification-bell-count.hidden{display:none!important}
+@media(max-width:800px){.top nav #followInboxNav{width:38px;height:38px;min-width:38px;padding:0;border-radius:12px}.notification-bell-count{top:-5px;left:-5px}}
