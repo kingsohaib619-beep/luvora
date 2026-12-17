@@ -187,7 +187,7 @@ async function init(){
  const editTrigger=$('#profilePage .profile-edit-trigger');
  if(editTrigger&&!editTrigger.querySelector('.luv-profile-share-actions')){
   const shareRow=document.createElement('div');shareRow.className='luv-profile-share-actions';
-  shareRow.append(makeProfileAction('↗ مشاركة الملف الشخصي','',()=>shareProfile(currentProfile.username)));
+  shareRow.append(makeProfileMoreMenu(currentProfile.username,{isSelf:true,onShare:()=>shareProfile(currentProfile.username)}));
   editTrigger.after(shareRow);
  }
 }
