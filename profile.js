@@ -40,20 +40,31 @@ async function init(){
  if(!db){status('تعذر الاتصال بالخدمة.');return}
  const authUser=await getCachedUser();
  if(!authUser){status('يجب تسجيل الدخول إلى Luvora لعرض ملفات المستخدمين.');return}
- const {data:safety,error:safetyError}=await db.rpc('get_profile_safety_status',{target_username:username});
- if(!safetyError&&safety?.blocked_me){status('لا يمكنك عرض هذا الملف الشخصي.');return}
+ let safety=null;
  const username=new URLSearchParams(location.search).get('username')?.trim().replace(/^@/,'').toLowerCase();
  if(!username||!/^[a-z0-9_]{3,20}$/.test(username)){status('اسم المستخدم غير صحيح.');return}
  // Read from the restricted view so public profile pages never expose email or role.
  const {data:p,error}=await db.from('public_profiles').select('username,display_name,bio,avatar_url,gender,cover_url,verified,is_admin,profile_music_url,profile_music_title,is_private').ilike('username',username).maybeSingle();
  if(error||!p){status(error?'تعذر تحميل الملف الشخصي. تأكد من تشغيل تحديث قاعدة البيانات.':'لم نعثر على مستخدم بهذا الاسم. تأكد من كتابة Username بصورة صحيحة.');return}
+ // Render the profile first. Safety metadata is optional and must never block profile loading.
  $('#publicProfileStatus').classList.add('hidden');$('#publicProfileCard').classList.remove('hidden');
+ try{
+  const safetyResult=await Promise.race([
+   db.rpc('get_profile_safety_status',{target_username:username}),
+   new Promise(resolve=>setTimeout(()=>resolve({data:null,error:new Error('safety check timeout')}),5000))
+  ]);
+  if(!safetyResult.error)safety=safetyResult.data;
+  if(safety?.blocked_me){$('#publicProfileCard').classList.add('hidden');status('لا يمكنك عرض هذا الملف الشخصي.');return}
+ }catch(safetyCheckError){console.warn('Profile safety check unavailable; continuing profile display:',safetyCheckError)}
  $('#publicName').textContent=p.display_name||'عضو Luvora';
  $('#publicVerifiedBadge').classList.toggle('hidden',!p.verified&&!p.is_admin);$('#publicVerifiedBadge').classList.toggle('admin-badge',!!p.is_admin);
  $('#publicUsername').textContent='@'+p.username;
  const messageButton=$('#publicMessageButton');if(messageButton){messageButton.href='chat.html?username='+encodeURIComponent(p.username);}
  $('#publicBio').textContent=p.bio||'';
- if(window.LuvoraFollow)await window.LuvoraFollow.initPublic(db,p.username);
+ if(window.LuvoraFollow){
+  try{await Promise.race([window.LuvoraFollow.initPublic(db,p.username),new Promise(resolve=>setTimeout(resolve,5000))])}
+  catch(followError){console.warn('Public follow widgets failed to load:',followError)}
+ }
  const publicActionsHost=$('#publicProfileCard .follow-profile-actions');
  if(publicActionsHost){
   let actions=publicActionsHost.querySelector('.luv-profile-safety-actions');
@@ -96,7 +107,10 @@ async function init(){
  else $('#publicAvatarFallback').classList.remove('hidden');
 }
 $('#profileCard').classList.add('hidden');document.querySelector('.section-head')?.classList.add('hidden');$('#profileSignOutPage')?.classList.add('hidden');$('#myProfileLink')?.classList.remove('hidden');
-init();
+init().catch(err=>{
+ console.error('Luvora public profile initialization failed:',err);
+ status('تعذر تحميل الملف الشخصي: '+(err?.message||'حدث خطأ غير متوقع. حاول تحديث الصفحة.'));
+});
 }else{
 const loadStatus=$('#publicProfileStatus');
 if(loadStatus){loadStatus.textContent='جارٍ تحميل بروفايلك...';loadStatus.classList.remove('hidden')}
