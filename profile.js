@@ -97,10 +97,13 @@ async function init(){
   publicActionsHost.querySelector('.luv-profile-safety-actions')?.remove();
   const actionLine=publicActionsHost.querySelector('.follow-action-line');
   const messageButton=$('#publicMessageButton');
+  const followButton=$('#publicFollowButton');
   if(actionLine&&messageButton){
    let messageActions=actionLine.querySelector('.public-message-actions');
    if(!messageActions){messageActions=document.createElement('div');messageActions.className='public-message-actions';}
+   // Keep all three primary profile actions together; node moves preserve existing listeners.
    messageActions.append(menu,messageButton);
+   if(followButton)messageActions.append(followButton);
    actionLine.append(messageActions);
   }else{publicActionsHost.append(menu)}
   if(safety?.blocked_by_me){$('#publicFollowButton')?.classList.add('hidden');$('#publicMessageButton')?.classList.add('hidden')}
