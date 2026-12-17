@@ -88,3 +88,42 @@ body.chat-page .chat-top-profile .chat-verified-mark{display:inline-grid;place-i
 /* The conversation avatar and name are the profile link; no overflow menu. */
 body.chat-page .conversation-profile-link{outline-offset:4px}
 body.chat-page .conversation-profile-link:focus-visible{outline:2px solid #d78ca8;border-radius:12px}
+
+
+/* Luvora voice recorder — live capture, preview and swipe-to-cancel. */
+body.chat-page .composer.voice-recording-active{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:0!important;padding:10px 13px!important;background:#11151c!important}
+body.chat-page .composer.voice-recording-active>.composer-tools,
+body.chat-page .composer.voice-recording-active>#messageInput,
+body.chat-page .composer.voice-recording-active>#sendButton{display:none!important}
+body.chat-page .voice-recording-bar{display:flex;align-items:center;gap:11px;width:100%;min-width:0;min-height:64px;padding:9px 10px;border:1px solid rgba(177,105,224,.28);border-radius:19px;background:linear-gradient(110deg,#17131f 0%,#211827 55%,#17141d 100%);box-shadow:0 7px 24px #0005;transition:border-color .18s,background .18s,transform .18s}
+body.chat-page .voice-recording-bar.hidden{display:none!important}
+body.chat-page .voice-cancel-button{display:grid;place-items:center;flex:0 0 39px;width:39px;height:39px;border:0;border-radius:50%;background:linear-gradient(145deg,#f05268,#c92d4c);color:#fff;font-size:20px;box-shadow:0 4px 13px #d52f5140;cursor:pointer}
+body.chat-page .voice-live-area{display:flex;flex:1 1 auto;flex-direction:column;justify-content:center;gap:4px;min-width:0}
+body.chat-page .voice-live-meta{display:flex;align-items:center;gap:8px;min-height:17px;color:#eee5f4;font-size:12px}
+body.chat-page .voice-live-meta strong{font-variant-numeric:tabular-nums;font-size:12px;letter-spacing:.4px;color:#fff}
+body.chat-page .voice-live-dot{width:8px;height:8px;flex:0 0 8px;border-radius:50%;background:#ff435d;box-shadow:0 0 0 0 #ff435d70;animation:luvoraVoicePulse 1.25s infinite}
+body.chat-page #voiceSwipeHint{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:#b7a9c0;font-size:10px;margin-left:auto}
+body.chat-page .voice-waveform{display:flex;align-items:center;justify-content:center;gap:3px;height:34px;min-width:0;overflow:hidden}
+body.chat-page .voice-waveform i{display:block;width:3px;min-width:2px;height:7px;border-radius:5px;background:#fff;opacity:.72;transition:height .08s linear}
+body.chat-page .voice-waveform i:nth-child(4n+1){background:#fff}
+body.chat-page .voice-waveform i:nth-child(4n+2){background:#b78aff}
+body.chat-page .voice-waveform i:nth-child(4n+3){background:#ed83c4}
+body.chat-page .voice-waveform i:nth-child(4n){background:#e8d9ff}
+body.chat-page .voice-stop-button,body.chat-page .voice-send-button{display:grid;place-items:center;flex:0 0 39px;width:39px;height:39px;border:0;border-radius:50%;cursor:pointer}
+body.chat-page .voice-stop-button{background:#33263c;color:#f4dfff;font-size:16px}
+body.chat-page .voice-send-button{background:linear-gradient(140deg,#b45be9,#8738c9);color:#fff;font-size:20px;transform:rotate(180deg);box-shadow:0 4px 15px #9c43d44a}
+body.chat-page .voice-send-button:disabled{opacity:.5;cursor:wait}
+body.chat-page .voice-preview-audio{display:block;width:100%;height:34px;max-width:100%;accent-color:#b45be9}
+body.chat-page .voice-preview-audio.hidden{display:none!important}
+body.chat-page .voice-recording-bar.is-preview{border-color:#9a61cb66;background:linear-gradient(110deg,#19151f,#241a2c)}
+body.chat-page .voice-recording-bar.cancel-near,body.chat-page .composer.voice-cancel-near .voice-recording-bar{border-color:#ff526b;background:linear-gradient(110deg,#301820,#24151f);transform:translateX(-3px)}
+body.chat-page .composer.voice-cancel-near #voiceCancelButton{box-shadow:0 0 0 5px #ff526b30,0 4px 13px #d52f5140;transform:scale(1.06)}
+body.chat-page .voice-recording-bar.is-preview .voice-live-dot{background:#b78aff;animation:none;box-shadow:0 0 0 4px #b78aff20}
+@keyframes luvoraVoicePulse{70%{box-shadow:0 0 0 7px #ff435d00}100%{box-shadow:0 0 0 0 #ff435d00}}
+@media(max-width:760px){
+ body.chat-page .composer.voice-recording-active{padding:8px max(10px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))!important}
+ body.chat-page .voice-recording-bar{min-height:62px;padding:8px 9px;gap:9px;border-radius:18px}
+ body.chat-page .voice-cancel-button,body.chat-page .voice-stop-button,body.chat-page .voice-send-button{width:37px;height:37px;flex-basis:37px}
+ body.chat-page .voice-waveform{gap:2px;height:31px}
+ body.chat-page .voice-waveform i{width:2.5px}
+}
