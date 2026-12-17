@@ -202,10 +202,12 @@ function setup(){
 async function init(){
  if(!db){location.href='index.html';return}
  const {data,error}=await db.auth.getUser();if(error||!data.user){location.href='index.html';return}me=data.user;const {data:mp}=await db.from('profiles').select('id,username,display_name,avatar_url,verified,gender').eq('id',me.id).maybeSingle();meProfile=mp||{id:me.id,username:'أنت'};if(mp)allProfiles.set(me.id,mp);setup();startPresence();
+ // Resolve a profile deep-link before loading the inbox so the visitor lands in the
+ // requested conversation immediately instead of seeing the empty-state screen.
+ const params=new URLSearchParams(location.search);const targetId=params.get('userId');const username=params.get('username')?.trim().replace(/^@/,'');
+ if(targetId){const p=await profileById(targetId);if(p){await openConversation(targetId,p);await loadConversations()}else{status('لم نعثر على هذا المستخدم.');await loadConversations()}return}
+ if(username){const {data:p,error:profileError}=await db.from('profiles').select('id,username,display_name,avatar_url,verified,gender').ilike('username',username).maybeSingle();if(profileError)status('تعذر فتح المحادثة: '+profileError.message);else if(p){await openConversation(p.id,p);await loadConversations()}else{status('لم نعثر على هذا المستخدم.');await loadConversations()}return}
  await loadConversations();
- const params=new URLSearchParams(location.search);const targetId=params.get('userId');if(targetId){const p=await profileById(targetId);if(p)await openConversation(targetId,p);else status('لم نعثر على هذا المستخدم.');return}
- const username=params.get('username')?.trim().replace(/^@/,'');
- if(username){const {data:p}=await db.from('profiles').select('id,username,display_name,avatar_url,verified,gender').ilike('username',username).maybeSingle();if(p)await openConversation(p.id,p);else status('لم نعثر على هذا المستخدم.')}
 }
 init();
 })();
