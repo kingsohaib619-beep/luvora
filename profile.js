@@ -39,12 +39,33 @@ function makeProfileMoreMenu(username,{isSelf=false,onShare,onReport,onBlock,onU
  block:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/></svg>'
  };
  const close=()=>{menu.hidden=true;trigger.setAttribute('aria-expanded','false');wrap.classList.remove('is-open')};
- const open=()=>{menu.hidden=false;trigger.setAttribute('aria-expanded','true');wrap.classList.add('is-open')};
+ const open=()=>{
+  menu.hidden=false;
+  trigger.setAttribute('aria-expanded','true');
+  wrap.classList.add('is-open');
+  // Render the menu in the document layer so profile-card overflow cannot clip it.
+  const rect=trigger.getBoundingClientRect(),gap=8,pad=12;
+  const width=Math.min(230,window.innerWidth-pad*2);
+  menu.style.position='fixed';
+  menu.style.width=width+'px';
+  menu.style.left='auto';
+  menu.style.right=Math.max(pad,window.innerWidth-rect.right)+'px';
+  menu.style.top='auto';
+  menu.style.bottom='auto';
+  const menuHeight=menu.getBoundingClientRect().height;
+  const below=window.innerHeight-rect.bottom-gap-pad;
+  const top=below>=menuHeight?rect.bottom+gap:Math.max(pad,rect.top-gap-menuHeight);
+  menu.style.top=top+'px';
+  menu.style.zIndex='99999';
+ };
  trigger.addEventListener('click',e=>{e.stopPropagation();menu.hidden?open():close()});
  item('مشاركة الملف الشخصي',icons.share,'',onShare);
  if(!isSelf){item('إبلاغ',icons.report,'',onReport);item(onUnblock?'إلغاء الحظر':'حظر',icons.block,'is-danger',onUnblock||onBlock)}
- wrap.append(trigger,menu);
- document.addEventListener('click',e=>{if(!wrap.contains(e.target))close()});
+ wrap.append(trigger);
+ document.body.append(menu);
+ document.addEventListener('click',e=>{if(!wrap.contains(e.target)&&!menu.contains(e.target))close()});
+ window.addEventListener('resize',()=>{if(!menu.hidden)close()});
+ window.addEventListener('scroll',()=>{if(!menu.hidden)close()},true);
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden){close();trigger.focus()}});
  return wrap;
 }
