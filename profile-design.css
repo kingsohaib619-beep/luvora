@@ -156,3 +156,19 @@ html[dir=ltr] .profile-cover>.eyebrow{right:auto;left:20px}
 .luv-profile-primary{padding:11px;border:0;border-radius:11px;background:#d99bb1;color:#241720;font-weight:800}
 .luv-profile-primary:disabled{opacity:.6}
 @media(max-width:390px){#toggleProfileEdit{min-height:32px;padding:6px 11px;font-size:10px!important}.luv-profile-action{padding:7px 10px}}
+
+/* Compact profile overflow menu */
+.luv-profile-safety-actions{display:none!important}
+.luv-profile-more{position:relative;display:inline-flex;align-items:center;justify-content:center;z-index:20}
+.luv-profile-more-trigger{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;padding:0;border:1px solid #ffffff22;border-radius:50%;background:#29212d;color:#f3d8e4;cursor:pointer;transition:background .2s,border-color .2s,transform .2s}
+.luv-profile-more-trigger:hover,.luv-profile-more.is-open .luv-profile-more-trigger{background:#3a2a3a;border-color:#d99bb177}
+.luv-profile-more-trigger svg{width:20px;height:20px}
+.luv-profile-more-menu{position:absolute;top:calc(100% + 9px);inset-inline-end:0;width:min(230px,calc(100vw - 36px));padding:7px;border:1px solid #ffffff20;border-radius:15px;background:#211a25;color:#f5edf2;box-shadow:0 16px 42px #0009;transform-origin:top right;animation:luvMenuIn .18s ease-out;z-index:100}
+.luv-profile-more-menu[hidden]{display:none}
+.luv-profile-more-item{display:flex;align-items:center;gap:11px;width:100%;min-height:42px;padding:9px 11px;border:0;border-radius:10px;background:transparent;color:inherit;text-align:start;font:600 13px Tajawal,Inter,sans-serif;cursor:pointer}
+.luv-profile-more-item:hover,.luv-profile-more-item:focus-visible{background:#ffffff0d;outline:none}
+.luv-profile-more-item svg{width:18px;height:18px;flex:0 0 18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.luv-profile-more-item.is-danger{color:#ff8f9e}
+.luv-profile-more-item.is-danger:hover{background:#ff536b16}
+@keyframes luvMenuIn{from{opacity:0;transform:translateY(-6px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:480px){.luv-profile-more-menu{inset-inline-end:0;max-width:calc(100vw - 28px)}}
