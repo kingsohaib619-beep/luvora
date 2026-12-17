@@ -1,5 +1,34 @@
 (()=>{
 const $=s=>document.querySelector(s);
+
+function profileShareUrl(username){return location.origin+location.pathname+'?username='+encodeURIComponent(username)}
+async function shareProfile(username){
+ const url=profileShareUrl(username),title='Luvora · @'+username;
+ try{
+  if(navigator.share){await navigator.share({title,text:'تابع ملفي الشخصي على Luvora',url});return}
+  if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(url);alert('تم نسخ رابط الملف الشخصي.')}
+  else{const input=document.createElement('textarea');input.value=url;input.style.position='fixed';input.style.opacity='0';document.body.append(input);input.select();const ok=document.execCommand('copy');input.remove();if(!ok)throw Error('تعذر نسخ الرابط.');alert('تم نسخ رابط الملف الشخصي.')}
+ }catch(e){if(e?.name!=='AbortError')alert(e?.message||'تعذرت مشاركة الملف الشخصي.')}
+}
+function reportProfile(db,username){
+ let dlg=document.querySelector('#luvProfileReportDialog');
+ if(!dlg){
+  dlg=document.createElement('dialog');dlg.id='luvProfileReportDialog';dlg.className='luv-profile-dialog';
+  dlg.innerHTML='<form id="luvProfileReportForm"><button type="button" class="luv-profile-dialog-close" aria-label="إغلاق">×</button><h3>الإبلاغ عن الحساب</h3><p>اختر سبب الإبلاغ. ستتم مراجعة البلاغ بسرية.</p><label>سبب الإبلاغ<select name="reason" required><option value="">اختر السبب</option><option value="spam">محتوى مزعج أو رسائل غير مرغوبة</option><option value="harassment">مضايقة أو تنمّر</option><option value="inappropriate">محتوى غير لائق</option><option value="fake">انتحال شخصية أو حساب مزيف</option><option value="other">سبب آخر</option></select></label><label>تفاصيل إضافية (اختياري)<textarea name="details" rows="3" maxlength="1000" placeholder="أخبرنا بالمزيد إن رغبت..."></textarea></label><p class="luv-report-status" role="status"></p><button class="luv-profile-primary" type="submit">إرسال البلاغ</button></form>';
+  document.body.append(dlg);dlg.querySelector('.luv-profile-dialog-close').onclick=()=>dlg.close();
+  dlg.querySelector('form').onsubmit=async e=>{
+   e.preventDefault();const form=e.currentTarget,submit=form.querySelector('[type=submit]'),status=form.querySelector('.luv-report-status');submit.disabled=true;status.textContent='جارٍ إرسال البلاغ...';
+   const {error}=await db.rpc('report_profile',{target_username:dlg.dataset.username,report_reason:form.elements.reason.value,report_details:form.elements.details.value.trim()});
+   if(error){status.textContent='تعذر إرسال البلاغ: '+error.message;submit.disabled=false;return}
+   dlg.close();form.reset();alert('شكراً لك. تم استلام بلاغك وسنراجعه.');submit.disabled=false;
+  };
+ }
+ dlg.dataset.username=username;dlg.querySelector('.luv-report-status').textContent='';dlg.showModal();
+}
+function makeProfileAction(label,className,onClick){
+ const b=document.createElement('button');b.type='button';b.className='luv-profile-action '+(className||'');b.textContent=label;b.addEventListener('click',onClick);return b;
+}
+
 const username=new URLSearchParams(location.search).get('username')?.trim().replace(/^@/,'').toLowerCase();
 if(username){
 const cfg=window.LUVORA_CONFIG||{};
@@ -11,6 +40,8 @@ async function init(){
  if(!db){status('تعذر الاتصال بالخدمة.');return}
  const authUser=await getCachedUser();
  if(!authUser){status('يجب تسجيل الدخول إلى Luvora لعرض ملفات المستخدمين.');return}
+ const {data:safety,error:safetyError}=await db.rpc('get_profile_safety_status',{target_username:username});
+ if(!safetyError&&safety?.blocked_me){status('لا يمكنك عرض هذا الملف الشخصي.');return}
  const username=new URLSearchParams(location.search).get('username')?.trim().replace(/^@/,'').toLowerCase();
  if(!username||!/^[a-z0-9_]{3,20}$/.test(username)){status('اسم المستخدم غير صحيح.');return}
  // Read from the restricted view so public profile pages never expose email or role.
@@ -23,6 +54,21 @@ async function init(){
  const messageButton=$('#publicMessageButton');if(messageButton){messageButton.href='chat.html?username='+encodeURIComponent(p.username);}
  $('#publicBio').textContent=p.bio||'';
  if(window.LuvoraFollow)await window.LuvoraFollow.initPublic(db,p.username);
+ const publicActionsHost=$('#publicProfileCard .follow-profile-actions');
+ if(publicActionsHost){
+  let actions=publicActionsHost.querySelector('.luv-profile-safety-actions');
+  if(!actions){actions=document.createElement('div');actions.className='luv-profile-safety-actions';publicActionsHost.append(actions)}
+  actions.replaceChildren(makeProfileAction('مشاركة الملف الشخصي','',()=>shareProfile(p.username)));
+  if(!safety?.is_self){
+   actions.append(makeProfileAction('إبلاغ','is-report',()=>reportProfile(db,p.username)));
+   if(safety?.blocked_by_me){
+    $('#publicFollowButton')?.classList.add('hidden');$('#publicMessageButton')?.classList.add('hidden');
+    actions.append(makeProfileAction('إلغاء الحظر','',async()=>{const {error}=await db.rpc('unblock_profile',{target_username:p.username});if(error){alert('تعذر إلغاء الحظر: '+error.message);return}location.reload()}));
+   }else{
+    actions.append(makeProfileAction('حظر','is-danger',async()=>{if(!confirm('هل تريد حظر هذا المستخدم؟ لن تتمكن من التفاعل معه من ملفه الشخصي.'))return;const {error}=await db.rpc('block_profile',{target_username:p.username});if(error){alert('تعذر حظر المستخدم: '+error.message);return}location.reload()}));
+   }
+  }
+ }
  if(p.cover_url){$('#publicCoverImage').src=p.cover_url;$('#publicCoverImage').classList.remove('hidden');$('#publicCover').classList.add('has-cover')}
  if(p.profile_music_url){
   const audio=$('#publicMusicAudio'),player=$('#publicMusicPlayer'),toggle=$('#publicMusicToggle');
@@ -106,6 +152,12 @@ async function init(){
  // Reveal the profile as soon as its own data is ready; follow widgets load independently.
  const loadStatus=$('#publicProfileStatus');if(loadStatus)loadStatus.classList.add('hidden');
  if(window.LuvoraFollow&&currentProfile.username)window.LuvoraFollow.initOwn(db,currentProfile.username).catch(e=>console.warn('Follow widgets failed to load:',e));
+ const editTrigger=$('#profilePage .profile-edit-trigger');
+ if(editTrigger&&!editTrigger.querySelector('.luv-profile-share-actions')){
+  const shareRow=document.createElement('div');shareRow.className='luv-profile-share-actions';
+  shareRow.append(makeProfileAction('↗ مشاركة الملف الشخصي','',()=>shareProfile(currentProfile.username)));
+  editTrigger.after(shareRow);
+ }
 }
 $('#toggleProfileEdit').onclick=()=>{
  const form=$('#profileForm'),button=$('#toggleProfileEdit'),opening=form.classList.contains('hidden');
