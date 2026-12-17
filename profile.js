@@ -101,7 +101,7 @@ async function init(){
  $('#publicName').textContent=p.display_name||'عضو Luvora';
  $('#publicVerifiedBadge').classList.toggle('hidden',!p.verified&&!p.is_admin);$('#publicVerifiedBadge').classList.toggle('admin-badge',!!p.is_admin);
  $('#publicUsername').textContent='@'+p.username;
- const messageButton=$('#publicMessageButton');if(messageButton){messageButton.href='chat.html?userId='+encodeURIComponent(p.id);}
+ const messageButton=$('#publicMessageButton');if(messageButton){const {data:messageTarget}=await db.from('profiles').select('id').ilike('username',p.username).maybeSingle();messageButton.href=messageTarget?.id?'chat.html?userId='+encodeURIComponent(messageTarget.id):'chat.html?username='+encodeURIComponent(p.username);}
  $('#publicBio').textContent=p.bio||'';
  if(window.LuvoraFollow){
   try{await Promise.race([window.LuvoraFollow.initPublic(db,p.username),new Promise(resolve=>setTimeout(resolve,5000))])}
