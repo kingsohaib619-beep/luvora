@@ -1,35 +1,41 @@
-# Luvora v2
+# Luvora
 
-Mobile-first digital gift creator. Static frontend + Supabase Auth, Postgres and Storage.
+Luvora is a mobile-first social platform with digital gifts, user profiles, posts/reels, direct messages, follows, notifications, and personal link pages.
 
-## Important setup (required before deploy)
+## Project structure
 
-1. Create a Supabase project.
-2. In SQL Editor, run all of `supabase/schema.sql`.
-3. Create an account on your deployed site (or enable signups in Supabase Auth).
-4. In SQL Editor, promote your account to admin:
+- `index.html`, `profile.html`, `activity.html`, `chat.html`, `inbox.html`, `admin.html`: standalone HTML pages served from the repository root.
+- `assets/js/`: browser JavaScript, including `config.js`, page logic, and shared modules.
+- `assets/css/`: shared and page-specific styles.
+- `assets/`: local avatars and static assets.
+- `supabase/`: schema and SQL migrations.
+
+## Supabase setup for a fresh project
+
+1. Create a Supabase project and enable Email authentication.
+2. Run `supabase/schema.sql` first to create the base gift/profile schema.
+3. Run the required legacy feature SQL files in dependency order:
+   - `supabase/messenger-migration.sql`
+   - `supabase/messenger-enhancements.sql`
+   - `supabase/messenger-video-support.sql`
+   - `supabase/temporary-ban.sql`
+   - `supabase/luxury-templates-migration.sql`
+   - `supabase/admin-gold-badge-migration.sql`
+   - `supabase/profile-music-migration.sql`
+4. Run the timestamped files in `supabase/migrations/` in ascending filename order, ending with `20261219_security_and_fixes.sql`.
+5. Promote your own account to admin from the Supabase SQL Editor using your exact account email:
    `update public.profiles set role='admin' where email='YOUR-EMAIL@example.com';`
-5. Edit `config.js`: set `SUPABASE_URL` and the browser-safe **publishable/anon key** from Supabase Project API settings. Never put a `service_role` or secret key in this file.
-6. Upload all files and the `supabase` folder to the GitHub repository root. Vercel preset: Other; build command blank; output directory blank.
+6. Set `SUPABASE_URL` and the browser-safe `sb_publishable_...` key in `assets/js/config.js`. Never place a secret or service-role key in browser files.
+7. Deploy the repository with Vercel using the Other preset, no build command, and the repository root as the output directory.
 
-## Features in this starter
+## Existing production project warning
 
-- Email/password registration and sign-in.
-- Per-user gift dashboard; create, copy share URL, delete.
-- Direct image/video/audio upload to Supabase Storage.
-- Public gift pages at `/?gift=SLUG`.
-- Visual template creation from the admin dashboard.
-- Admin-only ZIP template package intake. ZIP must contain `template.json`, e.g.:
-  `{ "name":"Spring Story", "category":"Memories", "description":"...", "emoji":"✿", "accent":"#d78ca8" }`
-  ZIP packages are stored privately as pending submissions. They are not executed as arbitrary HTML/JS. Review and integrate safe template assets before publishing.
-- Admin role is assigned manually in SQL, not from the browser.
+The production database migration history may not match the SQL files currently in this repository. Do not rerun the base schema or legacy migrations on an existing production database without comparing the actual schema and migration history first. The security migration is committed as a file but is not automatically executed by a GitHub push.
 
-## Limits / production hardening
+## Security and deployment notes
 
-This is a functional v2 foundation, not a fully audited commercial service. Gift media bucket is public so media in a shared gift can load without login; anyone who obtains an asset URL can view it. Public gift read policy currently permits public gift lookup; use opaque slugs and avoid sensitive content. Add rate limits, moderation/reporting, quotas, deletion cleanup for storage objects, private signed media if needed, backups, privacy policy and terms before public launch. ZIP uploads are quarantined and not automatically activated to avoid executing untrusted code.
-
-## Supabase references
-
-- JS client CDN and initialization: https://supabase.com/docs/reference/javascript/installing
-- Client initialization: https://supabase.com/docs/reference/javascript/initializing
-- Storage CDN / public vs signed URLs: https://supabase.com/docs/guides/storage/cdn/smart-cdn
+- Keep RLS enabled on all exposed tables.
+- Test changes with both a normal authenticated account and an administrator account.
+- The `gift-media` bucket is public because public gift pages display its assets; anyone with a media URL can view that object.
+- Review Auth email templates, OTP length, email rate limits, CAPTCHA, and confirmation requirements in Supabase Dashboard before public launch.
+- Configure backups, monitoring, moderation workflows, privacy policy, and terms before opening the platform broadly.

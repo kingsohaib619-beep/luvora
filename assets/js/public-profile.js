@@ -49,7 +49,7 @@ async function init(){
  if(p.cover_url){$('#publicCoverImage').src=p.cover_url;$('#publicCoverImage').classList.remove('hidden');$('#publicCover').classList.add('has-cover')}
  if(p.profile_music_url){
   const audio=$('#publicMusicAudio'),player=$('#publicMusicPlayer'),toggle=$('#publicMusicToggle');
-  audio.src=p.profile_music_url;audio.loop=true;audio.preload='auto';audio.autoplay=true;
+  audio.src=p.profile_music_url;audio.loop=true;audio.preload='none';audio.autoplay=false;
   $('#publicMusicTitle').textContent=p.profile_music_title||'♫';
   player.classList.remove('hidden');
   const english=(()=>{try{return localStorage.getItem('luvora-language')==='en'}catch{return false}})();
