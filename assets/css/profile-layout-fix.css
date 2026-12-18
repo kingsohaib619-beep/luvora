@@ -542,7 +542,7 @@ html[dir=ltr] .profile-cover>.eyebrow{right:auto;left:20px}
   grid-column:2!important;
   grid-row:3!important;
   display:flex!important;
-  align-items:center!important;
+  align-items:right!important;
   justify-content:center!important;
   width:var(--profile-control-size)!important;
   min-width:var(--profile-control-size)!important;
