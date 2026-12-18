@@ -120,7 +120,10 @@
     menu.remove();more.setAttribute('aria-expanded','false');document.removeEventListener('click',closePostMenu);
     $('#luvPostReportDialog')?.remove();
     const report=document.createElement('div');report.id='luvPostReportDialog';report.className='luv-report-backdrop';report.innerHTML='<form class="luv-report-dialog" dir="rtl" role="dialog" aria-modal="true" aria-labelledby="luvReportTitle"><button type="button" class="luv-report-close" aria-label="إغلاق">×</button><div class="luv-report-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4m0 0c5-4 9 4 14 0v11c-5 4-9-4-14 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h3 id="luvReportTitle">الإبلاغ عن المنشور</h3><p>اختر السبب الذي يجعلك تبلغ عن هذا المنشور.</p><label for="luvReportReason">سبب الإبلاغ</label><select id="luvReportReason" name="reason" required><option value="محتوى مسيء">محتوى مسيء</option><option value="سبام">سبام</option><option value="حقوق نشر">حقوق نشر</option><option value="أخرى">أخرى</option></select><label for="luvReportDetails">تفاصيل إضافية <small>(اختياري)</small></label><textarea id="luvReportDetails" name="details" rows="3" maxlength="1000" placeholder="اكتب تفاصيل تساعدنا على مراجعة البلاغ..."></textarea><button type="submit" class="luv-report-submit">إرسال البلاغ</button></form>';
-    dlg.append(report);const form=report.querySelector('form'),close=()=>report.remove();
+    dlg.append(report);const form=report.querySelector('form');
+    const close=()=>{report.remove();document.removeEventListener('keydown',closeReportOnEscape)};
+    const closeReportOnEscape=ev=>{if(ev.key==='Escape')close()};
+    document.addEventListener('keydown',closeReportOnEscape);
     report.querySelector('.luv-report-close').onclick=close;report.addEventListener('click',ev=>{if(ev.target===report)close()});
     form.onsubmit=async ev=>{
      ev.preventDefault();if(!state.user)return;
