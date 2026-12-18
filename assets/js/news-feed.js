@@ -50,17 +50,17 @@
   const canLike=!!currentUser&&!own;
   return '<article class="luv-feed-card" data-feed-card="'+esc(p.id)+'">'+
    '<header class="luv-feed-card-head">'+avatar(author)+
-    '<div class="luv-feed-author-info"><a href="'+esc(profileUrl(author.username))+'" class="luv-feed-author-name">'+esc(name)+'</a>'+verified(author)+(p.demo?'<span class="luv-feed-demo-tag">معاينة تجريبية</span>':'')+'<time datetime="'+esc(p.created_at||'')+'">'+esc(formatTime(p.created_at))+'</time></div>'+
-    '<button type="button" class="luv-feed-more" data-feed-more="'+esc(p.id)+'" aria-label="خيارات المنشور" title="خيارات المنشور" '+(p.demo?'disabled':'')+'>'+svg.more+'</button>'+
+    '<div class="luv-feed-author-info"><a href="'+esc(profileUrl(author.username))+'" class="luv-feed-author-name">'+esc(name)+'</a>'+verified(author)+'<time datetime="'+esc(p.created_at||'')+'">'+esc(formatTime(p.created_at))+'</time></div>'+
+    '<button type="button" class="luv-feed-more" data-feed-more="'+esc(p.id)+'" aria-label="خيارات المنشور" title="خيارات المنشور" '+'>'+svg.more+'</button>'+
    '</header>'+
    (text?'<div class="luv-feed-copy"><p class="'+(long?'is-collapsed':'')+'" data-feed-copy>'+esc(text)+'</p>'+(long?'<button type="button" class="luv-feed-see-more" data-see-more>عرض المزيد</button>':'')+'</div>':'')+
    mediaMarkup(p)+
-   '<div class="luv-feed-stats"><span>'+svg.like+'<b data-stat-likes>'+formatCount(stats.likes)+'</b></span><button type="button" data-open-comments="'+esc(p.id)+'" '+(p.demo?'disabled':'')+'>'+svg.comment+'<b data-stat-comments>'+formatCount(stats.comments)+'</b></button><span class="luv-feed-dislike-count"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 14V3h3a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-3Zm0 0-5 8c-2 0-3-2-2-4l1-4H5a2 2 0 0 1-2-2l2-7a2 2 0 0 1 2-2h10v11Z"/></svg><b data-stat-dislikes>'+formatCount(stats.dislikes)+'</b></span><span>'+svg.share+'<b data-stat-shares>'+formatCount(stats.shares)+'</b></span></div>'+
+   '<div class="luv-feed-stats"><span>'+svg.like+'<b data-stat-likes>'+formatCount(stats.likes)+'</b></span><button type="button" data-open-comments="'+esc(p.id)+'" '+'>'+svg.comment+'<b data-stat-comments>'+formatCount(stats.comments)+'</b></button><span class="luv-feed-dislike-count"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 14V3h3a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-3Zm0 0-5 8c-2 0-3-2-2-4l1-4H5a2 2 0 0 1-2-2l2-7a2 2 0 0 1 2-2h10v11Z"/></svg><b data-stat-dislikes>'+formatCount(stats.dislikes)+'</b></span><span>'+svg.share+'<b data-stat-shares>'+formatCount(stats.shares)+'</b></span></div>'+
    '<div class="luv-feed-actions">'+
-    '<button type="button" class="luv-feed-action '+(p.liked?'active':'')+'" data-feed-like="'+esc(p.id)+'" '+(!canLike?'disabled title="'+(own?'لا يمكنك الإعجاب بمنشورك':p.demo?'معاينة تجريبية':'سجّل الدخول للتفاعل')+'"':'')+' aria-pressed="'+!!p.liked+'">'+svg.like+'<span>أعجبني</span></button>'+
-    '<button type="button" class="luv-feed-action" data-open-comments="'+esc(p.id)+'" '+(p.demo?'disabled':'')+'>'+svg.comment+'<span>تعليق</span></button>'+
+    '<button type="button" class="luv-feed-action '+(p.liked?'active':'')+'" data-feed-like="'+esc(p.id)+'" '+(!canLike?'disabled title="'+(own?'لا يمكنك الإعجاب بمنشورك':'سجّل الدخول للتفاعل')+'"':'')+' aria-pressed="'+!!p.liked+'">'+svg.like+'<span>أعجبني</span></button>'+
+    '<button type="button" class="luv-feed-action" data-open-comments="'+esc(p.id)+'" '+'>'+svg.comment+'<span>تعليق</span></button>'+
     '<button type="button" class="luv-feed-action '+(p.disliked?'active':'')+'" data-feed-dislike="'+esc(p.id)+'" '+(!canLike?'disabled':'')+' aria-pressed="'+!!p.disliked+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 14V3h3a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-3Zm0 0-5 8c-2 0-3-2-2-4l1-4H5a2 2 0 0 1-2-2l2-7a2 2 0 0 1 2-2h10v11Z"/></svg><span>لم يعجبني</span></button>'+
-    '<button type="button" class="luv-feed-action" data-feed-share="'+esc(p.id)+'" '+(p.demo?'disabled':'')+'>'+svg.share+'<span>مشاركة</span></button>'+
+    '<button type="button" class="luv-feed-action" data-feed-share="'+esc(p.id)+'" '+'>'+svg.share+'<span>مشاركة</span></button>'+
    '</div><section class="luv-feed-comments" data-inline-comments="'+esc(p.id)+'" hidden><div class="luv-inline-comments-loading">جارٍ تحميل التعليقات...</div></section></article>';
  }
  function renderComposerProfile(profile){
@@ -92,7 +92,7 @@
   if(append){
    el.querySelector('#luvFeedSentinel')?.remove();
    el.insertAdjacentHTML('beforeend',cards);
-  }else el.innerHTML=(notice?'<div class="luv-feed-demo-notice">'+esc(notice)+'</div>':'')+cards;
+  }else el.innerHTML=(notice?'<div class="luv-feed-notice">'+esc(notice)+'</div>':'')+cards;
   list.forEach(p=>el._posts.set(String(p.id),p));
   ensureFeedSentinel();
  }
