@@ -11,16 +11,6 @@ function setProfileNameDirection(nameElement,groupElement){
  nameElement.setAttribute('dir',direction);
 }
 
-function setProfileNameDirection(nameElement,groupElement){
- if(!nameElement||!groupElement)return;
- const name=(nameElement.textContent||'').trim();
- const hasArabic=/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/.test(name);
- const hasLatin=/[A-Za-z]/.test(name);
- const direction=hasArabic?'rtl':hasLatin?'ltr':'auto';
- groupElement.setAttribute('dir',direction);
- nameElement.setAttribute('dir',direction);
-}
-
 function renderProfileVerifiedBadge(element,profile){
  if(!element)return;
  const isAdmin=profile?.role==='admin'||profile?.isAdmin===true||profile?.is_admin===true;
@@ -185,9 +175,7 @@ async function init(){
    if(audio.paused){try{await audio.play()}catch{setPlaying(false);toggle.title=english?'Tap to play the song':'اضغط لتشغيل الأغنية'}}
    else audio.pause();
   };
-  // Attempt automatic playback when the searched profile opens. Browsers may block
-  // audible autoplay until the visitor interacts; the visible control remains available.
-  try{await audio.play()}catch{setPlaying(false);toggle.title=english?'Tap to play the song':'اضغط لتشغيل الأغنية'}
+  // Playback starts only after the visitor presses the play control.
  }
  if(p.avatar_url){$('#publicAvatar').src=p.avatar_url;$('#publicAvatar').classList.remove('hidden')}
  else if(p.gender){$('#publicAvatarDefault').src=p.gender==='female'?'assets/avatar-default-female.svg':'assets/avatar-default-male.svg';$('#publicAvatarDefault').classList.remove('hidden')}

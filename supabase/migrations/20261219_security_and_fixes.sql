@@ -188,3 +188,124 @@ for update to authenticated using (public.is_admin()) with check (public.is_admi
 drop policy if exists "admins update profile report status" on public.profile_reports;
 create policy "admins update profile report status" on public.profile_reports
 for update to authenticated using (public.is_admin()) with check (public.is_admin());
+
+
+-- Block-aware messaging and follow requests.
+drop policy if exists "sender inserts direct messages" on public.direct_messages;
+create policy "sender inserts direct messages"
+on public.direct_messages for insert to authenticated
+with check (
+  auth.uid() = sender_id and sender_id <> recipient_id
+  and exists(select 1 from public.profiles p where p.id = recipient_id)
+  and not exists (
+    select 1 from public.profile_blocks b
+    where (b.blocker_id=sender_id and b.blocked_id=recipient_id)
+       or (b.blocker_id=recipient_id and b.blocked_id=sender_id)
+  )
+);
+
+create or replace function public.follow_user(target_username text)
+returns jsonb language plpgsql security definer set search_path=public,auth as $$
+declare v_target uuid; v_private boolean; v_status text; v_id uuid;
+begin
+ if auth.uid() is null then raise exception 'يجب تسجيل الدخول أولاً.' using errcode='42501'; end if;
+ select id,is_private into v_target,v_private from public.profiles
+ where lower(username)=lower(trim(both '@' from target_username)) limit 1;
+ if v_target is null then raise exception 'لم يتم العثور على المستخدم.'; end if;
+ if v_target=auth.uid() then raise exception 'لا يمكنك متابعة حسابك الشخصي.'; end if;
+ if exists(select 1 from public.profile_blocks b where
+   (b.blocker_id=auth.uid() and b.blocked_id=v_target) or
+   (b.blocker_id=v_target and b.blocked_id=auth.uid())) then
+   raise exception 'لا يمكن متابعة هذا الحساب بسبب إعدادات الحظر.' using errcode='42501';
+ end if;
+ v_status:=case when coalesce(v_private,false) then 'pending' else 'accepted' end;
+ insert into public.follows(follower_id,following_id,status)
+ values(auth.uid(),v_target,v_status)
+ on conflict(follower_id,following_id) do update
+ set status=case when follows.status='accepted' then 'accepted' else excluded.status end
+ returning id,status into v_id,v_status;
+ if v_status='pending' then
+   insert into public.notifications(user_id,actor_id,kind) values(v_target,auth.uid(),'follow_request');
+ else
+   insert into public.notifications(user_id,actor_id,kind) values(v_target,auth.uid(),'new_follower');
+ end if;
+ return jsonb_build_object('status',v_status,'relationship_id',v_id);
+end;
+$$;
+
+-- Validate message attachment ownership in the database, not only in the browser.
+create or replace function public.validate_direct_message_media_path()
+returns trigger language plpgsql security definer set search_path=public as $$
+begin
+ if new.media_path is not null and split_part(new.media_path,'/',1) <> new.sender_id::text then
+   raise exception 'مسار المرفق يجب أن يكون ضمن مجلد المرسل.' using errcode='42501';
+ end if;
+ if new.body is not null and char_length(new.body)>5000 then
+   raise exception 'الرسالة أطول من الحد المسموح (5000 حرف).';
+ end if;
+ return new;
+end;
+$$;
+drop trigger if exists validate_direct_message_media_path on public.direct_messages;
+create trigger validate_direct_message_media_path
+before insert or update of media_path,body on public.direct_messages
+for each row execute function public.validate_direct_message_media_path();
+
+-- Database-side content limits; NOT VALID avoids failing on legacy rows but
+-- enforces the checks for new and subsequently updated records.
+do $$
+begin
+ if not exists(select 1 from pg_constraint where conname='posts_content_length_limit') then
+  alter table public.posts add constraint posts_content_length_limit
+   check (content is null or char_length(content)<=2200) not valid;
+ end if;
+ if not exists(select 1 from pg_constraint where conname='profiles_bio_length_limit') then
+  alter table public.profiles add constraint profiles_bio_length_limit
+   check (bio is null or char_length(bio)<=180) not valid;
+ end if;
+ if not exists(select 1 from pg_constraint where conname='profiles_display_name_length_limit') then
+  alter table public.profiles add constraint profiles_display_name_length_limit
+   check (display_name is null or char_length(display_name)<=60) not valid;
+ end if;
+ if not exists(select 1 from pg_constraint where conname='direct_messages_body_length_limit') then
+  alter table public.direct_messages add constraint direct_messages_body_length_limit
+   check (body is null or char_length(body)<=5000) not valid;
+ end if;
+ if not exists(select 1 from pg_constraint where conname='post_reports_details_length_limit') then
+  alter table public.post_reports add constraint post_reports_details_length_limit
+   check (details is null or char_length(details)<=1000) not valid;
+ end if;
+ if not exists(select 1 from pg_constraint where conname='link_pages_links_count_limit') then
+  alter table public.link_pages add constraint link_pages_links_count_limit
+   check (jsonb_typeof(links)='array' and jsonb_array_length(links)<=30) not valid;
+ end if;
+end;
+$$;
+
+-- The older notification RPC had LIMIT applied to the aggregate row. Limit source rows instead.
+create or replace function public.get_my_notifications()
+returns jsonb language sql stable security definer set search_path=public as $$
+ select coalesce(jsonb_agg(jsonb_build_object(
+  'id',n.id,'kind',n.kind,'read_at',n.read_at,'created_at',n.created_at,
+  'username',p.username,'display_name',p.display_name,'avatar_url',p.avatar_url
+ ) order by n.created_at desc),'[]'::jsonb)
+ from (select * from public.notifications where user_id=auth.uid()
+       order by created_at desc limit 100) n
+ left join public.profiles p on p.id=n.actor_id
+ where auth.uid() is not null;
+$$;
+
+-- Ensure relevant tables are present in Realtime on projects where the publication exists.
+do $$
+declare t text;
+begin
+ if exists(select 1 from pg_publication where pubname='supabase_realtime') then
+  foreach t in array array['posts','post_likes','post_reactions','post_comments','post_shares'] loop
+   if to_regclass('public.'||t) is not null
+      and not exists(select 1 from pg_publication_tables where pubname='supabase_realtime' and schemaname='public' and tablename=t) then
+    execute format('alter publication supabase_realtime add table public.%I',t);
+   end if;
+  end loop;
+ end if;
+end;
+$$;
