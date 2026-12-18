@@ -309,3 +309,17 @@ begin
  end if;
 end;
 $$;
+
+-- Align the private chat bucket with the actual accepted MIME types and UI limit.
+update storage.buckets set
+ file_size_limit=52428800,
+ allowed_mime_types=array[
+  'image/jpeg','image/png','image/webp','image/gif',
+  'video/mp4','video/quicktime','video/x-m4v','video/webm','video/x-matroska',
+  'video/x-msvideo','video/3gpp','video/3gpp2','video/mpeg','video/ogg',
+  'video/mp2t','video/x-ms-wmv','video/x-flv','video/x-ms-asf','video/x-dv',
+  'audio/webm','audio/ogg','audio/mpeg','audio/mp4','audio/aac','audio/wav','audio/x-wav',
+  'application/pdf','text/plain'
+]
+where id='luvora-chat-media';
+

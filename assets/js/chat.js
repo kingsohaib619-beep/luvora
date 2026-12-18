@@ -115,7 +115,7 @@ async function sendMessage(body,file=null){
  try{
   let media_path=null,media_type=null,media_name=null;
   if(file){
-   if(file.size>200*1024*1024)throw Error('الحد الأقصى للمرفق 200 ميغابايت.');
+   if(file.size>50*1024*1024)throw Error('الحد الأقصى للمرفق 50 ميغابايت.');
    const rawType=(file.type||'').split(';')[0].trim().toLowerCase();
    const ext=(file.name.split('.').pop()||'').toLowerCase().replace(/[^a-z0-9]/g,'');
    const videoExtMime={'mp4':'video/mp4','mov':'video/quicktime','qt':'video/quicktime','m4v':'video/x-m4v','webm':'video/webm','mkv':'video/x-matroska','avi':'video/x-msvideo','3gp':'video/3gpp','3g2':'video/3gpp2','mpeg':'video/mpeg','mpg':'video/mpeg','ogv':'video/ogg','ogg':'video/ogg','ts':'video/mp2t','mts':'video/mp2t','m2ts':'video/mp2t','wmv':'video/x-ms-wmv','flv':'video/x-flv','asf':'video/x-ms-asf','dv':'video/x-dv','vob':'video/mpeg'};
