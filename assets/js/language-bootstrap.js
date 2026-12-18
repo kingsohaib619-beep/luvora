@@ -6,4 +6,28 @@
  root.lang=language;
  root.dir=language==="en"?"ltr":"rtl";
  root.classList.toggle("lang-en",language==="en");
+  window.luvoraToast = window.luvoraToast || ((message) => {
+    const text = String(message ?? '').trim();
+    const known = [
+      [/duplicate key|unique constraint/i, 'هذه العملية موجودة بالفعل.'],
+      [/row-level security|permission denied|not allowed/i, 'ليست لديك صلاحية لتنفيذ هذا الإجراء.'],
+      [/jwt.*expired|session.*expired/i, 'انتهت جلسة الدخول. سجّل الدخول مجدداً.'],
+      [/failed to fetch|network request failed|fetch failed/i, 'تعذر الاتصال بالخادم. تحقق من اتصال الإنترنت.'],
+      [/payload too large|file size.*exceed/i, 'حجم الملف أكبر من الحد المسموح.']
+    ];
+    const translated = known.find(([pattern]) => pattern.test(text))?.[1];
+    let toast = document.getElementById('luvora-global-toast');
+    if (!toast) {
+      toast = document.createElement('div');
+      toast.id = 'luvora-global-toast';
+      toast.className = 'luvora-global-toast';
+      toast.setAttribute('role', 'status');
+      toast.setAttribute('aria-live', 'polite');
+      document.body.append(toast);
+    }
+    toast.textContent = translated || text || 'حدث خطأ غير متوقع. حاول مجدداً.';
+    toast.classList.add('is-visible');
+    clearTimeout(window.__luvoraToastTimeout);
+    window.__luvoraToastTimeout = setTimeout(() => toast.classList.remove('is-visible'), 3200);
+  });
 })();
