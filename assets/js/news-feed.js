@@ -50,15 +50,15 @@
  const avatar=(person)=>{
   const name=person?.display_name||person?.username||'عضو Luvora';
   const fallback='<span class="luv-feed-avatar-fallback">'+esc(name.trim().charAt(0)||'م')+'</span>';
-  return '<span class="luv-feed-avatar">'+(person?.avatar_url?'<img src="'+esc(person.avatar_url)+'" alt="" loading="lazy" data-luvora-image-fallback="next">'+fallback.replace('<span class="luv-feed-avatar-fallback">','<span class="luv-feed-avatar-fallback" hidden>'):fallback)+'</span>';
+  return '<span class="luv-feed-avatar">'+(person?.avatar_url?'<img src="'+esc(person.avatar_url)+'" alt="" width="48" height="48" loading="lazy" data-luvora-image-fallback="next">'+fallback.replace('<span class="luv-feed-avatar-fallback">','<span class="luv-feed-avatar-fallback" hidden>'):fallback)+'</span>';
  };
  const verified=p=>p?.is_admin?'<span class="luv-feed-verified admin" title="إدارة">✓</span>':p?.verified?'<span class="luv-feed-verified" title="حساب موثق">✓</span>':'';
  const profileUrl=username=>'profile.html?username='+encodeURIComponent(username||'');
  const postUrl=p=>{const u=new URL(profileUrl(p.author?.username),location.href);u.searchParams.set('post',p.id);return u.href};
  function mediaMarkup(p){
   if(!p.media_url)return '';
-  if(p.media_type==='video')return '<div class="luv-feed-media video"><video src="'+esc(p.media_url)+'" controls playsinline preload="metadata"></video></div>';
-  return '<div class="luv-feed-media image"><img src="'+esc(p.media_url)+'" alt="صورة المنشور" loading="lazy"></div>';
+  if(p.media_type==='video')return '<div class="luv-feed-media video"><video src="'+esc(p.media_url)+'" width="1200" height="675" controls playsinline preload="metadata"></video></div>';
+  return '<div class="luv-feed-media image"><img src="'+esc(p.media_url)+'" alt="صورة المنشور" width="1200" height="675" loading="lazy"></div>';
  }
  function card(p){
   const author=p.author||{},name=author.display_name||author.username||'عضو Luvora';
@@ -203,7 +203,7 @@
  async function loadFeed(){
   const el=host();if(!el||loading)return;loading=true;
   feedObserver?.disconnect();
-  el.innerHTML='<div class="luv-feed-loading"><span class="luv-feed-spinner"></span><p>جارٍ تحميل المنشورات...</p></div>';
+  el.innerHTML='<div class="luv-feed-skeleton-list" aria-label="جارٍ تحميل المنشورات">'+Array.from({length:3},()=>'<article class="luv-feed-skeleton-card" aria-hidden="true"><div class="luv-feed-skeleton-head"><span class="luv-feed-skeleton-avatar"></span><span class="luv-feed-skeleton-lines"><i></i><i></i></span></div><span class="luv-feed-skeleton-copy"></span><span class="luv-feed-skeleton-copy short"></span><span class="luv-feed-skeleton-media"></span><span class="luv-feed-skeleton-actions"></span></article>').join('')+'</div>';
   try{
    if(!db){el.innerHTML='<div class="luv-feed-empty"><b>تعذر الاتصال بالخادم</b><p>تحقق من إعدادات Supabase ثم أعد المحاولة.</p></div>';return}
    const {data:auth,error:authError}=await db.auth.getUser();
@@ -271,7 +271,7 @@
  }
  function inlineAvatar(person){
   const name=person?.display_name||person?.username||'مستخدم';
-  return '<span class="luv-inline-comment-avatar">'+(person?.avatar_url?'<img src="'+esc(person.avatar_url)+'" alt="" loading="lazy" data-luvora-image-fallback="next"><span hidden>'+esc(name.charAt(0))+'</span>':'<span>'+esc(name.charAt(0))+'</span>')+'</span>';
+  return '<span class="luv-inline-comment-avatar">'+(person?.avatar_url?'<img src="'+esc(person.avatar_url)+'" alt="" width="36" height="36" loading="lazy" data-luvora-image-fallback="next"><span hidden>'+esc(name.charAt(0))+'</span>':'<span>'+esc(name.charAt(0))+'</span>')+'</span>';
  }
  function renderInlineComment(comment,children,people,reactions,depth=0){
   const person=people.get(comment.user_id)||{},name=person.display_name||person.username||'مستخدم';
