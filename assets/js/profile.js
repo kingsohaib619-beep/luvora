@@ -74,8 +74,10 @@ function makeProfileMoreMenu(username,{isSelf=false,onShare,onReport,onBlock,onU
   const width=Math.min(230,window.innerWidth-pad*2);
   menu.style.setProperty('position','fixed','important');
   menu.style.setProperty('width',width+'px','important');
-  menu.style.setProperty('left','auto','important');
-  menu.style.setProperty('right',Math.max(pad,window.innerWidth-rect.right)+'px','important');
+  // Keep the More menu centered horizontally in the viewport.
+  menu.style.setProperty('left','50%','important');
+  menu.style.setProperty('right','auto','important');
+  menu.style.setProperty('transform','translateX(-50%)','important');
   menu.style.setProperty('bottom','auto','important');
   menu.style.setProperty('top','0px','important');
   menu.style.setProperty('z-index','99999','important');
