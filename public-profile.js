@@ -1,5 +1,15 @@
 const $=s=>document.querySelector(s);
 
+function setProfileNameDirection(nameElement,groupElement){
+ if(!nameElement||!groupElement)return;
+ const name=(nameElement.textContent||'').trim();
+ const hasArabic=/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/.test(name);
+ const hasLatin=/[A-Za-z]/.test(name);
+ const direction=hasArabic?'rtl':hasLatin?'ltr':'auto';
+ groupElement.setAttribute('dir',direction);
+ nameElement.setAttribute('dir',direction);
+}
+
 function renderProfileVerifiedBadge(element,profile){
  if(!element)return;
  const isAdmin=profile?.role==='admin'||profile?.isAdmin===true||profile?.is_admin===true;
@@ -30,6 +40,7 @@ async function init(){
  if(error||!p){status(error?'تعذر تحميل الملف الشخصي. تأكد من تشغيل تحديث قاعدة البيانات.':'لم نعثر على مستخدم بهذا الاسم. تأكد من كتابة Username بصورة صحيحة.');return}
  $('#publicProfileStatus').classList.add('hidden');$('#publicProfileCard').classList.remove('hidden');
  $('#publicName').textContent=p.display_name||'عضو Luvora';
+ setProfileNameDirection($('#publicName'),$('#publicName').closest('.profile-name-group'));
  renderProfileVerifiedBadge($('#publicVerifiedBadge'),p);
  $('#publicUsername').textContent='@'+p.username;
  const messageButton=$('#publicMessageButton');if(messageButton){const {data:messageTarget}=await db.from('profiles').select('id').ilike('username',p.username).maybeSingle();messageButton.href=messageTarget?.id?'chat.html?userId='+encodeURIComponent(messageTarget.id):'chat.html?username='+encodeURIComponent(p.username);}
