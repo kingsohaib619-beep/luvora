@@ -472,7 +472,7 @@ html[dir=ltr] .profile-cover>.eyebrow{right:auto;left:20px}
   padding:0!important;
   font-size:.8125rem!important;
   line-height:1.4!important;
-  text-align:center!important;
+  text-align:left!important;
   direction:ltr!important;
   unicode-bidi:isolate!important;
   overflow-wrap:anywhere!important;
