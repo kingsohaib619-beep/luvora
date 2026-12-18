@@ -29,3 +29,51 @@
 @media(max-width:600px){.luv-posts-section{width:100%}.luv-posts-tabs{height:55px}.luv-post-tab svg{width:26px;height:26px}}
 
 .luv-engagement{margin:14px 0 4px;border-top:1px solid #ffffff16;padding-top:12px}.luv-engagement-actions{display:flex;gap:7px;flex-wrap:wrap}.luv-engagement-actions button{border:1px solid #ffffff20;border-radius:999px;background:#2a2130;color:#e9d8ee;padding:8px 11px;font:600 12px Tajawal}.luv-engagement-actions button.active{border-color:#9b4bca;background:#69318a55;color:#fff}.luv-engagement-actions button:disabled{opacity:.45}.luv-engagement-actions span,.luv-engagement-actions small{opacity:.8;margin-inline-start:3px}.luv-comments{margin-top:16px}.luv-comments>strong{font-size:14px}.luv-comment-list{display:grid;gap:8px;max-height:190px;overflow:auto;margin:10px 0}.luv-comment-list p{margin:0;padding:9px 11px;border-radius:11px;background:#ffffff08;color:#d8cbdc;font-size:12px;line-height:1.6;overflow-wrap:anywhere}.luv-comment-list b{color:#fff;margin-inline-end:4px}.luv-comments form{display:flex;gap:8px;margin-top:12px}.luv-comments input{min-width:0;flex:1;border:1px solid #ffffff20;border-radius:11px;background:#261e2c;color:#fff;padding:11px;font:13px Tajawal}.luv-comments form button{border:0;border-radius:11px;background:#9638d5;color:#fff;padding:0 15px;font:700 12px Tajawal}.luv-comment-login{font-size:12px;color:#ad9db2}
+
+/* Post lightbox refresh */
+.luv-post-viewer{width:min(94vw,560px);max-width:560px;max-height:min(92dvh,900px);padding:0;overflow:hidden;display:none;flex-direction:column;overscroll-behavior:contain;scrollbar-width:thin;background:#17131d;border:1px solid #ffffff1c;border-radius:22px;color:#f8f4fa}
+.luv-post-viewer[open]{display:flex}
+.luv-post-viewer::backdrop{background:rgba(5,3,8,.82);backdrop-filter:blur(8px)}
+.luv-post-viewer-header{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 16px;background:#1b1622;border-bottom:1px solid #ffffff12}
+.luv-viewer-author,.luv-viewer-tools{display:flex;align-items:center;gap:11px}
+.luv-viewer-author>div:last-child{display:grid;gap:3px}
+.luv-viewer-author b{font-size:14px;color:#fff}
+.luv-viewer-author time,.luv-comment-meta time{font-size:11px;color:#a99bad}
+.luv-viewer-avatar,.luv-comment-avatar{width:42px;height:42px;flex:0 0 42px;border-radius:50%;overflow:hidden;background:#30213b;border:1px solid #a35bd655;display:grid;place-items:center}
+.luv-viewer-avatar img,.luv-comment-avatar img{width:100%;height:100%;object-fit:cover}
+.luv-avatar-fallback{display:grid;place-items:center;width:100%;height:100%;color:#e6c9ff;font-weight:800}
+.luv-viewer-tools button{border:0;background:#ffffff0b;color:#eee;border-radius:50%;width:36px;height:36px;font-size:23px;cursor:pointer}
+.luv-post-owner-menu{position:absolute;inset-inline-end:54px;top:58px;z-index:8;padding:6px;background:#292031;border:1px solid #ffffff20;border-radius:12px;box-shadow:0 12px 35px #0008}
+.luv-post-owner-menu button{border:0;background:transparent;color:#ffb6c5;padding:10px 16px;font:600 13px Tajawal;white-space:nowrap}
+#luvPostViewerBody{overflow-y:auto;overscroll-behavior:contain;flex:1;min-height:0;padding:0 16px 16px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.luv-viewer-media{margin:14px 0 0;border-radius:15px;overflow:hidden;background:#0d0a11;display:grid;place-items:center}
+.luv-viewer-media img,.luv-viewer-media video{width:100%;max-height:55dvh;object-fit:contain;border-radius:0}
+.luv-viewer-copy{padding:9px 2px 2px}
+.luv-viewer-copy p{margin:4px 0 8px;color:#f0eaf4;font-size:14px;line-height:1.9;white-space:pre-wrap;overflow-wrap:anywhere}
+.luv-engagement{margin-top:8px;padding-top:12px;border-top:1px solid #ffffff14}
+.luv-engagement-actions{gap:8px}
+.luv-engagement-actions button{transition:background .18s,border-color .18s,transform .18s}
+.luv-engagement-actions button:not(:disabled):hover{transform:translateY(-1px);border-color:#a85bdd;background:#4b2c60}
+.luv-comments{margin-top:18px}
+.luv-comments-heading{display:flex;align-items:center;gap:8px}
+.luv-comments-heading strong{font-size:14px;color:#fff}
+.luv-comments-heading span{min-width:22px;height:22px;display:grid;place-items:center;border-radius:20px;background:#7136a044;color:#d9a8ff;font-size:11px}
+.luv-comment-list{max-height:none;overflow:visible;gap:10px;margin:12px 0}
+.luv-comment-card{display:flex;align-items:flex-start;gap:10px;padding:11px;border:1px solid #ffffff0d;border-radius:14px;background:#ffffff06}
+.luv-comment-avatar{width:34px;height:34px;flex-basis:34px}
+.luv-comment-content{flex:1;min-width:0}
+.luv-comment-meta{display:flex;align-items:center;gap:8px;min-height:20px}
+.luv-comment-meta b{font-size:12px;color:#f7edff}
+.luv-comment-meta time{margin-inline-start:auto;white-space:nowrap}
+.luv-comment-content p{margin:5px 0 0;color:#e3dce9;font-size:13px;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere}
+.luv-comment-delete{border:0;background:transparent;color:#bba9c7;font-size:19px;line-height:1;cursor:pointer}
+.luv-comments-empty{display:grid;justify-items:center;gap:6px;padding:24px 10px;color:#a99bad;text-align:center;border:1px dashed #ffffff20;border-radius:14px}
+.luv-comments-empty span{font-size:25px;color:#b66ae5}
+.luv-comments-empty b{font-size:13px;color:#e9dff0}
+.luv-comments-empty small{font-size:11px}
+.luv-comments form{position:sticky;bottom:-16px;z-index:3;display:flex;align-items:flex-end;gap:9px;margin:14px -16px -16px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:#1b1622;border-top:1px solid #ffffff12}
+.luv-comments textarea{flex:1;min-width:0;max-height:112px;resize:none;overflow-y:auto;border:1px solid #ffffff1b;border-radius:15px;background:#292131;color:#fff;padding:11px 13px;font:13px/1.6 Tajawal;outline:none}
+.luv-comments textarea:focus{border-color:#9d55ce;box-shadow:0 0 0 3px #9d55ce20}
+.luv-comments form button{width:42px;height:42px;flex:0 0 42px;border:0;border-radius:14px;background:linear-gradient(135deg,#a34de0,#7134b6);color:#fff;font-size:19px}
+.luv-comments form button:disabled{opacity:.4;cursor:not-allowed}
+@media(max-width:600px){.luv-post-viewer{width:100vw;max-width:none;height:100dvh;max-height:100dvh;border-radius:0;border-inline:0}.luv-post-viewer-header{padding-top:calc(12px + env(safe-area-inset-top))}#luvPostViewerBody{padding-inline:13px}.luv-viewer-media img,.luv-viewer-media video{max-height:48dvh}}
