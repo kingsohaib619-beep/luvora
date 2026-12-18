@@ -188,7 +188,7 @@
  }
   async function submitInlineComment(form,parentId=null){
   if(!currentUser){$('#accountBtn')?.click();return}
-  const section=form.closest('[data-inline-comments]'),cardEl=form.closest('.luv-feed-card'),post=host()?._posts?.get(cardEl?.dataset.feedCard):null;
+  const section=form.closest('[data-inline-comments]'),cardEl=form.closest('.luv-feed-card'),post=host()?._posts?.get(cardEl?.dataset.feedCard);
   if(!post)return;
   const input=form.elements.body,button=form.querySelector('[type=submit]'),body=input.value.trim();if(!body)return;
   button.disabled=true;
