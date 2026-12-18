@@ -6,6 +6,13 @@
  root.lang=language;
  root.dir=language==="en"?"ltr":"rtl";
  root.classList.toggle("lang-en",language==="en");
+  document.addEventListener('error', event => {
+    const image = event.target;
+    if (!(image instanceof HTMLImageElement)) return;
+    const fallback = image.dataset.luvoraImageFallback;
+    if (fallback === 'next') { image.hidden = true; if (image.nextElementSibling) image.nextElementSibling.hidden = false; }
+    else if (fallback === 'hide') image.hidden = true;
+  }, true);
   window.luvoraToast = window.luvoraToast || ((message) => {
     const text = String(message ?? '').trim();
     const known = [
