@@ -276,3 +276,41 @@ html[dir=ltr] .profile-cover>.eyebrow{right:auto;left:20px}
  transform-origin:top right!important;
 }
 .luv-profile-more-menu[hidden]{display:none!important}
+
+
+/* Profile name verification badges: use the same SVG badge as the feed.
+   The [hidden] rule is intentionally declared after older badge styles so it
+   cannot be overridden by display:inline-grid!important. */
+.luv-profile-verified-badge{
+ display:inline-flex!important;
+ align-items:center!important;
+ justify-content:center!important;
+ flex:0 0 17px!important;
+ width:17px!important;
+ height:17px!important;
+ min-width:17px!important;
+ margin-inline-start:5px!important;
+ vertical-align:middle!important;
+ line-height:0!important;
+ filter:drop-shadow(0 1px 4px #3b82f655);
+}
+.luv-profile-verified-badge svg{display:block!important;width:100%!important;height:100%!important}
+.luv-profile-verified-badge.is-admin{filter:drop-shadow(0 1px 4px #d4a01766)}
+.luv-profile-verified-badge[hidden]{display:none!important}
+#profilePage .profile-display-name-line,
+#publicProfileCard .profile-name-line{
+ display:flex!important;
+ flex-wrap:wrap!important;
+ align-items:center!important;
+ justify-content:center!important;
+ min-width:0!important;
+ max-width:100%!important;
+ gap:0!important;
+ overflow-wrap:anywhere!important;
+}
+#profilePage .profile-display-name-line .profile-display-name,
+#publicProfileCard .profile-name-line #publicName{
+ min-width:0!important;
+ max-width:100%!important;
+ overflow-wrap:anywhere!important;
+}
