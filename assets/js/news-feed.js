@@ -37,11 +37,6 @@
  const verified=p=>p?.is_admin?'<span class="luv-feed-verified admin" title="إدارة">✓</span>':p?.verified?'<span class="luv-feed-verified" title="حساب موثق">✓</span>':'';
  const profileUrl=username=>'profile.html?username='+encodeURIComponent(username||'');
  const postUrl=p=>{const u=new URL(profileUrl(p.author?.username),location.href);u.searchParams.set('post',p.id);return u.href};
- const demoPosts=[
-  {id:'demo-text',content:'أحياناً أجمل اللحظات هي تلك البسيطة التي لا نخطط لها. أتمنى لكم يوماً مليئاً بالطمأنينة والأشياء الجميلة. ✨',media_url:null,media_type:null,created_at:new Date().toISOString(),author:{username:'luvora_community',display_name:'مجتمع Luvora'},demo:true,stats:{likes:24,comments:5,shares:2}},
-  {id:'demo-image',content:'تفاصيل صغيرة تصنع فرقاً كبيراً. 🌿',media_url:'https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=1200&q=85',media_type:'image',created_at:new Date(Date.now()-3600000).toISOString(),author:{username:'daily_moments',display_name:'لحظات يومية'},demo:true,stats:{likes:86,comments:12,shares:8}},
-  {id:'demo-video',content:'لحظة هادئة تستحق المشاهدة.',media_url:'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4',media_type:'video',created_at:new Date(Date.now()-7200000).toISOString(),author:{username:'visual_diary',display_name:'دفتر بصري'},demo:true,stats:{likes:43,comments:7,shares:4}}
- ];
  function mediaMarkup(p){
   if(!p.media_url)return '';
   if(p.media_type==='video')return '<div class="luv-feed-media video"><video src="'+esc(p.media_url)+'" controls playsinline preload="metadata"></video></div>';
@@ -52,7 +47,7 @@
   const text=String(p.content||''),long=text.length>260;
   const stats=p.stats||{likes:0,comments:0,shares:0};
   const own=!!currentUser&&p.author_id===currentUser.id;
-  const canLike=!!currentUser&&!own&&!p.demo;
+  const canLike=!!currentUser&&!own;
   return '<article class="luv-feed-card" data-feed-card="'+esc(p.id)+'">'+
    '<header class="luv-feed-card-head">'+avatar(author)+
     '<div class="luv-feed-author-info"><a href="'+esc(profileUrl(author.username))+'" class="luv-feed-author-name">'+esc(name)+'</a>'+verified(author)+(p.demo?'<span class="luv-feed-demo-tag">معاينة تجريبية</span>':'')+'<time datetime="'+esc(p.created_at||'')+'">'+esc(formatTime(p.created_at))+'</time></div>'+
@@ -124,22 +119,18 @@
   const posts=page.filter(post=>!blockedIds.has(post.author_id));
   if(!posts.length){feedOffset=offset+page.length;ensureFeedSentinel();if(feedHasMore)await renderFeedPage(feedOffset,true);return}
   const ids=posts.map(p=>p.id),authors=[...new Set(posts.map(p=>p.author_id))];
-  const [profiles,likes,comments,shares,myLikes,postReactions,myDislikes]=await Promise.all([
+  const [profiles,counts,myLikes,myDislikes]=await Promise.all([
    db.from('public_profiles').select('id,username,display_name,avatar_url,verified,is_admin').in('id',authors),
-   db.from('post_likes').select('post_id,user_id').in('post_id',ids),
-   db.from('post_comments').select('post_id').in('post_id',ids),
-   db.from('post_shares').select('post_id').in('post_id',ids),
+   db.rpc('get_post_engagement_counts',{p_post_ids:ids}),
    db.from('post_likes').select('post_id').eq('user_id',currentUser.id).in('post_id',ids),
-   db.from('post_reactions').select('post_id,user_id,emoji').in('post_id',ids).eq('emoji','👎'),
    db.from('post_reactions').select('post_id').eq('user_id',currentUser.id).eq('emoji','👎').in('post_id',ids)
   ]);
-  for(const result of [profiles,likes,comments,shares,myLikes,postReactions,myDislikes])if(result.error)throw result.error;
+  for(const result of [profiles,counts,myLikes,myDislikes])if(result.error)throw result.error;
   const people=new Map((profiles.data||[]).map(p=>[p.id,p]));
-  const count=(items,key)=>{const map=new Map();(items||[]).forEach(x=>map.set(x[key],(map.get(x[key])||0)+1));return map};
-  const likeCounts=count(likes.data,'post_id'),commentCounts=count(comments.data,'post_id'),shareCounts=count(shares.data,'post_id'),dislikeCounts=count(postReactions.data,'post_id');
+  const stats=new Map((counts.data||[]).map(x=>[x.post_id,x]));
   const liked=new Set((myLikes.data||[]).map(x=>x.post_id)),disliked=new Set((myDislikes.data||[]).map(x=>x.post_id));
-  const normalized=posts.map(p=>({...p,author:people.get(p.author_id)||{},liked:liked.has(p.id),disliked:disliked.has(p.id),stats:{likes:likeCounts.get(p.id)||0,dislikes:dislikeCounts.get(p.id)||0,comments:commentCounts.get(p.id)||0,shares:shareCounts.get(p.id)||0}}));
-  render(normalized,'',append);
+  const normalized=posts.map(p=>{const n=stats.get(p.id)||{};return {...p,author:people.get(p.author_id)||{},liked:liked.has(p.id),disliked:disliked.has(p.id),stats:{likes:Number(n.likes_count)||0,dislikes:Number(n.dislikes_count)||0,comments:Number(n.comments_count)||0,shares:Number(n.shares_count)||0}}});
+    render(normalized,'',append);
   feedOffset=offset+page.length;
  }
  function setupFeedObserver(){
@@ -159,15 +150,16 @@
   if(refreshQueued)return;refreshQueued=true;
   setTimeout(()=>{refreshQueued=false;loadFeed()},350);
  }
+ function showNewPostsNotice(){
+  const el=host();if(!el||el.querySelector('#luvFeedNewPosts'))return;
+  const button=document.createElement('button');button.type='button';button.id='luvFeedNewPosts';button.className='luv-feed-new-posts';button.textContent='هناك منشورات جديدة · تحديث الخلاصة';
+  button.addEventListener('click',()=>{button.remove();loadFeed()});el.prepend(button);
+ }
  function subscribeFeed(){
   if(!db||!currentUser)return;
   if(feedChannel){db.removeChannel(feedChannel);feedChannel=null}
   feedChannel=db.channel('luvora-home-feed-'+currentUser.id)
-   .on('postgres_changes',{event:'*',schema:'public',table:'posts'},scheduleFeedRefresh)
-   .on('postgres_changes',{event:'*',schema:'public',table:'post_likes'},scheduleFeedRefresh)
-   .on('postgres_changes',{event:'*',schema:'public',table:'post_reactions'},scheduleFeedRefresh)
-   .on('postgres_changes',{event:'*',schema:'public',table:'post_comments'},scheduleFeedRefresh)
-   .on('postgres_changes',{event:'*',schema:'public',table:'post_shares'},scheduleFeedRefresh)
+   .on('postgres_changes',{event:'INSERT',schema:'public',table:'posts'},showNewPostsNotice)
    .subscribe();
  }
  async function loadFeed(){
@@ -353,5 +345,5 @@
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&currentUser)scheduleFeedRefresh()});
  });
  // Keep the examples available for a deliberate visual preview without polluting live feeds.
- window.LuvoraNewsFeed={refresh:loadFeed,demoPosts:demoPosts};
+ window.LuvoraNewsFeed={refresh:loadFeed};
 })();

@@ -85,7 +85,7 @@ select
   p.id
 from public.profiles p
 where p.username is not null and p.username <> '';
-revoke all on public.public_profiles from anon;
+revoke all on public.public_profiles from public, anon;
 grant select on public.public_profiles to authenticated;
 
 -- Public gift endpoint returns only fields needed by the recipient page.
@@ -132,3 +132,49 @@ update storage.buckets set allowed_mime_types = array[
  'image/jpeg','image/png','image/webp','image/gif','video/mp4','video/webm','video/quicktime',
  'audio/mpeg','audio/mp4','audio/aac','audio/ogg','audio/wav','audio/x-wav','audio/webm'
 ] where id='gift-media';
+
+
+-- One result per conversation, including the latest message and unread count.
+create or replace function public.get_my_conversations()
+returns jsonb language sql stable security definer set search_path = public
+as $$
+  with mine as (
+    select m.*, case when m.sender_id=auth.uid() then m.recipient_id else m.sender_id end as other_user_id
+    from public.direct_messages m
+    where auth.uid() is not null and (m.sender_id=auth.uid() or m.recipient_id=auth.uid())
+  ),
+  latest as (select distinct on (other_user_id) * from mine order by other_user_id,created_at desc,id desc),
+  unread as (select other_user_id,count(*)::integer as unread_count from mine
+    where recipient_id=auth.uid() and read_at is null and deleted_at is null group by other_user_id)
+  select coalesce(jsonb_agg(jsonb_build_object(
+    'user_id',l.other_user_id,'unread_count',coalesce(u.unread_count,0),
+    'message',jsonb_build_object('id',l.id,'sender_id',l.sender_id,'recipient_id',l.recipient_id,
+      'body',l.body,'media_type',l.media_type,'media_path',l.media_path,'media_name',l.media_name,
+      'created_at',l.created_at,'read_at',l.read_at,'deleted_at',l.deleted_at,'reply_to_id',l.reply_to_id)
+  ) order by l.created_at desc),'[]'::jsonb)
+  from latest l left join unread u on u.other_user_id=l.other_user_id;
+$$;
+revoke all on function public.get_my_conversations() from public, anon;
+grant execute on function public.get_my_conversations() to authenticated;
+
+-- Aggregate engagement counts in PostgreSQL rather than fetching every row into the browser.
+create or replace function public.get_post_engagement_counts(p_post_ids uuid[])
+returns table(post_id uuid,likes_count bigint,dislikes_count bigint,comments_count bigint,shares_count bigint)
+language plpgsql stable security definer set search_path=public
+as $$
+begin
+  if auth.uid() is null then raise exception 'يجب تسجيل الدخول أولاً.' using errcode='42501'; end if;
+  if coalesce(cardinality(p_post_ids),0)>50 then raise exception 'عدد المنشورات المطلوب كبير جداً.'; end if;
+  return query
+  select p.id,(select count(*) from public.post_likes l where l.post_id=p.id),
+    (select count(*) from public.post_reactions r where r.post_id=p.id and r.emoji='👎'),
+    (select count(*) from public.post_comments c where c.post_id=p.id),
+    (select count(*) from public.post_shares s where s.post_id=p.id)
+  from public.posts p left join public.profiles owner on owner.id=p.author_id
+  where p.id=any(coalesce(p_post_ids,'{}'::uuid[]))
+    and (p.author_id=auth.uid() or not coalesce(owner.is_private,false)
+      or exists(select 1 from public.follows f where f.follower_id=auth.uid() and f.following_id=p.author_id and f.status='accepted'));
+end;
+$$;
+revoke all on function public.get_post_engagement_counts(uuid[]) from public, anon;
+grant execute on function public.get_post_engagement_counts(uuid[]) to authenticated;

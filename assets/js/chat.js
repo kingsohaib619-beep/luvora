@@ -25,13 +25,13 @@ async function profileById(id){
  if(data)allProfiles.set(id,data);return data;
 }
 async function loadConversations(){
- const {data,error}=await db.from('direct_messages').select('id,sender_id,recipient_id,body,media_type,created_at,read_at,deleted_at').or('sender_id.eq.'+me.id+',recipient_id.eq.'+me.id).order('created_at',{ascending:false}).limit(100);
+ const {data,error}=await db.rpc('get_my_conversations');
  if(error){$('#conversationList').innerHTML='<p class="chat-muted">تعذر تحميل المحادثات. تأكد من تشغيل تحديث قاعدة البيانات.</p>';return}
- const latest=new Map();for(const m of data||[]){const id=m.sender_id===me.id?m.recipient_id:m.sender_id;if(!latest.has(id))latest.set(id,m)}
- $('#conversationList').innerHTML='';
- if(!latest.size){$('#conversationList').innerHTML='<p class="chat-muted">لا توجد محادثات بعد. ابحث عن مستخدم لبدء محادثة.</p>';return}
- const missing=[...latest.keys()].filter(id=>!allProfiles.has(id));if(missing.length){const {data:profiles}=await db.from('public_profiles').select('id,username,display_name,avatar_url,verified,gender').in('id',missing);(profiles||[]).forEach(p=>allProfiles.set(p.id,p))}
- for(const [id,m] of latest){const p=allProfiles.get(id);if(!p)continue;const b=document.createElement('button');b.className='conversation-item'+(active===id?' active':'');const preview=m.deleted_at?'تم حذف الرسالة':m.body|| (m.media_type?.startsWith('audio')?'🎙 رسالة صوتية':m.media_type?.startsWith('image')?'📷 صورة':m.media_type?.startsWith('video')?'🎬 فيديو':'📎 ملف');b.innerHTML='<img src="'+esc(avatar(p))+'" alt=""><span class="conversation-meta"><strong>'+esc(label(p))+'</strong><small>'+esc(preview)+'</small></span>'+(m.recipient_id===me.id&&!m.read_at?'<span class="unread-count">•</span>':'');b.onclick=()=>openConversation(id,p);$('#conversationList').append(b)}
+ const conversations=Array.isArray(data)?data:[];$('#conversationList').innerHTML='';
+ if(!conversations.length){$('#conversationList').innerHTML='<p class="chat-muted">لا توجد محادثات بعد. ابحث عن مستخدم لبدء محادثة.</p>';return}
+ const ids=conversations.map(x=>x.user_id),missing=ids.filter(id=>!allProfiles.has(id));
+ if(missing.length){const {data:profiles}=await db.from('public_profiles').select('id,username,display_name,avatar_url,verified,gender').in('id',missing);(profiles||[]).forEach(p=>allProfiles.set(p.id,p))}
+ for(const conversation of conversations){const id=conversation.user_id,m=conversation.message,p=allProfiles.get(id);if(!p||!m)continue;const button=document.createElement('button');button.className='conversation-item'+(active===id?' active':'');const preview=m.deleted_at?'تم حذف الرسالة':m.body|| (m.media_type?.startsWith('audio')?'🎙 رسالة صوتية':m.media_type?.startsWith('image')?'📷 صورة':m.media_type?.startsWith('video')?'🎬 فيديو':'📎 ملف');button.innerHTML='<img src="'+esc(avatar(p))+'" alt=""><span class="conversation-meta"><strong>'+esc(label(p))+'</strong><small>'+esc(preview)+'</small></span>'+(Number(conversation.unread_count)>0?'<span class="unread-count">•</span>':'');button.onclick=()=>openConversation(id,p);$('#conversationList').append(button)}
 }
 async function searchPeople(q){
  const box=$('#peopleResults');if(q.trim().length<2){box.classList.add('hidden');box.innerHTML='';return}
@@ -62,10 +62,10 @@ async function loadMessages(){
  if(!active)return;
  const version=++renderVersion;
  const list=$('#messageList'),wasNearBottom=list.scrollHeight-list.scrollTop-list.clientHeight<100;
- const {data,error}=await db.from('direct_messages').select('*').or('and(sender_id.eq.'+me.id+',recipient_id.eq.'+active+'),and(sender_id.eq.'+active+',recipient_id.eq.'+me.id+')').order('created_at',{ascending:true}).limit(100);
+ const {data,error}=await db.from('direct_messages').select('*').or('and(sender_id.eq.'+me.id+',recipient_id.eq.'+active+'),and(sender_id.eq.'+active+',recipient_id.eq.'+me.id+')').order('created_at',{ascending:false}).limit(100);
  if(error){status('تعذر تحميل الرسائل: '+error.message);return}
  if(version!==renderVersion)return;
- const rows=data||[],byId=new Map(rows.map(x=>[x.id,x]));const reactions=await loadReactions(rows);
+ const rows=(data||[]).reverse(),byId=new Map(rows.map(x=>[x.id,x]));const reactions=await loadReactions(rows);
  const mediaRows=rows.filter(m=>m.media_path&&!m.deleted_at);
  const mediaUrls=await Promise.all(mediaRows.map(m=>signedMedia(m.media_path)));
  if(version!==renderVersion)return;
