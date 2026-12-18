@@ -89,7 +89,8 @@
   const el=host();if(!el)return;
   if(!append){el._posts=new Map();el.innerHTML='';}
   if(!list.length&&!append){
-   el.innerHTML='<div class="luv-feed-empty"><span>✦</span><b>لا توجد منشورات بعد</b><p>عندما يشارك أعضاء Luvora منشوراتهم ستظهر هنا.</p></div>';
+   const signedOut=!!notice;
+   el.innerHTML='<div class="luv-feed-empty"><span>✦</span><b>'+(signedOut?'سجّل الدخول لمشاهدة الموجز':'لا توجد منشورات بعد')+'</b><p>'+(signedOut?'سجّل الدخول لمشاهدة منشورات مجتمع Luvora والتفاعل معها.':'عندما يشارك أعضاء Luvora منشوراتهم ستظهر هنا.')+'</p>'+(signedOut?'<button type="button" class="luv-feed-login" id="luvFeedLogin">تسجيل الدخول</button>':'')+'</div>';
    return;
   }
   const cards=list.map(card).join('');
