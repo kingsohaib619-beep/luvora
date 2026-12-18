@@ -10,11 +10,19 @@
  async function initOwn(db,username){
   const {data:s,error}=await db.rpc('get_follow_overview',{target_username:username});
   if(error||!s)return;
-  $('#myFollowersCount').textContent=s.followers_count;
-  $('#myFollowingCount').textContent=s.following_count;
-  $('#myFollowStats').classList.remove('hidden');
-  $('#myFollowersStat').onclick=()=>showList(db,username,'followers');
-  $('#myFollowingStat').onclick=()=>showList(db,username,'following');
+  // Own-profile counters must be selected inside #profileCard only.
+  // The public profile has its own independent #publicFollowStats elements.
+  const stats=document.querySelector('#profileCard #myFollowStats');
+  const followers=document.querySelector('#profileCard #myFollowersCount');
+  const following=document.querySelector('#profileCard #myFollowingCount');
+  const followersButton=document.querySelector('#profileCard #myFollowersStat');
+  const followingButton=document.querySelector('#profileCard #myFollowingStat');
+  if(!stats||!followers||!following)return;
+  followers.textContent=Number(s.followers_count)||0;
+  following.textContent=Number(s.following_count)||0;
+  stats.classList.remove('hidden');
+  if(followersButton)followersButton.onclick=()=>showList(db,username,'followers');
+  if(followingButton)followingButton.onclick=()=>showList(db,username,'following');
  }
  window.LuvoraFollow={initPublic,initOwn};
 })();
