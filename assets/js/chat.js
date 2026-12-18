@@ -43,7 +43,7 @@ async function searchPeople(q){
 }
 async function openConversation(id,p){
  document.body.classList.add('chat-open');
- const changed=active!==id;active=id;if(changed){renderVersion++;$('#messageList').scrollTop=0;$('#messageList').dataset.hasRendered=''}activeProfile=p||await profileById(id);if(!activeProfile)return;
+ const changed=active!==id;active=id;if(changed){renderVersion++;messageRows=[];messageHasMore=false;$('#messageList').scrollTop=0;$('#messageList').dataset.hasRendered=''}activeProfile=p||await profileById(id);if(!activeProfile)return;
  $('#chatEmpty').classList.add('hidden');$('#chatConversation').classList.remove('hidden');
  $('#activeAvatar').src=avatar(activeProfile);$('#activeName').textContent=label(activeProfile);$('#activeUsername').textContent='@'+(activeProfile.username||'');
  $('#activeProfileLink').href='profile.html?username='+encodeURIComponent(activeProfile.username||'');
@@ -58,14 +58,38 @@ async function openConversation(id,p){
 }
 function isVideoMessage(m){const ext=(m.media_name||m.media_path||'').split('.').pop().toLowerCase();return (m.media_type||'').toLowerCase().startsWith('video/')||['mp4','mov','qt','m4v','webm','mkv','avi','3gp','3g2','mpeg','mpg','ogv','ogg','ts','mts','m2ts','wmv','flv','asf','dv','vob'].includes(ext)}
 async function signedMedia(path){const cached=signedUrlCache.get(path);if(cached&&cached.until>Date.now())return cached.url;const {data,error}=await db.storage.from('luvora-chat-media').createSignedUrl(path,3600);if(error)return '';signedUrlCache.set(path,{url:data.signedUrl,until:Date.now()+3300000});return data.signedUrl}
+let messageRows=[],messageHasMore=false,loadingOlder=false;
 async function loadMessages(){
  if(!active)return;
- const version=++renderVersion;
- const list=$('#messageList'),wasNearBottom=list.scrollHeight-list.scrollTop-list.clientHeight<100;
- const {data,error}=await db.from('direct_messages').select('*').or('and(sender_id.eq.'+me.id+',recipient_id.eq.'+active+'),and(sender_id.eq.'+active+',recipient_id.eq.'+me.id+')').order('created_at',{ascending:false}).limit(100);
+ const {data,error}=await db.from('direct_messages').select('*')
+  .or('and(sender_id.eq.'+me.id+',recipient_id.eq.'+active+'),and(sender_id.eq.'+active+',recipient_id.eq.'+me.id+')')
+  .order('created_at',{ascending:false}).limit(100);
  if(error){status('تعذر تحميل الرسائل: '+error.message);return}
- if(version!==renderVersion)return;
- const rows=(data||[]).reverse(),byId=new Map(rows.map(x=>[x.id,x]));const reactions=await loadReactions(rows);
+ messageHasMore=(data||[]).length===100;
+ messageRows=(data||[]).reverse();
+ await renderMessageRows(messageRows,{scrollToBottom:true});
+}
+async function loadOlderMessages(){
+ if(!active||loadingOlder||!messageHasMore||!messageRows.length)return;
+ loadingOlder=true;
+ const oldest=messageRows[0].created_at;
+ try{
+  const {data,error}=await db.from('direct_messages').select('*')
+   .or('and(sender_id.eq.'+me.id+',recipient_id.eq.'+active+'),and(sender_id.eq.'+active+',recipient_id.eq.'+me.id+')')
+   .lt('created_at',oldest).order('created_at',{ascending:false}).limit(100);
+  if(error)throw error;
+  const older=(data||[]).reverse();
+  messageHasMore=(data||[]).length===100;
+  if(older.length){messageRows=[...older,...messageRows];await renderMessageRows(messageRows,{preserveScroll:true})}
+ }catch(error){status('تعذر تحميل الرسائل الأقدم: '+error.message)}
+ finally{loadingOlder=false}
+}
+async function renderMessageRows(rows,{preserveScroll=false,scrollToBottom=false}={}){
+ if(!active)return;
+ const version=++renderVersion;
+ const list=$('#messageList'),oldHeight=list.scrollHeight,oldTop=list.scrollTop,wasNearBottom=list.scrollHeight-list.scrollTop-list.clientHeight<100;
+ const byId=new Map(rows.map(x=>[x.id,x]));
+ const reactions=await loadReactions(rows);
  const mediaRows=rows.filter(m=>m.media_path&&!m.deleted_at);
  const mediaUrls=await Promise.all(mediaRows.map(m=>signedMedia(m.media_path)));
  if(version!==renderVersion)return;
@@ -88,7 +112,7 @@ async function loadMessages(){
   if(reactionHtml){const reactionsEl=document.createElement('div');reactionsEl.className='message-reactions';reactionsEl.innerHTML=reactionHtml;row.querySelector('.message-content-wrap').append(reactionsEl)}fragment.append(row);
  }
  list.replaceChildren(fragment);
- if(wasNearBottom||!list.dataset.hasRendered)list.scrollTop=list.scrollHeight;
+ if(preserveScroll)list.scrollTop=oldTop+(list.scrollHeight-oldHeight);else if(scrollToBottom||wasNearBottom||!list.dataset.hasRendered)list.scrollTop=list.scrollHeight;
  list.dataset.hasRendered='1';
  list.querySelectorAll('[data-reply]').forEach(b=>b.onclick=()=>{const m=byId.get(b.dataset.reply);replyTo=m;$('#replyText').textContent='رد على: '+(m.body||'مرفق');$('#replyBar').classList.remove('hidden');$('#messageInput').focus()});
  list.querySelectorAll('.message-bubble[data-message-bubble]').forEach(b=>{
@@ -108,6 +132,7 @@ async function loadMessages(){
  list.querySelectorAll('[data-react]').forEach(b=>b.onclick=()=>toggleReaction(b.dataset.message,b.dataset.react));
  list.querySelectorAll('audio.message-audio').forEach(a=>{const speed=document.createElement('button');speed.className='audio-speed';speed.type='button';speed.textContent='1×';speed.onclick=()=>{a.playbackRate=a.playbackRate===2?1:a.playbackRate+.25;speed.textContent=a.playbackRate+'×'};a.parentElement.append(speed)});
  list.querySelectorAll('[data-delete]').forEach(b=>b.onclick=async()=>{if(!confirm('هل تريد حذف هذه الرسالة؟'))return;const {error}=await db.rpc('luvora_delete_message',{p_message_id:b.dataset.delete});if(error)status(error.message);else{signedUrlCache.clear();await loadMessages()}});
+}
 }
 async function sendMessage(body,file=null){
  if(!active||busy)return;body=body.trim();if(!body&&!file)return;
@@ -193,6 +218,7 @@ function setup(){
  $('#messageInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage($('#messageInput').value)}});
  $('#attachmentInput').onchange=async e=>{const f=e.target.files?.[0];if(f)await sendMessage('',f);e.target.value=''};
  $('#peopleSearch').oninput=e=>searchPeople(e.target.value);
+ $('#messageList').addEventListener('scroll',()=>{if($('#messageList').scrollTop<70)loadOlderMessages()});
  $('#cancelReply').onclick=()=>{replyTo=null;$('#replyBar').classList.add('hidden')};
  $('#emojiPicker').innerHTML=emojis.map(x=>'<button type="button">'+x+'</button>').join('');
  $('#emojiPicker').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('#messageInput').value+=$('#messageInput').value?' '+b.textContent:b.textContent;$('#emojiPicker').classList.add('hidden');$('#messageInput').focus()});
