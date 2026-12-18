@@ -178,3 +178,87 @@
 .luv-post-menu-divider{height:1px;background:#ffffff18;margin:3px 5px}
 .luv-post-link-toast{position:absolute;z-index:30;left:50%;bottom:22px;transform:translateX(-50%);padding:10px 16px;border:1px solid #a855f755;border-radius:24px;background:#261a35;color:#f4eaff;box-shadow:0 8px 28px #0008;font:600 13px Tajawal;white-space:nowrap;pointer-events:none;animation:luvToastIn .18s ease-out}
 @keyframes luvToastIn{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
+
+/* Nested comment interactions: reactions and inline replies */
+.luv-comment-thread{min-width:0}
+.luv-comment-replies{
+  margin-inline-start:var(--luv-comment-indent,16px);
+  padding-inline-start:12px;
+  border-inline-start:1px solid #9b55ce55;
+  display:grid;
+  gap:10px;
+  margin-top:10px;
+}
+.luv-comment-replies[hidden]{display:none}
+.luv-comment-actions{
+  display:flex;
+  align-items:center;
+  justify-content:flex-start;
+  flex-wrap:wrap;
+  gap:7px;
+  margin-top:8px;
+}
+.luv-comment-action,
+.luv-comment-reply,
+.luv-comment-toggle{
+  min-height:27px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:5px;
+  border:1px solid transparent;
+  border-radius:20px;
+  padding:4px 8px;
+  background:transparent;
+  color:#b9a9c8;
+  font:600 11px/1.2 Tajawal,sans-serif;
+  cursor:pointer;
+  transition:color .16s ease,background .16s ease,border-color .16s ease;
+}
+.luv-comment-action svg{
+  width:15px;height:15px;fill:none;stroke:currentColor;
+  stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;
+}
+.luv-comment-action span{font-size:10px;min-width:8px;text-align:center}
+.luv-comment-action:hover,
+.luv-comment-reply:hover,
+.luv-comment-toggle:hover{
+  color:#f1d8ff;background:#9b55ce20;border-color:#9b55ce55;
+}
+.luv-comment-action.active{
+  color:#e8c5ff;background:#873bc455;border-color:#bd76f0;
+  box-shadow:0 0 10px #9b55ce30;
+}
+.luv-comment-action:disabled{opacity:.55;cursor:wait}
+.luv-comment-reply{color:#c99aee}
+.luv-comment-toggle{color:#a99bb4}
+.luv-inline-reply{
+  position:static!important;
+  display:flex!important;
+  align-items:center!important;
+  gap:7px!important;
+  margin:9px 0 2px!important;
+  padding:0!important;
+  border:0!important;
+  background:transparent!important;
+}
+.luv-inline-reply.hidden{display:none!important}
+.luv-inline-reply textarea{
+  flex:1;min-width:0;min-height:38px;max-height:90px;resize:vertical;
+  border:1px solid #ffffff20;border-radius:12px;
+  background:#211a2a;color:#fff;padding:8px 11px;
+  font:12px/1.6 Tajawal,sans-serif;outline:none;
+}
+.luv-inline-reply textarea:focus{border-color:#a855f7;box-shadow:0 0 0 2px #a855f722}
+.luv-inline-reply button{
+  width:36px;height:36px;flex:0 0 36px;
+  border:0;border-radius:11px;
+  background:linear-gradient(135deg,#a34de0,#7134b6);
+  color:#fff;font-size:16px;cursor:pointer;
+}
+.luv-inline-reply button:disabled{opacity:.45;cursor:wait}
+@media(max-width:600px){
+ .luv-comment-replies{margin-inline-start:min(var(--luv-comment-indent,12px),48px);padding-inline-start:9px}
+ .luv-comment-actions{gap:4px;margin-top:7px}
+ .luv-comment-action,.luv-comment-reply,.luv-comment-toggle{padding:4px 6px;font-size:10px}
+}
