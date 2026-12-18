@@ -364,3 +364,29 @@ html[dir=ltr] .profile-cover>.eyebrow{right:auto;left:20px}
  flex:0 0 17px!important;
  margin:0!important;
 }
+
+
+/* Direction is assigned per display name in JavaScript.
+   DOM order remains [name][badge], and the rest of the page stays RTL. */
+.profile-name-group{
+ direction:inherit!important;
+ unicode-bidi:isolate!important;
+ display:inline-flex!important;
+ flex-direction:row!important;
+ flex-wrap:nowrap!important;
+ align-items:center!important;
+ justify-content:center!important;
+ gap:6px!important;
+ width:max-content!important;
+ max-width:100%!important;
+ min-width:0!important;
+ white-space:nowrap!important;
+}
+.profile-name-group > [dir]{
+ unicode-bidi:isolate!important;
+}
+#profilePage .profile-name-group .profile-display-name,
+#publicProfileCard .profile-name-group #publicName{
+ direction:inherit!important;
+ unicode-bidi:isolate!important;
+}
