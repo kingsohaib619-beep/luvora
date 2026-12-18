@@ -8,7 +8,8 @@
  const configured=cfg.SUPABASE_URL?.startsWith('https://')&&cfg.SUPABASE_ANON_KEY&&!cfg.SUPABASE_ANON_KEY.startsWith('YOUR_');
  const db=configured?window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY):null;
  const host=()=>$('#luvNewsFeed');
- let currentUser=null,currentProfile=null,loading=false;
+ let currentUser=null,currentProfile=null,loading=false,loadingMore=false,feedOffset=0,feedHasMore=true,feedChannel=null,feedObserver=null,refreshQueued=false;
+ const FEED_PAGE_SIZE=20;
  const toast=message=>{const node=$('#toast');if(!node)return;node.textContent=message;node.classList.add('show');clearTimeout(node._luvTimer);node._luvTimer=setTimeout(()=>node.classList.remove('show'),2600)};
  const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const svg={
@@ -84,43 +85,103 @@
   field.value=field.value.slice(0,start)+value+field.value.slice(end);
   field.focus();field.setSelectionRange(start+value.length,start+value.length);
  }
- function render(list,notice=''){
+ function render(list,notice='',append=false){
   const el=host();if(!el)return;
-  if(!list.length){el.innerHTML='<div class="luv-feed-empty"><span>✦</span><b>لا توجد منشورات بعد</b><p>عندما يشارك أعضاء Luvora منشوراتهم ستظهر هنا.</p></div>';return}
-  el.innerHTML=(notice?'<div class="luv-feed-demo-notice">'+esc(notice)+'</div>':'')+list.map(card).join('');
-  el._posts=new Map(list.map(p=>[String(p.id),p]));
+  if(!append){el._posts=new Map();el.innerHTML='';}
+  if(!list.length&&!append){
+   el.innerHTML='<div class="luv-feed-empty"><span>✦</span><b>لا توجد منشورات بعد</b><p>عندما يشارك أعضاء Luvora منشوراتهم ستظهر هنا.</p></div>';
+   return;
+  }
+  const cards=list.map(card).join('');
+  if(append)el.insertAdjacentHTML('beforeend',cards);
+  else el.innerHTML=(notice?'<div class="luv-feed-demo-notice">'+esc(notice)+'</div>':'')+cards;
+  list.forEach(p=>el._posts.set(String(p.id),p));
+  ensureFeedSentinel();
+ }
+ function ensureFeedSentinel(){
+  const el=host();if(!el)return;
+  let sentinel=el.querySelector('#luvFeedSentinel');
+  if(!sentinel){sentinel=document.createElement('div');sentinel.id='luvFeedSentinel';sentinel.className='luv-feed-sentinel';sentinel.setAttribute('aria-hidden','true');el.append(sentinel)}
+  sentinel.hidden=!feedHasMore;
+ }
+ async function renderFeedPage(offset=0,append=false){
+  const el=host();if(!el)return;
+  const {data:rows,error}=await db.from('posts')
+   .select('id,author_id,post_type,content,media_url,media_type,original_post_id,created_at')
+   .in('post_type',['post','reel']).order('created_at',{ascending:false})
+   .range(offset,offset+FEED_PAGE_SIZE-1);
+  if(error)throw error;
+  const page=rows||[];
+  feedHasMore=page.length===FEED_PAGE_SIZE;
+  if(!page.length){if(!append)render([]);else ensureFeedSentinel();return}
+  const blockedResult=await db.from('profile_blocks').select('blocker_id,blocked_id')
+   .or('blocker_id.eq.'+currentUser.id+',blocked_id.eq.'+currentUser.id);
+  if(blockedResult.error)throw blockedResult.error;
+  const blockedIds=new Set((blockedResult.data||[]).map(row=>row.blocker_id===currentUser.id?row.blocked_id:row.blocker_id));
+  const posts=page.filter(post=>!blockedIds.has(post.author_id));
+  if(!posts.length){feedOffset=offset+page.length;ensureFeedSentinel();if(feedHasMore)await renderFeedPage(feedOffset,true);return}
+  const ids=posts.map(p=>p.id),authors=[...new Set(posts.map(p=>p.author_id))];
+  const [profiles,likes,comments,shares,myLikes,postReactions,myDislikes]=await Promise.all([
+   db.from('public_profiles').select('id,username,display_name,avatar_url,verified,is_admin').in('id',authors),
+   db.from('post_likes').select('post_id,user_id').in('post_id',ids),
+   db.from('post_comments').select('post_id').in('post_id',ids),
+   db.from('post_shares').select('post_id').in('post_id',ids),
+   db.from('post_likes').select('post_id').eq('user_id',currentUser.id).in('post_id',ids),
+   db.from('post_reactions').select('post_id,user_id,emoji').in('post_id',ids).eq('emoji','👎'),
+   db.from('post_reactions').select('post_id').eq('user_id',currentUser.id).eq('emoji','👎').in('post_id',ids)
+  ]);
+  for(const result of [profiles,likes,comments,shares,myLikes,postReactions,myDislikes])if(result.error)throw result.error;
+  const people=new Map((profiles.data||[]).map(p=>[p.id,p]));
+  const count=(items,key)=>{const map=new Map();(items||[]).forEach(x=>map.set(x[key],(map.get(x[key])||0)+1));return map};
+  const likeCounts=count(likes.data,'post_id'),commentCounts=count(comments.data,'post_id'),shareCounts=count(shares.data,'post_id'),dislikeCounts=count(postReactions.data,'post_id');
+  const liked=new Set((myLikes.data||[]).map(x=>x.post_id)),disliked=new Set((myDislikes.data||[]).map(x=>x.post_id));
+  const normalized=posts.map(p=>({...p,author:people.get(p.author_id)||{},liked:liked.has(p.id),disliked:disliked.has(p.id),stats:{likes:likeCounts.get(p.id)||0,dislikes:dislikeCounts.get(p.id)||0,comments:commentCounts.get(p.id)||0,shares:shareCounts.get(p.id)||0}}));
+  render(normalized,'',append);
+  feedOffset=offset+page.length;
+ }
+ function setupFeedObserver(){
+  const el=host(),sentinel=el?.querySelector('#luvFeedSentinel');if(!sentinel||!('IntersectionObserver' in window))return;
+  feedObserver?.disconnect();
+  feedObserver=new IntersectionObserver(entries=>{if(entries.some(entry=>entry.isIntersecting))loadMoreFeed()},{rootMargin:'500px 0px'});
+  feedObserver.observe(sentinel);
+ }
+ async function loadMoreFeed(){
+  if(loading||loadingMore||!feedHasMore||!currentUser)return;
+  loadingMore=true;
+  try{await renderFeedPage(feedOffset,true);setupFeedObserver()}
+  catch(error){console.error('Luvora feed pagination:',error);toast('تعذر تحميل المزيد من المنشورات')}
+  finally{loadingMore=false}
+ }
+ function scheduleFeedRefresh(){
+  if(refreshQueued)return;refreshQueued=true;
+  setTimeout(()=>{refreshQueued=false;loadFeed()},350);
+ }
+ function subscribeFeed(){
+  if(!db||!currentUser)return;
+  if(feedChannel){db.removeChannel(feedChannel);feedChannel=null}
+  feedChannel=db.channel('luvora-home-feed-'+currentUser.id)
+   .on('postgres_changes',{event:'*',schema:'public',table:'posts'},scheduleFeedRefresh)
+   .on('postgres_changes',{event:'*',schema:'public',table:'post_likes'},scheduleFeedRefresh)
+   .on('postgres_changes',{event:'*',schema:'public',table:'post_reactions'},scheduleFeedRefresh)
+   .on('postgres_changes',{event:'*',schema:'public',table:'post_comments'},scheduleFeedRefresh)
+   .on('postgres_changes',{event:'*',schema:'public',table:'post_shares'},scheduleFeedRefresh)
+   .subscribe();
  }
  async function loadFeed(){
   const el=host();if(!el||loading)return;loading=true;
+  feedObserver?.disconnect();
   el.innerHTML='<div class="luv-feed-loading"><span class="luv-feed-spinner"></span><p>جارٍ تحميل المنشورات...</p></div>';
   try{
    if(!db){el.innerHTML='<div class="luv-feed-empty"><b>تعذر الاتصال بالخادم</b><p>تحقق من إعدادات Supabase ثم أعد المحاولة.</p></div>';return}
    const {data:auth,error:authError}=await db.auth.getUser();
    if(authError)throw authError;currentUser=auth?.user||null;
-   if(!currentUser){currentProfile=null;renderComposerProfile(null);render(demoPosts,'هذه معاينة توضيحية لشكل المنشورات. سجّل الدخول لعرض منشورات مجتمع Luvora والتفاعل معها.');return}
-   const {data:myProfile}=await db.from('public_profiles').select('id,username,display_name,avatar_url').eq('id',currentUser.id).maybeSingle();
+   if(!currentUser){currentProfile=null;renderComposerProfile(null);render([],'سجّل الدخول لعرض منشورات مجتمع Luvora والتفاعل معها.');return}
+   const {data:myProfile,error:profileError}=await db.from('public_profiles').select('id,username,display_name,avatar_url').eq('id',currentUser.id).maybeSingle();
+   if(profileError)throw profileError;
    currentProfile=myProfile||null;renderComposerProfile(currentProfile);
-   const {data:rows,error}=await db.from('posts').select('id,author_id,post_type,content,media_url,media_type,original_post_id,created_at').in('post_type',['post','reel']).order('created_at',{ascending:false}).limit(20);
-   if(error)throw error;
-   const posts=rows||[];if(!posts.length){render(demoPosts,'لا توجد منشورات حقيقية بعد؛ هذه معاينة توضيحية لتصميم News Feed.');return}
-   const ids=posts.map(p=>p.id),authors=[...new Set(posts.map(p=>p.author_id))];
-   const [profiles,likes,comments,shares,myLikes,postReactions,myDislikes]=await Promise.all([
-    db.from('public_profiles').select('id,username,display_name,avatar_url,verified,is_admin').in('id',authors),
-    db.from('post_likes').select('post_id,user_id').in('post_id',ids),
-    db.from('post_comments').select('post_id').in('post_id',ids),
-    db.from('post_shares').select('post_id').in('post_id',ids),
-    db.from('post_likes').select('post_id').eq('user_id',currentUser.id).in('post_id',ids),
-    db.from('post_reactions').select('post_id,user_id,emoji').in('post_id',ids).eq('emoji','👎'),
-    db.from('post_reactions').select('post_id').eq('user_id',currentUser.id).eq('emoji','👎').in('post_id',ids)
-   ]);
-   for(const result of [profiles,likes,comments,shares,myLikes,postReactions,myDislikes])if(result.error)throw result.error;
-   const people=new Map((profiles.data||[]).map(p=>[p.id,p]));
-   const count=(items,key)=>{const map=new Map();(items||[]).forEach(x=>map.set(x[key],(map.get(x[key])||0)+1));return map};
-   const likeCounts=count(likes.data,'post_id'),commentCounts=count(comments.data,'post_id'),shareCounts=count(shares.data,'post_id');
-   const dislikeCounts=count(postReactions.data,'post_id');
-   const liked=new Set((myLikes.data||[]).map(x=>x.post_id)),disliked=new Set((myDislikes.data||[]).map(x=>x.post_id));
-   const normalized=posts.map(p=>({...p,author:people.get(p.author_id)||{},liked:liked.has(p.id),disliked:disliked.has(p.id),stats:{likes:likeCounts.get(p.id)||0,dislikes:dislikeCounts.get(p.id)||0,comments:commentCounts.get(p.id)||0,shares:shareCounts.get(p.id)||0}}));
-   render(normalized);
+   feedOffset=0;feedHasMore=true;loadingMore=false;
+   await renderFeedPage(0,false);
+   setupFeedObserver();subscribeFeed();
   }catch(error){console.error('Luvora News Feed:',error);el.innerHTML='<div class="luv-feed-empty"><b>تعذر تحميل المنشورات</b><p>'+esc(error.message||'حدث خطأ غير متوقع')+'</p><button type="button" class="luv-feed-login" id="luvFeedRetry">إعادة المحاولة</button></div>'}
   finally{loading=false}
  }
@@ -286,6 +347,7 @@
   document.addEventListener('luvora:feed-refresh',loadFeed);
   loadFeed();
   $('#luvPostViewer')?.addEventListener('close',loadFeed);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&currentUser)scheduleFeedRefresh()});
  });
  // Keep the examples available for a deliberate visual preview without polluting live feeds.
  window.LuvoraNewsFeed={refresh:loadFeed,demoPosts:demoPosts};
