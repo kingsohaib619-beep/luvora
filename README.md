@@ -46,6 +46,26 @@ The migration includes profile-row access restrictions, protected account fields
 - The `luvora-chat-media` bucket must remain private and its Storage policies must restrict objects to chat participants/owners.
 - Keep backups, monitoring, moderation workflows, a privacy policy, and terms of service configured before opening the platform broadly.
 
+
+### Public views and privileged RPC hardening (2026-12-18)
+
+The following independent migrations were applied to the connected production database and are committed under `supabase/migrations/`:
+
+- `20261218132627_harden_public_views_and_rpc_security.sql`
+- `20261218132759_internalize_security_definer_rpc_implementations.sql`
+
+The public view names and column contracts remain unchanged:
+- `public_profiles` is now a `security_invoker` view. Its public-safe profile projection and separately protected private details are stored in the non-exposed `luvora_private` schema. Private bio, cover, and profile-music fields are visible only to the owner or an accepted follower.
+- `public_link_pages` is now a `security_invoker` view over a published-only projection. Unpublished pages remain hidden.
+- Projection tables are maintained by database triggers; the original `profiles`, `link_pages`, and `gifts` tables remain authoritative.
+- `get_public_gift` and `is_username_available` now run as `SECURITY INVOKER` over narrow public projections.
+- Existing authenticated RPC names, argument lists, and return types are preserved. Their privileged implementations were moved into `luvora_private`; public RPC entry points are `SECURITY INVOKER` wrappers.
+- `can_repost_post` now rejects a supplied viewer ID that does not match `auth.uid()`. Link-slug availability checks are restricted to the current owner.
+
+Post-migration checks on 2026-12-18 confirmed anonymous access to public profiles, published links, and public gifts; private profile details were hidden from anonymous and unrelated accounts but remained visible to an accepted follower. Unpublished links were not returned. The Supabase Security Advisor no longer reported public security-definer views or executable SECURITY DEFINER RPCs in the exposed `public` schema.
+
+The remaining Security Advisor notices are separate: leaked-password protection must be enabled in the Supabase Auth Dashboard, and the rate-limit table intentionally has RLS enabled with no client policies (deny-all).
+
 ## Manual regression checklist
 
 - Sign up, confirm email, sign in, sign out, and complete password recovery.
