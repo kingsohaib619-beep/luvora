@@ -7,6 +7,8 @@ drop policy if exists "authenticated users can view profiles" on public.profiles
 drop policy if exists "profiles read own" on public.profiles;
 drop policy if exists "profiles update own" on public.profiles;
 drop policy if exists "users update own profile" on public.profiles;
+drop policy if exists "profiles read self or admins" on public.profiles;
+drop policy if exists "profiles update own row" on public.profiles;
 create policy "profiles read self or admins"
 on public.profiles for select to authenticated
 using (id = (select auth.uid()) or public.is_admin());
@@ -17,11 +19,41 @@ with check (id = (select auth.uid()));
 
 -- Column-level UPDATE: no client writes to email, role, verified, banned_until or id.
 revoke update on table public.profiles from authenticated, anon, public;
+revoke update (id, email, role, verified, banned_until)
+  on table public.profiles from authenticated, anon, public;
 grant update (
   display_name, bio, avatar_url, gender, cover_url, username,
   is_private, profile_music_url, profile_music_title, updated_at
 ) on table public.profiles to authenticated;
 grant select on table public.profiles to authenticated;
+
+-- Defense in depth: sensitive account flags cannot be changed by a non-admin client,
+-- even if a broad UPDATE grant is accidentally reintroduced later.
+create or replace function public.prevent_client_profile_privilege_escalation()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $
+begin
+  if auth.uid() is not null and not public.is_admin() then
+    if new.email is distinct from old.email
+      or new.role is distinct from old.role
+      or new.verified is distinct from old.verified
+      or new.banned_until is distinct from old.banned_until then
+      raise exception 'تغيير بيانات الصلاحيات والحساب محصور بالإدارة.'
+        using errcode = '42501';
+    end if;
+  end if;
+  return new;
+end;
+$;
+drop trigger if exists protect_profile_role on public.profiles;
+drop trigger if exists protect_profile_privileged_fields on public.profiles;
+create trigger protect_profile_privileged_fields
+before update of email, role, verified, banned_until on public.profiles
+for each row execute function public.prevent_client_profile_privilege_escalation();
+revoke all on function public.prevent_client_profile_privilege_escalation() from public;
 
 -- Canonical safe public profile projection.
 create or replace view public.public_profiles
@@ -70,10 +102,16 @@ $$;
 revoke all on function public.get_public_gift(text) from public;
 grant execute on function public.get_public_gift(text) to anon, authenticated;
 
--- Anonymous users may read published link-page presentation fields only.
+-- Public visitors read a safe projection; authenticated owners retain full access
+-- to their own row through the owners-manage policy on link_pages.
+drop policy if exists "public reads published link pages" on public.link_pages;
 revoke select on table public.link_pages from anon, public;
-grant select (
-  slug, display_name, bio, avatar_url, theme, button_style,
-  links, is_published, created_at, updated_at
-) on table public.link_pages to anon;
 grant select, insert, update, delete on table public.link_pages to authenticated;
+
+create or replace view public.public_link_pages
+with (security_barrier = true) as
+select slug, display_name, bio, avatar_url, theme, button_style, links, is_published
+from public.link_pages
+where is_published = true;
+revoke all on public.public_link_pages from public;
+grant select on public.public_link_pages to anon, authenticated;
