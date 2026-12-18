@@ -32,9 +32,9 @@ async function shareProfile(username){
  const url=profileShareUrl(username),title='Luvora · @'+username;
  try{
   if(navigator.share){await navigator.share({title,text:'تابع ملفي الشخصي على Luvora',url});return}
-  if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(url);alert('تم نسخ رابط الملف الشخصي.')}
-  else{const input=document.createElement('textarea');input.value=url;input.style.position='fixed';input.style.opacity='0';document.body.append(input);input.select();const ok=document.execCommand('copy');input.remove();if(!ok)throw Error('تعذر نسخ الرابط.');alert('تم نسخ رابط الملف الشخصي.')}
- }catch(e){if(e?.name!=='AbortError')alert(e?.message||'تعذرت مشاركة الملف الشخصي.')}
+  if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(url);window.luvoraToast('تم نسخ رابط الملف الشخصي.')}
+  else{const input=document.createElement('textarea');input.value=url;input.style.position='fixed';input.style.opacity='0';document.body.append(input);input.select();const ok=document.execCommand('copy');input.remove();if(!ok)throw Error('تعذر نسخ الرابط.');window.luvoraToast('تم نسخ رابط الملف الشخصي.')}
+ }catch(e){if(e?.name!=='AbortError')window.luvoraToast(e?.message||'تعذرت مشاركة الملف الشخصي.')}
 }
 function reportProfile(db,username){
  let dlg=document.querySelector('#luvProfileReportDialog');
@@ -46,7 +46,7 @@ function reportProfile(db,username){
    e.preventDefault();const form=e.currentTarget,submit=form.querySelector('[type=submit]'),status=form.querySelector('.luv-report-status');submit.disabled=true;status.textContent='جارٍ إرسال البلاغ...';
    const {error}=await db.rpc('report_profile',{target_username:dlg.dataset.username,report_reason:form.elements.reason.value,report_details:form.elements.details.value.trim()});
    if(error){status.textContent='تعذر إرسال البلاغ: '+error.message;submit.disabled=false;return}
-   dlg.close();form.reset();alert('شكراً لك. تم استلام بلاغك وسنراجعه.');submit.disabled=false;
+   dlg.close();form.reset();window.luvoraToast('شكراً لك. تم استلام بلاغك وسنراجعه.');submit.disabled=false;
   };
  }
  dlg.dataset.username=username;dlg.querySelector('.luv-report-status').textContent='';dlg.showModal();
@@ -140,8 +140,8 @@ async function init(){
    isSelf:!!safety?.is_self,
    onShare:()=>shareProfile(p.username),
    onReport:()=>reportProfile(db,p.username),
-   onBlock:async()=>{if(!confirm('هل تريد حظر هذا المستخدم؟ لن تتمكن من التفاعل معه من ملفه الشخصي.'))return;const {error}=await db.rpc('block_profile',{target_username:p.username});if(error){alert('تعذر حظر المستخدم: '+error.message);return}location.reload()},
-   onUnblock:safety?.blocked_by_me?async()=>{const {error}=await db.rpc('unblock_profile',{target_username:p.username});if(error){alert('تعذر إلغاء الحظر: '+error.message);return}location.reload()}:null
+   onBlock:async()=>{if(!confirm('هل تريد حظر هذا المستخدم؟ لن تتمكن من التفاعل معه من ملفه الشخصي.'))return;const {error}=await db.rpc('block_profile',{target_username:p.username});if(error){window.luvoraToast('تعذر حظر المستخدم: '+error.message);return}location.reload()},
+   onUnblock:safety?.blocked_by_me?async()=>{const {error}=await db.rpc('unblock_profile',{target_username:p.username});if(error){window.luvoraToast('تعذر إلغاء الحظر: '+error.message);return}location.reload()}:null
   });
   publicActionsHost.querySelector('.luv-profile-safety-actions')?.remove();
   const actionLine=publicActionsHost.querySelector('.follow-action-line');
