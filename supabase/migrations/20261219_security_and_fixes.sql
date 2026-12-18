@@ -240,7 +240,7 @@ begin
  end if;
  return jsonb_build_object('status',v_status,'relationship_id',v_id);
 end;
-$;
+$$;
 revoke all on function public.follow_user(text) from public,anon;
 grant execute on function public.follow_user(text) to authenticated;
 
@@ -335,7 +335,7 @@ returns jsonb language sql stable security definer set search_path=public as $$
        order by created_at desc limit 100) n
  left join public.profiles p on p.id=n.actor_id
  where auth.uid() is not null;
-$;
+$$;
 revoke all on function public.get_my_notifications() from public,anon;
 grant execute on function public.get_my_notifications() to authenticated;
 
