@@ -509,3 +509,20 @@ create index if not exists profile_reports_reported_id_idx on public.profile_rep
 create index if not exists profile_reports_reporter_id_idx on public.profile_reports(reporter_id);
 create index if not exists template_uploads_uploaded_by_idx on public.template_uploads(uploaded_by);
 create index if not exists templates_created_by_idx on public.templates(created_by);
+
+
+-- Safe username availability RPC used by the signup form.
+create or replace function public.is_username_available(p_username text)
+returns boolean language sql stable security definer set search_path=public as $$
+ select case
+  when p_username is null or p_username !~ '^[a-z0-9_]{3,20}$' then false
+  else not exists(
+   select 1 from public.profiles p
+   where lower(p.username)=lower(p_username)
+     and (auth.uid() is null or p.id<>auth.uid())
+  )
+ end;
+$$;
+revoke all on function public.is_username_available(text) from public;
+grant execute on function public.is_username_available(text) to anon,authenticated;
+
