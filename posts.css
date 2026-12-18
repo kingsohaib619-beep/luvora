@@ -133,3 +133,8 @@
 .luv-viewer-author>div:last-child{display:grid;grid-template-columns:auto auto;justify-content:start;column-gap:5px}
 .luv-viewer-author>div:last-child time{grid-column:1/-1}
 .luv-comment-meta .luv-verified-badge{width:14px;height:14px;flex-basis:14px;margin-inline-start:0;transform:none}
+
+/* Keep verified check immediately beside the author's display name */
+.luv-viewer-author>div:last-child{display:flex!important;align-items:center;gap:5px;flex-wrap:wrap}
+.luv-viewer-author>div:last-child time{flex-basis:100%;margin:0}
+.luv-viewer-author .luv-verified-badge{display:inline-flex!important;width:16px;height:16px;flex:0 0 16px;margin:0;vertical-align:middle}
