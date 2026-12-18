@@ -24,7 +24,7 @@
  recoveryCodeInput.maxLength=6;
  recoveryCodeInput.setAttribute('maxlength','6');
  recoveryCodeInput.setAttribute('pattern','[0-9]{6}');
- recoveryCodeInput.addEventListener('input',()=>{recoveryCodeInput.value=recoveryCodeInput.value.replace(/\\D/g,'').slice(0,8)});
+ recoveryCodeInput.addEventListener('input',()=>{recoveryCodeInput.value=recoveryCodeInput.value.replace(/\D/g,'').slice(0,6)});
  let stage='email';
  function setStage(next){
   stage=next;
