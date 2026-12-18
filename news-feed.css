@@ -205,3 +205,13 @@
  .luv-feed-stats{gap:4px;font-size:10px}
  .luv-feed-action{font-size:11px}
 }
+
+/* Four evenly spaced post actions, matching the Like / Comment / Dislike / Share row. */
+.luv-feed-actions{grid-template-columns:repeat(4,minmax(0,1fr))}
+.luv-feed-dislike-count svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.luv-feed-action[data-feed-dislike].active{color:#d7a0c4;background:#d78ca81a}
+@media(max-width:600px){
+ .luv-feed-actions{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .luv-feed-action{gap:4px;font-size:11px}
+ .luv-feed-action svg{width:16px;height:16px}
+}
