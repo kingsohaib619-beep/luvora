@@ -323,3 +323,80 @@ update storage.buckets set
 ]
 where id='luvora-chat-media';
 
+
+
+-- Availability check includes unpublished slugs without exposing their rows.
+create or replace function public.is_link_slug_available(p_slug text,p_owner_id uuid default auth.uid())
+returns boolean language sql stable security definer set search_path=public as $$
+ select case when p_slug is null or p_slug !~ '^[a-z0-9][a-z0-9-]{2,29}$' then false
+ else not exists(select 1 from public.link_pages lp where lp.slug=p_slug and lp.owner_id is distinct from p_owner_id) end;
+$$;
+revoke all on function public.is_link_slug_available(text,uuid) from public;
+grant execute on function public.is_link_slug_available(text,uuid) to authenticated;
+
+-- Basic database-enforced action throttling.
+create table if not exists public.luvora_action_rate_limits(
+ id bigint generated always as identity primary key,
+ user_id uuid not null references auth.users(id) on delete cascade,
+ action_name text not null,
+ created_at timestamptz not null default now()
+);
+create index if not exists luvora_action_rate_limits_lookup_idx
+ on public.luvora_action_rate_limits(user_id,action_name,created_at desc);
+alter table public.luvora_action_rate_limits enable row level security;
+revoke all on public.luvora_action_rate_limits from public,anon,authenticated;
+
+create or replace function public.enforce_luvora_action_rate_limit()
+returns trigger language plpgsql security definer set search_path=public as $$
+declare v_user uuid; v_action text; v_limit integer; v_window interval; v_count integer;
+begin
+ v_user:=case when tg_table_name='posts' then new.author_id
+   when tg_table_name='direct_messages' then new.sender_id
+   when tg_table_name in ('post_comments','post_likes','post_reactions','post_shares','post_reports') then coalesce(new.user_id,new.reporter_id)
+   when tg_table_name='profile_reports' then new.reporter_id
+   when tg_table_name='follows' then new.follower_id
+   else auth.uid() end;
+ if v_user is null then raise exception 'تعذر تحديد صاحب العملية.'; end if;
+ v_action:=tg_table_name;
+ if tg_table_name in ('post_likes','post_reactions','post_shares') then
+   v_limit:=30;v_window:=interval '1 minute';
+ elsif tg_table_name='direct_messages' then
+   v_limit:=20;v_window:=interval '1 minute';
+ elsif tg_table_name='posts' then
+   v_limit:=5;v_window:=interval '5 minutes';
+ elsif tg_table_name='post_comments' then
+   v_limit:=10;v_window:=interval '1 minute';
+ elsif tg_table_name in ('post_reports','profile_reports') then
+   v_limit:=5;v_window:=interval '1 hour';
+ elsif tg_table_name='follows' then
+   v_limit:=30;v_window:=interval '1 hour';
+ else return new;
+ end if;
+ perform pg_advisory_xact_lock(hashtextextended(v_user::text||':'||v_action,0));
+ select count(*) into v_count from public.luvora_action_rate_limits
+ where user_id=v_user and action_name=v_action and created_at>now()-v_window;
+ if v_count>=v_limit then raise exception 'تجاوزت الحد المسموح من العمليات. حاول لاحقاً.' using errcode='P0001'; end if;
+ insert into public.luvora_action_rate_limits(user_id,action_name) values(v_user,v_action);
+ return new;
+end;
+$$;
+revoke all on function public.enforce_luvora_action_rate_limit() from public;
+drop trigger if exists luvora_rate_posts on public.posts;
+create trigger luvora_rate_posts before insert on public.posts for each row execute function public.enforce_luvora_action_rate_limit();
+drop trigger if exists luvora_rate_messages on public.direct_messages;
+create trigger luvora_rate_messages before insert on public.direct_messages for each row execute function public.enforce_luvora_action_rate_limit();
+drop trigger if exists luvora_rate_comments on public.post_comments;
+create trigger luvora_rate_comments before insert on public.post_comments for each row execute function public.enforce_luvora_action_rate_limit();
+drop trigger if exists luvora_rate_likes on public.post_likes;
+create trigger luvora_rate_likes before insert on public.post_likes for each row execute function public.enforce_luvora_action_rate_limit();
+drop trigger if exists luvora_rate_reactions on public.post_reactions;
+create trigger luvora_rate_reactions before insert on public.post_reactions for each row execute function public.enforce_luvora_action_rate_limit();
+drop trigger if exists luvora_rate_shares on public.post_shares;
+create trigger luvora_rate_shares before insert on public.post_shares for each row execute function public.enforce_luvora_action_rate_limit();
+drop trigger if exists luvora_rate_post_reports on public.post_reports;
+create trigger luvora_rate_post_reports before insert on public.post_reports for each row execute function public.enforce_luvora_action_rate_limit();
+drop trigger if exists luvora_rate_profile_reports on public.profile_reports;
+create trigger luvora_rate_profile_reports before insert on public.profile_reports for each row execute function public.enforce_luvora_action_rate_limit();
+drop trigger if exists luvora_rate_follows on public.follows;
+create trigger luvora_rate_follows before insert on public.follows for each row execute function public.enforce_luvora_action_rate_limit();
+

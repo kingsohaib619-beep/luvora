@@ -30,7 +30,7 @@ Luvora is a mobile-first social platform with digital gifts, user profiles, post
 
 ## Existing production project warning
 
-The production database migration history may not match the SQL files currently in this repository. Do not rerun the base schema or legacy migrations on an existing production database without comparing the actual schema and migration history first. The security migration is committed as a file but is not automatically executed by a GitHub push.
+The production database migration history may not match the SQL files currently in this repository. Do not rerun the base schema or legacy migrations on an existing production database without comparing the actual schema and migration history first. The security migration is committed as a file but is not automatically executed by a GitHub push. Apply `supabase/migrations/20261219_security_and_fixes.sql` only after confirming the earlier timestamped migrations have been applied; it expects the existing posts, follows, reports, link-pages, and messenger tables.
 
 ## Security and deployment notes
 
