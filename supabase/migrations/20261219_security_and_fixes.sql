@@ -86,7 +86,7 @@ select
   (p.role = 'admin') as is_admin,
   p.is_private,
   p.id,
-  coalesce(p.hide_presence,false) as hide_presence
+  case when p.id=auth.uid() then p.hide_presence else false end as hide_presence
 from public.profiles p
 where p.username is not null and p.username <> '';
 revoke all on public.public_profiles from public, anon;

@@ -35,7 +35,7 @@ async function loadUsers(){
  let query=db.from('profiles').select('id,username,display_name,role,verified,banned_until,created_at',{count:'exact'})
   .order('created_at',{ascending:false}).range(page*pageSize,(page+1)*pageSize-1);
  if(q){
-  const safe=q.replace(/[(),]/g,' ').replace(/\\/g,'\\\\').replace(/%/g,'\\%').replace(/_/g,'\\_').trim();
+  const safe=q.replace(/[(),'"]/g,' ').replace(/\\/g,'\\\\').replace(/%/g,'\\%').replace(/_/g,'\\_').trim();
   if(safe)query=query.or('username.ilike.%'+safe+'%,display_name.ilike.%'+safe+'%');
  }
  const {data,error,count}=await query;
