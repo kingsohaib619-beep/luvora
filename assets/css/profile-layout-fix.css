@@ -104,7 +104,7 @@
   text-align:center!important;
   overflow-wrap:anywhere!important;
   word-break:normal!important;
-  direction:auto!important;
+  direction:inherit!important;
   unicode-bidi:plaintext!important;
 }
 #profilePage #myFollowStats{
