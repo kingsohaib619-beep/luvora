@@ -554,7 +554,7 @@ html[dir=ltr] .profile-cover>.eyebrow{right:auto;left:20px}
 
 /* Action row: flexible edit button plus a circular 40–42px More control. */
 #profilePage .profile-edit-trigger{
-  grid-column:1!important;
+  grid-column:2!important;
   grid-row:3!important;
   display:flex!important;
   align-items:center!important;
@@ -578,7 +578,7 @@ html[dir=ltr] .profile-cover>.eyebrow{right:auto;left:20px}
   white-space:nowrap!important;
 }
 #profilePage .luv-profile-share-actions{
-  grid-column:2!important;
+  grid-column:1!important;
   grid-row:3!important;
   display:flex!important;
   align-items:left!important;
