@@ -32,7 +32,7 @@
  const avatar=(person)=>{
   const name=person?.display_name||person?.username||'عضو Luvora';
   const fallback='<span class="luv-feed-avatar-fallback">'+esc(name.trim().charAt(0)||'م')+'</span>';
-  return '<span class="luv-feed-avatar">'+(person?.avatar_url?'<img src="'+esc(person.avatar_url)+'" alt="" loading="lazy" onerror="this.hidden=true;this.nextElementSibling.hidden=false">'+fallback.replace('<span class="luv-feed-avatar-fallback">','<span class="luv-feed-avatar-fallback" hidden>'):fallback)+'</span>';
+  return '<span class="luv-feed-avatar">'+(person?.avatar_url?'<img src="'+esc(person.avatar_url)+'" alt="" loading="lazy" data-luvora-image-fallback="next">'+fallback.replace('<span class="luv-feed-avatar-fallback">','<span class="luv-feed-avatar-fallback" hidden>'):fallback)+'</span>';
  };
  const verified=p=>p?.is_admin?'<span class="luv-feed-verified admin" title="إدارة">✓</span>':p?.verified?'<span class="luv-feed-verified" title="حساب موثق">✓</span>':'';
  const profileUrl=username=>'profile.html?username='+encodeURIComponent(username||'');
@@ -65,7 +65,7 @@
  }
  function renderComposerProfile(profile){
   const avatarEl=$('#luvFeedMyAvatar');if(!avatarEl)return;
-  avatarEl.innerHTML=profile?.avatar_url?'<img src="'+esc(profile.avatar_url)+'" alt="" onerror="this.hidden=true">':'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>';
+  avatarEl.innerHTML=profile?.avatar_url?'<img src="'+esc(profile.avatar_url)+'" alt="" data-luvora-image-fallback="hide">':'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>';
   const draft=$('#luvFeedDraft');if(draft)draft.placeholder=currentUser?'بم تفكر اليوم؟':'سجّل الدخول وشارك أفكارك مع المجتمع...';
  }
  function openComposer(type='post',focusMedia=false){
@@ -253,7 +253,7 @@
  }
  function inlineAvatar(person){
   const name=person?.display_name||person?.username||'مستخدم';
-  return '<span class="luv-inline-comment-avatar">'+(person?.avatar_url?'<img src="'+esc(person.avatar_url)+'" alt="" loading="lazy" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span hidden>'+esc(name.charAt(0))+'</span>':'<span>'+esc(name.charAt(0))+'</span>')+'</span>';
+  return '<span class="luv-inline-comment-avatar">'+(person?.avatar_url?'<img src="'+esc(person.avatar_url)+'" alt="" loading="lazy" data-luvora-image-fallback="next"><span hidden>'+esc(name.charAt(0))+'</span>':'<span>'+esc(name.charAt(0))+'</span>')+'</span>';
  }
  function renderInlineComment(comment,children,people,reactions,depth=0){
   const person=people.get(comment.user_id)||{},name=person.display_name||person.username||'مستخدم';
