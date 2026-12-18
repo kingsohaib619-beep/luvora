@@ -42,7 +42,7 @@
    return '';
  };
  const relativeTime=value=>{if(!value)return 'منشور';const seconds=Math.max(0,Math.floor((Date.now()-new Date(value).getTime())/1000));if(seconds<60)return 'الآن';if(seconds<3600)return 'قبل '+Math.floor(seconds/60)+' د';if(seconds<86400)return 'قبل '+Math.floor(seconds/3600)+' س';if(seconds<30*86400)return 'قبل '+Math.floor(seconds/86400)+' ي';return new Intl.DateTimeFormat('ar',{day:'numeric',month:'short'}).format(new Date(value))};
- const avatar=(url,name)=>url?'<img src="'+esc(url)+'" alt="" loading="lazy" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="luv-avatar-fallback" hidden>'+esc((name||'م').trim().charAt(0)||'م')+'</span>':'<span class="luv-avatar-fallback">'+esc((name||'م').trim().charAt(0)||'م')+'</span>';
+ const avatar=(url,name)=>url?'<img src="'+esc(url)+'" alt="" loading="lazy" data-luvora-image-fallback="next"><span class="luv-avatar-fallback" hidden>'+esc((name||'م').trim().charAt(0)||'م')+'</span>':'<span class="luv-avatar-fallback">'+esc((name||'م').trim().charAt(0)||'م')+'</span>';
  const reactionCounts={};(reactions||[]).forEach(x=>reactionCounts[x.emoji]=(reactionCounts[x.emoji]||0)+1);
  const mine=new Set((reactions||[]).filter(x=>x.user_id===state.user?.id).map(x=>x.emoji));
  const canEngage=!!state.user&&post?.author_id!==state.user.id;
