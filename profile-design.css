@@ -314,3 +314,53 @@ html[dir=ltr] .profile-cover>.eyebrow{right:auto;left:20px}
  max-width:100%!important;
  overflow-wrap:anywhere!important;
 }
+
+
+/* Keep each display name and its badge as one bidi-aware inline unit.
+   dir=auto on the group lets Arabic names place the badge at visual end
+   (left), and Latin names place it at visual end (right). */
+#profilePage .profile-display-name-line,
+#publicProfileCard .profile-name-line{
+ display:flex!important;
+ flex-direction:row!important;
+ align-items:center!important;
+ justify-content:center!important;
+ width:100%!important;
+ min-width:0!important;
+ max-width:100%!important;
+ overflow:visible!important;
+}
+.profile-name-group{
+ display:inline-flex!important;
+ flex-direction:row!important;
+ align-items:center!important;
+ justify-content:center!important;
+ gap:6px!important;
+ direction:auto!important;
+ unicode-bidi:plaintext!important;
+ width:max-content!important;
+ max-width:100%!important;
+ min-width:0!important;
+ flex-wrap:nowrap!important;
+ white-space:nowrap!important;
+}
+.profile-name-group [dir="auto"]{
+ direction:auto!important;
+ unicode-bidi:plaintext!important;
+}
+#profilePage .profile-name-group .profile-display-name,
+#publicProfileCard .profile-name-group #publicName{
+ display:block!important;
+ flex:0 1 auto!important;
+ min-width:0!important;
+ max-width:100%!important;
+ margin:0!important;
+ padding:0!important;
+ white-space:nowrap!important;
+ overflow:hidden!important;
+ text-overflow:ellipsis!important;
+}
+.profile-name-group .luv-profile-verified-badge{
+ flex:0 0 17px!important;
+ margin:0!important;
+}
