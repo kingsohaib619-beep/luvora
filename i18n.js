@@ -101,3 +101,4 @@ if(document.body)observer.observe(document.body,{childList:true,subtree:true});
 window.addEventListener("storage",event=>{
  if(event.key==="luvora-language"&&event.newValue)apply(event.newValue,false);
 });
+})();
