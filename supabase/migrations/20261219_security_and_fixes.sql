@@ -331,13 +331,6 @@ where id='luvora-chat-media';
 
 
 
--- Prevent repeated shares and duplicate reposts by the same account.
-create unique index if not exists post_shares_one_per_user_idx
- on public.post_shares(post_id,user_id) where user_id is not null;
-create unique index if not exists posts_one_repost_per_author_idx
- on public.posts(author_id,original_post_id)
- where post_type='repost' and original_post_id is not null;
-
 -- Availability check includes unpublished slugs without exposing their rows.
 create or replace function public.is_link_slug_available(p_slug text,p_owner_id uuid default auth.uid())
 returns boolean language sql stable security definer set search_path=public as $$
@@ -371,6 +364,7 @@ begin
  else v_user:=auth.uid();
  end if;
  if v_user is null then raise exception 'تعذر تحديد صاحب العملية.'; end if;
+ if random()<0.02 then delete from public.luvora_action_rate_limits where created_at < now()-interval '2 days'; end if;
  v_action:=tg_table_name;
  if tg_table_name in ('post_likes','post_reactions','post_shares') then
    v_limit:=30;v_window:=interval '1 minute';
@@ -440,3 +434,48 @@ create unique index if not exists posts_one_repost_per_user_idx
 create unique index if not exists post_shares_one_per_user_idx
  on public.post_shares(post_id,user_id)
  where user_id is not null;
+
+
+-- Trigger functions are invoked by PostgreSQL triggers, never through the Data API.
+revoke all on function public.handle_new_user() from public, anon, authenticated;
+revoke all on function public.luvora_apply_notification_preferences() from public, anon, authenticated;
+revoke all on function public.luvora_notify_activity() from public, anon, authenticated;
+revoke all on function public.luvora_validate_comment_parent() from public, anon, authenticated;
+revoke all on function public.prevent_client_role_escalation() from public, anon, authenticated;
+
+-- The admin predicate is needed by authenticated RLS policies, not anonymous clients.
+revoke all on function public.is_admin() from public, anon;
+grant execute on function public.is_admin() to authenticated;
+
+-- Split public template reads from signed-in admin visibility.
+drop policy if exists "active templates public" on public.templates;
+drop policy if exists "active templates authenticated" on public.templates;
+drop policy if exists "admin manages templates" on public.templates;
+create policy "active templates public"
+on public.templates for select to anon using (is_active = true);
+create policy "active templates authenticated"
+on public.templates for select to authenticated using (is_active = true or public.is_admin());
+create policy "admin inserts templates"
+on public.templates for insert to authenticated with check (public.is_admin());
+create policy "admin updates templates"
+on public.templates for update to authenticated using (public.is_admin()) with check (public.is_admin());
+create policy "admin deletes templates"
+on public.templates for delete to authenticated using (public.is_admin());
+drop policy if exists "admin reads template uploads" on public.template_uploads;
+
+-- Missing foreign-key indexes reported by the Supabase performance advisor.
+create index if not exists gifts_owner_id_idx on public.gifts(owner_id);
+create index if not exists gifts_template_id_idx on public.gifts(template_id);
+create index if not exists luvora_message_reactions_user_id_idx on public.luvora_message_reactions(user_id);
+create index if not exists notifications_actor_id_idx on public.notifications(actor_id);
+create index if not exists post_comment_reactions_user_id_idx on public.post_comment_reactions(user_id);
+create index if not exists post_comments_parent_id_idx on public.post_comments(parent_id);
+create index if not exists post_comments_user_id_idx on public.post_comments(user_id);
+create index if not exists post_likes_user_id_idx on public.post_likes(user_id);
+create index if not exists post_reactions_user_id_idx on public.post_reactions(user_id);
+create index if not exists post_reports_post_id_idx on public.post_reports(post_id);
+create index if not exists post_shares_user_id_idx on public.post_shares(user_id);
+create index if not exists profile_reports_reported_id_idx on public.profile_reports(reported_id);
+create index if not exists profile_reports_reporter_id_idx on public.profile_reports(reporter_id);
+create index if not exists template_uploads_uploaded_by_idx on public.template_uploads(uploaded_by);
+create index if not exists templates_created_by_idx on public.templates(created_by);
