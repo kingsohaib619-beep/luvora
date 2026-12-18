@@ -215,3 +215,7 @@
  .luv-feed-action{gap:4px;font-size:11px}
  .luv-feed-action svg{width:16px;height:16px}
 }
+
+/* Sentinel used by the News Feed infinite-scroll observer. */
+.luv-feed-sentinel{width:100%;height:2px;pointer-events:none}
+.luv-feed-sentinel[hidden]{display:none}
