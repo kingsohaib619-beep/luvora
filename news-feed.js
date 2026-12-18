@@ -8,7 +8,7 @@
  const configured=cfg.SUPABASE_URL?.startsWith('https://')&&cfg.SUPABASE_ANON_KEY&&!cfg.SUPABASE_ANON_KEY.startsWith('YOUR_');
  const db=configured?window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY):null;
  const host=()=>$('#luvNewsFeed');
- let currentUser=null,loading=false;
+ let currentUser=null,currentProfile=null,loading=false;
  const toast=message=>{const node=$('#toast');if(!node)return;node.textContent=message;node.classList.add('show');clearTimeout(node._luvTimer);node._luvTimer=setTimeout(()=>node.classList.remove('show'),2600)};
  const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const svg={
@@ -66,6 +66,23 @@
     '<button type="button" class="luv-feed-action" data-feed-share="'+esc(p.id)+'" '+(p.demo?'disabled':'')+'>'+svg.share+'<span>مشاركة</span></button>'+
    '</div><section class="luv-feed-comments" data-inline-comments="'+esc(p.id)+'" hidden><div class="luv-inline-comments-loading">جارٍ تحميل التعليقات...</div></section></article>';
  }
+ function renderComposerProfile(profile){
+  const avatarEl=$('#luvFeedMyAvatar');if(!avatarEl)return;
+  avatarEl.innerHTML=profile?.avatar_url?'<img src="'+esc(profile.avatar_url)+'" alt="" onerror="this.hidden=true">':'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>';
+  const draft=$('#luvFeedDraft');if(draft)draft.placeholder=currentUser?'بم تفكر اليوم؟':'سجّل الدخول وشارك أفكارك مع المجتمع...';
+ }
+ function openComposer(type='post',focusMedia=false){
+  if(!currentUser){$('#accountBtn')?.click();return}
+  const content=$('#luvFeedDraft')?.value||'';
+  if(!window.LuvoraPosts?.openComposer){toast('أداة إنشاء المنشور غير جاهزة. حدّث الصفحة.');return}
+  window.LuvoraPosts.openComposer({content,type,focusMedia});
+ }
+ function insertDraft(value){
+  const field=$('#luvFeedDraft');if(!field)return;
+  const start=field.selectionStart??field.value.length,end=field.selectionEnd??field.value.length;
+  field.value=field.value.slice(0,start)+value+field.value.slice(end);
+  field.focus();field.setSelectionRange(start+value.length,start+value.length);
+ }
  function render(list,notice=''){
   const el=host();if(!el)return;
   if(!list.length){el.innerHTML='<div class="luv-feed-empty"><span>✦</span><b>لا توجد منشورات بعد</b><p>عندما يشارك أعضاء Luvora منشوراتهم ستظهر هنا.</p></div>';return}
@@ -79,7 +96,9 @@
    if(!db){el.innerHTML='<div class="luv-feed-empty"><b>تعذر الاتصال بالخادم</b><p>تحقق من إعدادات Supabase ثم أعد المحاولة.</p></div>';return}
    const {data:auth,error:authError}=await db.auth.getUser();
    if(authError)throw authError;currentUser=auth?.user||null;
-   if(!currentUser){render(demoPosts,'هذه معاينة توضيحية لشكل المنشورات. سجّل الدخول لعرض منشورات مجتمع Luvora والتفاعل معها.');return}
+   if(!currentUser){currentProfile=null;renderComposerProfile(null);render(demoPosts,'هذه معاينة توضيحية لشكل المنشورات. سجّل الدخول لعرض منشورات مجتمع Luvora والتفاعل معها.');return}
+   const {data:myProfile}=await db.from('public_profiles').select('id,username,display_name,avatar_url').eq('id',currentUser.id).maybeSingle();
+   currentProfile=myProfile||null;renderComposerProfile(currentProfile);
    const {data:rows,error}=await db.from('posts').select('id,author_id,post_type,content,media_url,media_type,original_post_id,created_at').in('post_type',['post','reel']).order('created_at',{ascending:false}).limit(20);
    if(error)throw error;
    const posts=rows||[];if(!posts.length){render(demoPosts,'لا توجد منشورات حقيقية بعد؛ هذه معاينة توضيحية لتصميم News Feed.');return}
@@ -208,6 +227,9 @@
   await window.LuvoraPosts.openPostAndMenu(post);
  }
  function handleClick(event){
+  const account=event.target.closest('#luvMobileAccount');if(account){$('#accountBtn')?.click();return}
+  const media=event.target.closest('[data-compose-media]');if(media){openComposer(media.dataset.composeMedia==='video'?'reel':'post',true);return}
+  const insert=event.target.closest('[data-compose-insert]');if(insert){insertDraft(insert.dataset.composeInsert==='mention'?'@':' 😊');return}
   const retry=event.target.closest('#luvFeedRetry');if(retry){loadFeed();return}
   const login=event.target.closest('#luvFeedLogin');if(login){$('#accountBtn')?.click();return}
   const more=event.target.closest('[data-feed-more]');if(more){openMore(more.dataset.feedMore);return}
@@ -223,6 +245,11 @@
  }
  document.addEventListener('DOMContentLoaded',()=>{
   host()?.addEventListener('click',handleClick);host()?.addEventListener('submit',handleClick);
+  const composer=$('#luvFeedComposer');
+  composer?.addEventListener('submit',event=>{event.preventDefault();openComposer('post',false)});
+  $('#luvFeedDraft')?.addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();openComposer('post',false)}});
+  composer?.addEventListener('click',event=>{const action=event.target.closest('[data-compose-media],[data-compose-insert]');if(action)handleClick(event)});
+  $('#luvMobileAccount')?.addEventListener('click',()=>$('#accountBtn')?.click());
   $('#luvFeedRefresh')?.addEventListener('click',loadFeed);
   document.addEventListener('luvora:feed-refresh',loadFeed);
   loadFeed();
