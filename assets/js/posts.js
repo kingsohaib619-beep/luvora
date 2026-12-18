@@ -146,15 +146,15 @@
     if(!copied){let temp;try{temp=document.createElement('textarea');temp.value=postUrl;temp.setAttribute('readonly','');temp.style.position='fixed';temp.style.opacity='0';temp.style.pointerEvents='none';document.body.append(temp);temp.select();temp.setSelectionRange(0,temp.value.length);copied=document.execCommand('copy')}catch(_){copied=false}finally{temp?.remove()}}
     document.removeEventListener('click',closePostMenu);menu.remove();more.setAttribute('aria-expanded','false');$('#luvPostLinkToast')?.remove();const toast=document.createElement('div');toast.id='luvPostLinkToast';toast.className='luv-post-link-toast';toast.textContent=copied?'تم نسخ رابط المنشور':'تعذر نسخ الرابط، حاول مرة أخرى';dlg.append(toast);setTimeout(()=>toast.remove(),2200);
    };
-   const deleteButton=$('#luvDeletePostMenu');if(deleteButton)deleteButton.onclick=async ev=>{ev.stopPropagation();document.removeEventListener('click',closePostMenu);if(!canDeletePost)return;if(!confirm('هل تريد حذف هذا المنشور نهائياً؟'))return;const {data:mediaRow,error:mediaReadError}=await db.from('posts').select('media_url').eq('id',postId).eq('author_id',state.user.id).maybeSingle();if(mediaReadError){alert(mediaReadError.message);return}if(mediaRow?.media_url){const marker='/storage/v1/object/public/gift-media/',url=String(mediaRow.media_url),at=url.indexOf(marker),path=at>=0?decodeURIComponent(url.slice(at+marker.length)):null;if(path&&path.startsWith(state.user.id+'/')){const {error:storageError}=await db.storage.from('gift-media').remove([path]);if(storageError){alert('تعذر حذف ملف المنشور: '+storageError.message);return}}}const {error}=await db.from('posts').delete().eq('id',postId).eq('author_id',state.user.id);if(error){alert(error.message);return}dlg.close();loadPosts()};
+   const deleteButton=$('#luvDeletePostMenu');if(deleteButton)deleteButton.onclick=async ev=>{ev.stopPropagation();document.removeEventListener('click',closePostMenu);if(!canDeletePost)return;if(!confirm('هل تريد حذف هذا المنشور نهائياً؟'))return;const {data:mediaRow,error:mediaReadError}=await db.from('posts').select('media_url').eq('id',postId).eq('author_id',state.user.id).maybeSingle();if(mediaReadError){window.luvoraToast(mediaReadError.message);return}if(mediaRow?.media_url){const marker='/storage/v1/object/public/gift-media/',url=String(mediaRow.media_url),at=url.indexOf(marker),path=at>=0?decodeURIComponent(url.slice(at+marker.length)):null;if(path&&path.startsWith(state.user.id+'/')){const {error:storageError}=await db.storage.from('gift-media').remove([path]);if(storageError){window.luvoraToast('تعذر حذف ملف المنشور: '+storageError.message);return}}}const {error}=await db.from('posts').delete().eq('id',postId).eq('author_id',state.user.id);if(error){window.luvoraToast(error.message);return}dlg.close();loadPosts()};
   };
   const closePostMenu=ev=>{const activeMenu=$('#luvPostOwnerMenu');if(activeMenu&&!activeMenu.contains(ev.target)&&ev.target!==more){activeMenu.remove();more?.setAttribute('aria-expanded','false');document.removeEventListener('click',closePostMenu);document.removeEventListener('keydown',closePostMenuEscape)}};
   const closePostMenuEscape=ev=>{if(ev.key==='Escape'){const activeMenu=$('#luvPostOwnerMenu');activeMenu?.remove();more?.setAttribute('aria-expanded','false');document.removeEventListener('click',closePostMenu);document.removeEventListener('keydown',closePostMenuEscape)}};
   document.addEventListener('click',closePostMenu);document.addEventListener('keydown',closePostMenuEscape);
   if(canDeletePost)$('#luvDeletePost')?.remove();
- else if(state.user)$('#luvRepostButton').onclick=async()=>{const {error}=await db.from('posts').insert({author_id:state.user.id,post_type:'repost',original_post_id:postId,content:''});if(error)alert(error.message);else alert('تمت إعادة النشر بنجاح')};
- if(canEngage)$('#luvLikePost').onclick=async()=>{const b=$('#luvLikePost');b.disabled=true;const result=myLike?await db.from('post_likes').delete().eq('id',myLike.id):await db.from('post_likes').insert({post_id:postId,user_id:state.user.id});if(result.error){alert(result.error.message);b.disabled=false}else await openPost(p)};
- body.querySelectorAll('[data-reaction]').forEach(b=>b.onclick=async()=>{b.disabled=true;const emoji=b.dataset.reaction,existing=(reactions||[]).find(x=>x.user_id===state.user.id&&x.emoji===emoji);const result=existing?await db.from('post_reactions').delete().eq('post_id',postId).eq('user_id',state.user.id).eq('emoji',emoji):await db.from('post_reactions').insert({post_id:postId,user_id:state.user.id,emoji});if(result.error){alert(result.error.message);b.disabled=false}else await openPost(p)});
+ else if(state.user)$('#luvRepostButton').onclick=async()=>{const {error}=await db.from('posts').insert({author_id:state.user.id,post_type:'repost',original_post_id:postId,content:''});if(error)window.luvoraToast(error.message);else window.luvoraToast('تمت إعادة النشر بنجاح')};
+ if(canEngage)$('#luvLikePost').onclick=async()=>{const b=$('#luvLikePost');b.disabled=true;const result=myLike?await db.from('post_likes').delete().eq('id',myLike.id):await db.from('post_likes').insert({post_id:postId,user_id:state.user.id});if(result.error){window.luvoraToast(result.error.message);b.disabled=false}else await openPost(p)};
+ body.querySelectorAll('[data-reaction]').forEach(b=>b.onclick=async()=>{b.disabled=true;const emoji=b.dataset.reaction,existing=(reactions||[]).find(x=>x.user_id===state.user.id&&x.emoji===emoji);const result=existing?await db.from('post_reactions').delete().eq('post_id',postId).eq('user_id',state.user.id).eq('emoji',emoji):await db.from('post_reactions').insert({post_id:postId,user_id:state.user.id,emoji});if(result.error){window.luvoraToast(result.error.message);b.disabled=false}else await openPost(p)});
  const commentList=body.querySelector('.luv-comment-list');
  if(commentList){
   commentList.onclick=async event=>{
@@ -169,15 +169,15 @@
    reactionButton.disabled=true;
    if(existing?.reaction_type===type){
     const {error}=await db.from('post_comment_reactions').delete().eq('id',existing.id);
-    if(error){alert(error.message);await openPost(p);return}
+    if(error){window.luvoraToast(error.message);await openPost(p);return}
     commentReactions.splice(commentReactions.indexOf(existing),1);
    }else if(existing){
     const {error}=await db.from('post_comment_reactions').update({reaction_type:type}).eq('id',existing.id).eq('user_id',state.user.id);
-    if(error){alert(error.message);await openPost(p);return}
+    if(error){window.luvoraToast(error.message);await openPost(p);return}
     existing.reaction_type=type;
    }else{
     const {data,error}=await db.from('post_comment_reactions').insert({comment_id:commentId,user_id:state.user.id,reaction_type:type}).select('id,comment_id,user_id,reaction_type').single();
-    if(error){alert(error.message);await openPost(p);return}
+    if(error){window.luvoraToast(error.message);await openPost(p);return}
     commentReactions.push(data);
    }
    const card=commentList.querySelector('[data-comment-id="'+commentId+'"]');
@@ -189,12 +189,12 @@
    event.preventDefault();const input=form.elements.body,button=form.querySelector('button'),bodyText=input.value.trim();if(!bodyText||!state.user)return;
    button.disabled=true;
    const {error}=await db.from('post_comments').insert({post_id:postId,user_id:state.user.id,parent_id:form.dataset.replyForm,body:bodyText});
-   if(error){alert(error.message);button.disabled=false;return}
+   if(error){window.luvoraToast(error.message);button.disabled=false;return}
    await openPost(p);
   });
  }
- body.querySelectorAll('[data-delete-comment]').forEach(b=>b.onclick=async()=>{if(!confirm('هل تريد حذف هذا التعليق وجميع ردوده؟'))return;b.disabled=true;const {error}=await db.from('post_comments').delete().eq('id',b.dataset.deleteComment);if(error){alert(error.message);b.disabled=false;return}await openPost(p)});
- const form=$('#luvCommentForm');if(form){const input=form.elements.body,send=form.querySelector('button');const resize=()=>{input.style.height='auto';input.style.height=Math.min(input.scrollHeight,112)+'px';send.disabled=!input.value.trim()};input.addEventListener('input',resize);resize();form.onsubmit=async e=>{e.preventDefault();const bodyText=input.value.trim();if(!bodyText)return;send.disabled=true;const {error}=await db.from('post_comments').insert({post_id:postId,user_id:state.user.id,parent_id:null,body:bodyText});if(error){alert(error.message);resize();return}await openPost(p);const next=$('#luvCommentForm textarea');next?.focus();}};
+ body.querySelectorAll('[data-delete-comment]').forEach(b=>b.onclick=async()=>{if(!confirm('هل تريد حذف هذا التعليق وجميع ردوده؟'))return;b.disabled=true;const {error}=await db.from('post_comments').delete().eq('id',b.dataset.deleteComment);if(error){window.luvoraToast(error.message);b.disabled=false;return}await openPost(p)});
+ const form=$('#luvCommentForm');if(form){const input=form.elements.body,send=form.querySelector('button');const resize=()=>{input.style.height='auto';input.style.height=Math.min(input.scrollHeight,112)+'px';send.disabled=!input.value.trim()};input.addEventListener('input',resize);resize();form.onsubmit=async e=>{e.preventDefault();const bodyText=input.value.trim();if(!bodyText)return;send.disabled=true;const {error}=await db.from('post_comments').insert({post_id:postId,user_id:state.user.id,parent_id:null,body:bodyText});if(error){window.luvoraToast(error.message);resize();return}await openPost(p);const next=$('#luvCommentForm textarea');next?.focus();}};
  dlg.showModal();
  }
  async function openSharedPost(sharedPostId){
