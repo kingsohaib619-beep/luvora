@@ -57,30 +57,31 @@
   max-width:100%!important;
   justify-content:center!important;
 }
+/* Flatten the identity wrapper so the username becomes the next item
+   directly below the display name in BOTH own and visitors' profile cards. */
 #profilePage .profile-identity{
-  display:flex!important;
-  flex-direction:column!important;
-  align-items:center!important;
-  justify-content:center!important;
-  gap:var(--profile-gap)!important;
+  display:contents!important;
+}
+#profilePage .profile-username,
+#profilePage #profileUsername,
+#profilePage #publicUsername{
+  display:block!important;
   width:100%!important;
   max-width:36ch!important;
   min-width:0!important;
-  margin:.625rem auto 0!important;
+  margin:.5rem auto 0!important;
   padding:0!important;
-  text-align:center!important;
-}
-#profilePage #profileUsername{
-  display:flex-start!important;
-  align-items:right!important;
-  justify-content:right!important;
-  width:fit-content!important;
-  max-width:100%!important;
-  margin:0!important;
   font-size:.8125rem!important;
   line-height:1.4!important;
+  text-align:center!important;
   direction:ltr!important;
   unicode-bidi:isolate!important;
+  overflow-wrap:anywhere!important;
+}
+#profilePage .profile-bio,
+#profilePage #profileBio,
+#profilePage #publicBio{
+  margin:.5rem auto 0!important;
 }
 #profilePage #profileBio{
   width:100%!important;
