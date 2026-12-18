@@ -1,6 +1,26 @@
 (()=>{
 const $=s=>document.querySelector(s);
 
+function setProfileNameDirection(nameElement,groupElement){
+ if(!nameElement||!groupElement)return;
+ const name=(nameElement.textContent||'').trim();
+ const hasArabic=/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/.test(name);
+ const hasLatin=/[A-Za-z]/.test(name);
+ const direction=hasArabic?'rtl':hasLatin?'ltr':'auto';
+ groupElement.setAttribute('dir',direction);
+ nameElement.setAttribute('dir',direction);
+}
+
+function setProfileNameDirection(nameElement,groupElement){
+ if(!nameElement||!groupElement)return;
+ const name=(nameElement.textContent||'').trim();
+ const hasArabic=/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/.test(name);
+ const hasLatin=/[A-Za-z]/.test(name);
+ const direction=hasArabic?'rtl':hasLatin?'ltr':'auto';
+ groupElement.setAttribute('dir',direction);
+ nameElement.setAttribute('dir',direction);
+}
+
 function renderProfileVerifiedBadge(element,profile){
  if(!element)return;
  const isAdmin=profile?.role==='admin'||profile?.isAdmin===true||profile?.is_admin===true;
@@ -115,6 +135,7 @@ async function init(){
   if(safety?.blocked_me){$('#publicProfileCard').classList.add('hidden');status('لا يمكنك عرض هذا الملف الشخصي.');return}
  }catch(safetyCheckError){console.warn('Profile safety check unavailable; continuing profile display:',safetyCheckError)}
  $('#publicName').textContent=p.display_name||'عضو Luvora';
+ setProfileNameDirection($('#publicName'),$('#publicName').closest('.profile-name-group'));
  renderProfileVerifiedBadge($('#publicVerifiedBadge'),p);
  $('#publicUsername').textContent='@'+p.username;
  const messageButton=$('#publicMessageButton');if(messageButton){const {data:messageTarget}=await db.from('profiles').select('id').ilike('username',p.username).maybeSingle();messageButton.href=messageTarget?.id?'chat.html?userId='+encodeURIComponent(messageTarget.id):'chat.html?username='+encodeURIComponent(p.username);}
@@ -197,6 +218,7 @@ function render(){
  if(p.cover_url){coverImage.src=p.cover_url;coverImage.classList.remove('hidden')}else{coverImage.removeAttribute('src');coverImage.classList.add('hidden')}
  cover.classList.toggle('has-cover',!!p.cover_url);
  $('#profileDisplayName').textContent=p.display_name||user?.user_metadata?.display_name||user?.email?.split('@')[0]||'عضو Luvora';
+ setProfileNameDirection($('#profileDisplayName'),$('#profileDisplayName').closest('.profile-name-group'));
  renderProfileVerifiedBadge($('#profileVerifiedBadge'),{...p,is_admin:isAdmin});
  $('#profileEmail').textContent=user?.email||'';
  $('#profileUsername').textContent='@'+(p.username||'');
