@@ -138,3 +138,14 @@
 .luv-viewer-author>div:last-child{display:flex!important;align-items:center;gap:5px;flex-wrap:wrap}
 .luv-viewer-author>div:last-child time{flex-basis:100%;margin:0}
 .luv-viewer-author .luv-verified-badge{display:inline-flex!important;width:16px;height:16px;flex:0 0 16px;margin:0;vertical-align:middle}
+
+/* Match the verified badge used beside names on Luvora profile pages */
+.luv-viewer-author .luv-verified-badge{
+ display:inline-grid!important;place-items:center!important;
+ width:17px!important;height:17px!important;min-width:17px!important;
+ flex:0 0 17px!important;border-radius:50%!important;
+ background:#d99bb1!important;color:#241720!important;
+ font-size:10px!important;font-weight:900!important;
+ line-height:1!important;margin-inline-start:4px!important;
+ box-shadow:0 0 8px #d99bb155;
+}
