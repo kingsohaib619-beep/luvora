@@ -88,8 +88,55 @@
    e.stopPropagation();const existing=$('#luvPostOwnerMenu');
    if(existing){existing.remove();more.setAttribute('aria-expanded','false');return}
    const menu=document.createElement('div');menu.id='luvPostOwnerMenu';menu.className='luv-post-owner-menu';
-   menu.innerHTML='<button type="button" id="luvCopyPostLink"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.07 0l3-3A5 5 0 0 0 13 2.93l-1.72 1.72M14 11a5 5 0 0 0-7.07 0l-3 3A5 5 0 0 0 11 21.07l1.72-1.72" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>نسخ رابط المنشور</span></button>'+(canDeletePost?'<div class="luv-post-menu-divider"></div><button type="button" id="luvDeletePostMenu" class="danger">حذف المنشور</button>':'');
+   menu.innerHTML='<button type="button" id="luvDownloadPostMedia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 20h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>تحميل صورة أو فيديو المنشور</span></button>'+
+    (state.user&&!canDeletePost?'<button type="button" id="luvReportPost"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4m0 0c5-4 9 4 14 0v11c-5 4-9-4-14 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>الإبلاغ عن المنشور</span></button>':'')+
+    '<button type="button" id="luvCopyPostLink"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.07 0l3-3A5 5 0 0 0 13 2.93l-1.72 1.72M14 11a5 5 0 0 0-7.07 0l-3 3A5 5 0 0 0 11 21.07l1.72-1.72" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>نسخ رابط المنشور</span></button>'+(canDeletePost?'<div class="luv-post-menu-divider"></div><button type="button" id="luvDeletePostMenu" class="danger">حذف المنشور</button>':'');
    menu.addEventListener('click',ev=>ev.stopPropagation());header.append(menu);more.setAttribute('aria-expanded','true');
+   const downloadButton=$('#luvDownloadPostMedia');
+   if(downloadButton)downloadButton.onclick=async()=>{
+    const mediaUrl=original.media_url;
+    if(!mediaUrl){downloadButton.disabled=true;downloadButton.querySelector('span').textContent='لا توجد وسائط للتحميل';setTimeout(()=>{downloadButton.disabled=false;downloadButton.querySelector('span').textContent='تحميل صورة أو فيديو المنشور'},1800);return}
+    const oldLabel=downloadButton.querySelector('span').textContent;downloadButton.disabled=true;downloadButton.querySelector('span').textContent='جارٍ تجهيز الملف...';
+    try{
+     const response=await fetch(mediaUrl,{mode:'cors',credentials:'omit'});
+     if(!response.ok)throw new Error('download_failed');
+     const blob=await response.blob();if(!blob.size)throw new Error('empty_file');
+     const path=new URL(mediaUrl,window.location.href).pathname;
+     const extFromPath=(path.match(/\.([a-z0-9]{2,5})$/i)||[])[1];
+     const mimeExt={'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif','video/mp4':'mp4','video/webm':'webm','video/quicktime':'mov'};
+     const ext=mimeExt[blob.type]||extFromPath||(original.media_type==='video'?'mp4':'jpg');
+     const base=(original.author_username||authorName||'luvora').toString().normalize('NFKD').replace(/[^a-zA-Z0-9_-]+/g,'-').replace(/^-+|-+$/g,'').slice(0,35)||'luvora';
+     const link=document.createElement('a'),objectUrl=URL.createObjectURL(blob);
+     link.href=objectUrl;link.download='luvora-'+base+'-post-'+String(postId).slice(0,8)+'.'+ext;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(objectUrl),1500);
+     downloadButton.querySelector('span').textContent='تم بدء التحميل';
+    }catch(error){
+     const fallback=document.createElement('a');fallback.href=mediaUrl;fallback.target='_blank';fallback.rel='noopener noreferrer';fallback.click();
+     downloadButton.querySelector('span').textContent='تعذر التنزيل المباشر؛ فُتح الملف';
+    }
+    setTimeout(()=>{if(downloadButton.isConnected){downloadButton.disabled=false;downloadButton.querySelector('span').textContent=oldLabel}},2200);
+   };
+   const reportButton=$('#luvReportPost');
+   if(reportButton)reportButton.onclick=()=>{
+    menu.remove();more.setAttribute('aria-expanded','false');document.removeEventListener('click',closePostMenu);
+    $('#luvPostReportDialog')?.remove();
+    const report=document.createElement('div');report.id='luvPostReportDialog';report.className='luv-report-backdrop';report.innerHTML='<form class="luv-report-dialog" dir="rtl" role="dialog" aria-modal="true" aria-labelledby="luvReportTitle"><button type="button" class="luv-report-close" aria-label="إغلاق">×</button><div class="luv-report-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4m0 0c5-4 9 4 14 0v11c-5 4-9-4-14 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h3 id="luvReportTitle">الإبلاغ عن المنشور</h3><p>اختر السبب الذي يجعلك تبلغ عن هذا المنشور.</p><label for="luvReportReason">سبب الإبلاغ</label><select id="luvReportReason" name="reason" required><option value="محتوى مسيء">محتوى مسيء</option><option value="سبام">سبام</option><option value="حقوق نشر">حقوق نشر</option><option value="أخرى">أخرى</option></select><label for="luvReportDetails">تفاصيل إضافية <small>(اختياري)</small></label><textarea id="luvReportDetails" name="details" rows="3" maxlength="1000" placeholder="اكتب تفاصيل تساعدنا على مراجعة البلاغ..."></textarea><button type="submit" class="luv-report-submit">إرسال البلاغ</button></form>';
+    dlg.append(report);const form=report.querySelector('form'),close=()=>report.remove();
+    report.querySelector('.luv-report-close').onclick=close;report.addEventListener('click',ev=>{if(ev.target===report)close()});
+    form.onsubmit=async ev=>{
+     ev.preventDefault();if(!state.user)return;
+     const submit=form.querySelector('[type="submit"]'),reason=form.elements.reason.value,details=form.elements.details.value.trim();
+     submit.disabled=true;submit.textContent='جارٍ إرسال البلاغ...';
+     const {error}=await db.from('post_reports').insert({reporter_id:state.user.id,post_id:postId,reason,details});
+     if(error){
+      const duplicate=error.code==='23505';
+      submit.disabled=false;submit.textContent=duplicate?'تم الإبلاغ عن هذا المنشور سابقاً':'تعذر إرسال البلاغ، حاول مرة أخرى';
+      if(duplicate)setTimeout(close,1500);
+      return;
+     }
+     close();$('#luvPostReportToast')?.remove();const toast=document.createElement('div');toast.id='luvPostReportToast';toast.className='luv-post-link-toast';toast.textContent='تم إرسال بلاغك، شكراً لمساعدتنا';dlg.append(toast);setTimeout(()=>toast.remove(),2600);
+    };
+    form.querySelector('select')?.focus();
+   };
    $('#luvCopyPostLink').onclick=async ev=>{
     ev.stopPropagation();const postUrl=(()=>{const url=new URL('profile.html',window.location.href);url.search='';url.hash='';const authorUsername=original.author_username||p.original_username||state.username;if(authorUsername)url.searchParams.set('username',authorUsername);url.searchParams.set('post',String(postId));return url.toString()})();
     let copied=false;try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(postUrl);copied=true}}catch(_){}
@@ -98,7 +145,9 @@
    };
    const deleteButton=$('#luvDeletePostMenu');if(deleteButton)deleteButton.onclick=async ev=>{ev.stopPropagation();document.removeEventListener('click',closePostMenu);if(!canDeletePost)return;if(!confirm('هل تريد حذف هذا المنشور نهائياً؟'))return;const {error}=await db.from('posts').delete().eq('id',postId).eq('author_id',state.user.id);if(error){alert(error.message);return}dlg.close();loadPosts()};
   };
-  const closePostMenu=ev=>{const activeMenu=$('#luvPostOwnerMenu');if(activeMenu&&!activeMenu.contains(ev.target)&&ev.target!==more){activeMenu.remove();more?.setAttribute('aria-expanded','false');document.removeEventListener('click',closePostMenu)}};document.addEventListener('click',closePostMenu);
+  const closePostMenu=ev=>{const activeMenu=$('#luvPostOwnerMenu');if(activeMenu&&!activeMenu.contains(ev.target)&&ev.target!==more){activeMenu.remove();more?.setAttribute('aria-expanded','false');document.removeEventListener('click',closePostMenu);document.removeEventListener('keydown',closePostMenuEscape)}};
+  const closePostMenuEscape=ev=>{if(ev.key==='Escape'){const activeMenu=$('#luvPostOwnerMenu');activeMenu?.remove();more?.setAttribute('aria-expanded','false');document.removeEventListener('click',closePostMenu);document.removeEventListener('keydown',closePostMenuEscape)}};
+  document.addEventListener('click',closePostMenu);document.addEventListener('keydown',closePostMenuEscape);
   if(canDeletePost)$('#luvDeletePost')?.remove();
  else if(state.user)$('#luvRepostButton').onclick=async()=>{const {error}=await db.from('posts').insert({author_id:state.user.id,post_type:'repost',original_post_id:postId,content:''});if(error)alert(error.message);else alert('تمت إعادة النشر بنجاح')};
  if(canEngage)$('#luvLikePost').onclick=async()=>{const b=$('#luvLikePost');b.disabled=true;const result=myLike?await db.from('post_likes').delete().eq('id',myLike.id):await db.from('post_likes').insert({post_id:postId,user_id:state.user.id});if(result.error){alert(result.error.message);b.disabled=false}else await openPost(p)};
