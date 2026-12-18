@@ -57,6 +57,8 @@ revoke all on function public.prevent_client_profile_privilege_escalation() from
 
 -- Presence preference is created before the safe profile projection uses it.
 alter table public.profiles add column if not exists hide_presence boolean not null default false;
+revoke update (id, email, role, created_at, display_name, bio, avatar_url, updated_at, gender, cover_url, username, verified, profile_music_url, profile_music_title, banned_until, is_private, hide_presence) on table public.profiles from authenticated, anon, public;
+grant update (display_name, bio, avatar_url, gender, cover_url, username, is_private, profile_music_url, profile_music_title, updated_at, hide_presence) on table public.profiles to authenticated;
 
 -- Canonical safe public profile projection.
 create or replace view public.public_profiles
@@ -90,7 +92,7 @@ select
 from public.profiles p
 where p.username is not null and p.username <> '';
 revoke all on public.public_profiles from public, anon;
-grant select on public.public_profiles to authenticated;
+grant select on public.public_profiles to authenticated, anon;
 
 -- Public gift endpoint returns only fields needed by the recipient page.
 create or replace function public.get_public_gift(p_slug text)
@@ -328,6 +330,13 @@ update storage.buckets set
 where id='luvora-chat-media';
 
 
+
+-- Prevent repeated shares and duplicate reposts by the same account.
+create unique index if not exists post_shares_one_per_user_idx
+ on public.post_shares(post_id,user_id) where user_id is not null;
+create unique index if not exists posts_one_repost_per_author_idx
+ on public.posts(author_id,original_post_id)
+ where post_type='repost' and original_post_id is not null;
 
 -- Availability check includes unpublished slugs without exposing their rows.
 create or replace function public.is_link_slug_available(p_slug text,p_owner_id uuid default auth.uid())
