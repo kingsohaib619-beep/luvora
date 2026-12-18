@@ -196,6 +196,27 @@ const db=configured?window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_A
 let user=null,currentProfile=null,avatarFile=null,coverFile=null,musicFile=null,removeAvatar=false,removeCover=false,removeMusic=false;
 const status=m=>$('#profileStatus').textContent=m;
 const imageTypes=['image/jpeg','image/png','image/webp','image/gif'];
+async function optimizeProfileImage(file,maxDimension){
+ if(!file||file.type==='image/gif'||!['image/jpeg','image/png','image/webp'].includes(file.type))return file;
+ if(typeof createImageBitmap!=='function')return file;
+ let bitmap;
+ try{
+  bitmap=await createImageBitmap(file);
+  const scale=Math.min(1,maxDimension/Math.max(bitmap.width,bitmap.height));
+  if(scale===1&&file.size<700*1024)return file;
+  const canvas=document.createElement('canvas');
+  canvas.width=Math.max(1,Math.round(bitmap.width*scale));
+  canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+  const ctx=canvas.getContext('2d');
+  if(!ctx)return file;
+  ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
+  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',0.84));
+  if(!blob||blob.size>=file.size)return file;
+  const base=file.name.replace(/\\.[^.]+$/,'').replace(/[^a-zA-Z0-9_-]/g,'_').slice(0,60)||'image';
+  return new File([blob],base+'.webp',{type:'image/webp',lastModified:Date.now()});
+ }catch(error){console.warn('Image optimization skipped:',error);return file}
+ finally{bitmap?.close?.()}
+}
 function renderAvatar(url,gender){
  const img=$('#profileAvatar'),fallback=$('#profileAvatarDefault'),symbol=$('#profileAvatarFallback');
  if(url){img.src=url;img.classList.remove('hidden');fallback.classList.add('hidden');symbol.classList.add('hidden')}
@@ -308,17 +329,19 @@ $('#profileForm').onsubmit=async e=>{
   if(avatarFile){
    if(!imageTypes.includes(avatarFile.type))throw Error('اختر صورة JPG أو PNG أو WEBP أو GIF.');
    if(avatarFile.size>50*1024*1024)throw Error('حجم الصورة يتجاوز 50 ميغابايت.');
-   const ext=avatarFile.name.split('.').pop().toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';
+   const uploadFile=await optimizeProfileImage(avatarFile,512);
+   const ext=uploadFile.type==='image/webp'?'webp':uploadFile.name.split('.').pop().toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';
    const path=user.id+'/profile/avatar-'+Date.now()+'-'+crypto.randomUUID()+'.'+ext;
-   const {data:up,error:ue}=await db.storage.from('gift-media').upload(path,avatarFile,{upsert:false,cacheControl:'31536000',contentType:avatarFile.type});
+   const {data:up,error:ue}=await db.storage.from('gift-media').upload(path,uploadFile,{upsert:false,cacheControl:'31536000',contentType:uploadFile.type});
    if(ue)throw ue;avatarUrl=db.storage.from('gift-media').getPublicUrl(up.path).data.publicUrl;
   }
   if(coverFile){
    if(!imageTypes.includes(coverFile.type))throw Error('اختر صورة غلاف بصيغة JPG أو PNG أو WEBP أو GIF.');
    if(coverFile.size>50*1024*1024)throw Error('حجم صورة الغلاف يتجاوز 50 ميغابايت.');
-   const ext=coverFile.name.split('.').pop().toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';
+   const uploadFile=await optimizeProfileImage(coverFile,1600);
+   const ext=uploadFile.type==='image/webp'?'webp':uploadFile.name.split('.').pop().toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';
    const path=user.id+'/profile/cover-'+Date.now()+'-'+crypto.randomUUID()+'.'+ext;
-   const {data:up,error:ue}=await db.storage.from('gift-media').upload(path,coverFile,{upsert:false,cacheControl:'31536000',contentType:coverFile.type});
+   const {data:up,error:ue}=await db.storage.from('gift-media').upload(path,uploadFile,{upsert:false,cacheControl:'31536000',contentType:uploadFile.type});
    if(ue)throw ue;coverUrl=db.storage.from('gift-media').getPublicUrl(up.path).data.publicUrl;
   }
   if(musicFile){const ext=musicFile.name.split('.').pop().toLowerCase().replace(/[^a-z0-9]/g,'')||'mp3';const path=user.id+'/profile/music-'+Date.now()+'-'+crypto.randomUUID()+'.'+ext;const {data:up,error:ue}=await db.storage.from('gift-media').upload(path,musicFile,{upsert:false,cacheControl:'31536000',contentType:musicFile.type||'audio/mpeg'});if(ue)throw ue;musicUrl=db.storage.from('gift-media').getPublicUrl(up.path).data.publicUrl;musicTitle=musicFile.name;}
