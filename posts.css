@@ -158,3 +158,13 @@
 .luv-comment-meta{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
 .luv-comment-meta .luv-verified-badge{width:14px;height:14px;flex-basis:14px;margin:0}
 .luv-comment-author-label{display:inline-flex;align-items:center;padding:2px 6px;border-radius:20px;background:#8b5cf622;color:#c9a4ff;font-size:10px;white-space:nowrap}
+
+/* Role-aware verification badges */
+.luv-verified-badge{display:inline-flex!important;align-items:center;justify-content:center;gap:4px;width:16px;height:16px;flex:0 0 16px;margin-inline-start:4px;vertical-align:middle}
+.luv-verified-badge svg{display:block;width:100%;height:100%}
+.luv-verified-admin{filter:drop-shadow(0 0 5px #ffd54f77)}
+.luv-verified-user{filter:drop-shadow(0 0 5px #3b82f677)}
+.luv-viewer-author-name,.luv-comment-meta{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.luv-viewer-author-name time{flex-basis:100%;margin:2px 0 0}
+.luv-comment-author-label{display:inline-flex;align-items:center;white-space:nowrap}
+.luv-comment-meta .luv-comment-author-label{margin-inline-start:2px}
