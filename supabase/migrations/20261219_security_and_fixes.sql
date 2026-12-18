@@ -34,7 +34,7 @@ returns trigger
 language plpgsql
 security definer
 set search_path = public
-as $
+as $$
 begin
   if auth.uid() is not null and not public.is_admin() then
     if new.email is distinct from old.email
@@ -47,7 +47,7 @@ begin
   end if;
   return new;
 end;
-$;
+$$;
 drop trigger if exists protect_profile_role on public.profiles;
 drop trigger if exists protect_profile_privileged_fields on public.profiles;
 create trigger protect_profile_privileged_fields

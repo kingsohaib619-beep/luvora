@@ -34,7 +34,7 @@ create policy "users update own notification preferences" on public.notification
 grant select,insert,update on public.notification_preferences to authenticated;
 
 create or replace function public.luvora_apply_notification_preferences()
-returns trigger language plpgsql security definer set search_path=public as $
+returns trigger language plpgsql security definer set search_path=public as $$
 declare p public.notification_preferences%rowtype; enabled boolean:=true;
 begin
  select * into p from public.notification_preferences where user_id=new.user_id;
@@ -47,7 +47,7 @@ begin
  end if;
  if not enabled then return null; end if;
  return new;
-end; $;
+end; $$;
 drop trigger if exists luvora_notification_preferences_trigger on public.notifications;
 create trigger luvora_notification_preferences_trigger before insert on public.notifications
 for each row execute function public.luvora_apply_notification_preferences();
@@ -113,13 +113,13 @@ grant select,insert,delete on public.post_likes,public.post_reactions,public.pos
 
 
 create or replace function public.luvora_validate_comment_parent()
-returns trigger language plpgsql security definer set search_path=public as $
+returns trigger language plpgsql security definer set search_path=public as $$
 begin
  if new.parent_id is not null and not exists(select 1 from public.post_comments where id=new.parent_id and post_id=new.post_id) then
    raise exception 'لا يمكن الرد على تعليق تابع لمنشور آخر.';
  end if;
  return new;
-end; $;
+end; $$;
 drop trigger if exists luvora_validate_comment_parent_trigger on public.post_comments;
 create trigger luvora_validate_comment_parent_trigger before insert or update of parent_id,post_id on public.post_comments
 for each row execute function public.luvora_validate_comment_parent();
