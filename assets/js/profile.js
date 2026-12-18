@@ -138,7 +138,7 @@ async function init(){
  setProfileNameDirection($('#publicName'),$('#publicName').closest('.profile-name-group'));
  renderProfileVerifiedBadge($('#publicVerifiedBadge'),p);
  $('#publicUsername').textContent='@'+p.username;
- const messageButton=$('#publicMessageButton');if(messageButton){const {data:messageTarget}=await db.from('profiles').select('id').ilike('username',p.username).maybeSingle();messageButton.href=messageTarget?.id?'chat.html?userId='+encodeURIComponent(messageTarget.id):'chat.html?username='+encodeURIComponent(p.username);}
+ const messageButton=$('#publicMessageButton');if(messageButton){const {data:messageTarget}=await db.from('public_profiles').select('id').eq('username',p.username).maybeSingle();messageButton.href=messageTarget?.id?'chat.html?userId='+encodeURIComponent(messageTarget.id):'chat.html?username='+encodeURIComponent(p.username);}
  $('#publicBio').textContent=p.bio||'';
  if(window.LuvoraFollow){
   try{await Promise.race([window.LuvoraFollow.initPublic(db,p.username),new Promise(resolve=>setTimeout(resolve,5000))])}

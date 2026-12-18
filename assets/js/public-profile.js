@@ -43,7 +43,7 @@ async function init(){
  setProfileNameDirection($('#publicName'),$('#publicName').closest('.profile-name-group'));
  renderProfileVerifiedBadge($('#publicVerifiedBadge'),p);
  $('#publicUsername').textContent='@'+p.username;
- const messageButton=$('#publicMessageButton');if(messageButton){const {data:messageTarget}=await db.from('profiles').select('id').ilike('username',p.username).maybeSingle();messageButton.href=messageTarget?.id?'chat.html?userId='+encodeURIComponent(messageTarget.id):'chat.html?username='+encodeURIComponent(p.username);}
+ const messageButton=$('#publicMessageButton');if(messageButton){const {data:messageTarget}=await db.from('public_profiles').select('id').eq('username',p.username).maybeSingle();messageButton.href=messageTarget?.id?'chat.html?userId='+encodeURIComponent(messageTarget.id):'chat.html?username='+encodeURIComponent(p.username);}
  $('#publicBio').textContent=p.bio||'';
  if(window.LuvoraFollow)await window.LuvoraFollow.initPublic(db,p.username);
  if(p.cover_url){$('#publicCoverImage').src=p.cover_url;$('#publicCoverImage').classList.remove('hidden');$('#publicCover').classList.add('has-cover')}

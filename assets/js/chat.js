@@ -21,7 +21,7 @@ const avatar=p=>p?.avatar_url||'assets/avatar-default-male.svg';
 const label=p=>p?.display_name||p?.username||'عضو Luvora';
 async function profileById(id){
  if(allProfiles.has(id))return allProfiles.get(id);
- const {data}=await db.from('profiles').select('id,username,display_name,avatar_url,verified,gender').eq('id',id).maybeSingle();
+ const {data}=await db.from('public_profiles').select('id,username,display_name,avatar_url,verified,gender').eq('id',id).maybeSingle();
  if(data)allProfiles.set(id,data);return data;
 }
 async function loadConversations(){
@@ -30,13 +30,13 @@ async function loadConversations(){
  const latest=new Map();for(const m of data||[]){const id=m.sender_id===me.id?m.recipient_id:m.sender_id;if(!latest.has(id))latest.set(id,m)}
  $('#conversationList').innerHTML='';
  if(!latest.size){$('#conversationList').innerHTML='<p class="chat-muted">لا توجد محادثات بعد. ابحث عن مستخدم لبدء محادثة.</p>';return}
- const missing=[...latest.keys()].filter(id=>!allProfiles.has(id));if(missing.length){const {data:profiles}=await db.from('profiles').select('id,username,display_name,avatar_url,verified,gender').in('id',missing);(profiles||[]).forEach(p=>allProfiles.set(p.id,p))}
+ const missing=[...latest.keys()].filter(id=>!allProfiles.has(id));if(missing.length){const {data:profiles}=await db.from('public_profiles').select('id,username,display_name,avatar_url,verified,gender').in('id',missing);(profiles||[]).forEach(p=>allProfiles.set(p.id,p))}
  for(const [id,m] of latest){const p=allProfiles.get(id);if(!p)continue;const b=document.createElement('button');b.className='conversation-item'+(active===id?' active':'');const preview=m.deleted_at?'تم حذف الرسالة':m.body|| (m.media_type?.startsWith('audio')?'🎙 رسالة صوتية':m.media_type?.startsWith('image')?'📷 صورة':m.media_type?.startsWith('video')?'🎬 فيديو':'📎 ملف');b.innerHTML='<img src="'+esc(avatar(p))+'" alt=""><span class="conversation-meta"><strong>'+esc(label(p))+'</strong><small>'+esc(preview)+'</small></span>'+(m.recipient_id===me.id&&!m.read_at?'<span class="unread-count">•</span>':'');b.onclick=()=>openConversation(id,p);$('#conversationList').append(b)}
 }
 async function searchPeople(q){
  const box=$('#peopleResults');if(q.trim().length<2){box.classList.add('hidden');box.innerHTML='';return}
  const term=q.trim().replace(/[^a-zA-Z0-9\s]/g,' ').replace(/\s+/g,' ').trim();
- const {data,error}=await db.from('profiles').select('id,username,display_name,avatar_url,verified,gender').or('username.ilike.%'+term+'%,display_name.ilike.%'+term+'%').neq('id',me.id).limit(12);
+ const {data,error}=await db.from('public_profiles').select('id,username,display_name,avatar_url,verified,gender').or('username.ilike.%'+term+'%,display_name.ilike.%'+term+'%').neq('id',me.id).limit(12);
  if(error){box.innerHTML='<p class="chat-muted">تعذر البحث.</p>';box.classList.remove('hidden');return}
  box.innerHTML='';for(const p of data||[]){allProfiles.set(p.id,p);const b=document.createElement('button');b.className='person-result';b.innerHTML='<img src="'+esc(avatar(p))+'" alt=""><span>'+esc(label(p))+' · @'+esc(p.username||'')+'</span><b>مراسلة</b>';b.onclick=()=>{openConversation(p.id,p);box.classList.add('hidden');$('#peopleSearch').value=''};box.append(b)}
  if(!data?.length)box.innerHTML='<p class="chat-muted">لم نعثر على مستخدم.</p>';box.classList.remove('hidden');
@@ -201,12 +201,12 @@ function setup(){
 }
 async function init(){
  if(!db){location.href='index.html';return}
- const {data,error}=await db.auth.getUser();if(error||!data.user){location.href='index.html';return}me=data.user;const {data:mp}=await db.from('profiles').select('id,username,display_name,avatar_url,verified,gender').eq('id',me.id).maybeSingle();meProfile=mp||{id:me.id,username:'أنت'};if(mp)allProfiles.set(me.id,mp);setup();startPresence();
+ const {data,error}=await db.auth.getUser();if(error||!data.user){location.href='index.html';return}me=data.user;const {data:mp}=await db.from('public_profiles').select('id,username,display_name,avatar_url,verified,gender').eq('id',me.id).maybeSingle();meProfile=mp||{id:me.id,username:'أنت'};if(mp)allProfiles.set(me.id,mp);setup();startPresence();
  // Resolve a profile deep-link before loading the inbox so the visitor lands in the
  // requested conversation immediately instead of seeing the empty-state screen.
  const params=new URLSearchParams(location.search);const targetId=params.get('userId');const username=params.get('username')?.trim().replace(/^@/,'');
  if(targetId){const p=await profileById(targetId);if(p){await openConversation(targetId,p);await loadConversations()}else{status('لم نعثر على هذا المستخدم.');await loadConversations()}return}
- if(username){const {data:p,error:profileError}=await db.from('profiles').select('id,username,display_name,avatar_url,verified,gender').ilike('username',username).maybeSingle();if(profileError)status('تعذر فتح المحادثة: '+profileError.message);else if(p){await openConversation(p.id,p);await loadConversations()}else{status('لم نعثر على هذا المستخدم.');await loadConversations()}return}
+ if(username){const {data:p,error:profileError}=await db.from('public_profiles').select('id,username,display_name,avatar_url,verified,gender').ilike('username',username).maybeSingle();if(profileError)status('تعذر فتح المحادثة: '+profileError.message);else if(p){await openConversation(p.id,p);await loadConversations()}else{status('لم نعثر على هذا المستخدم.');await loadConversations()}return}
  await loadConversations();
 }
 init();

@@ -1,0 +1,79 @@
+-- Luvora security and integrity fixes (2026-12-19)
+-- Idempotent migration. Apply after the existing schema and timestamped migrations.
+
+-- Restrict direct profile-row access to the account owner and administrators.
+alter table public.profiles enable row level security;
+drop policy if exists "authenticated users can view profiles" on public.profiles;
+drop policy if exists "profiles read own" on public.profiles;
+drop policy if exists "profiles update own" on public.profiles;
+drop policy if exists "users update own profile" on public.profiles;
+create policy "profiles read self or admins"
+on public.profiles for select to authenticated
+using (id = (select auth.uid()) or public.is_admin());
+create policy "profiles update own row"
+on public.profiles for update to authenticated
+using (id = (select auth.uid()))
+with check (id = (select auth.uid()));
+
+-- Column-level UPDATE: no client writes to email, role, verified, banned_until or id.
+revoke update on table public.profiles from authenticated, anon, public;
+grant update (
+  display_name, bio, avatar_url, gender, cover_url, username,
+  is_private, profile_music_url, profile_music_title, updated_at
+) on table public.profiles to authenticated;
+grant select on table public.profiles to authenticated;
+
+-- Canonical safe public profile projection.
+create or replace view public.public_profiles
+with (security_barrier = true) as
+select
+  p.username,
+  p.display_name,
+  case when not coalesce(p.is_private, false) or p.id = auth.uid()
+    or exists (select 1 from public.follows f where f.follower_id = auth.uid()
+      and f.following_id = p.id and f.status = 'accepted')
+    then p.bio else null::text end as bio,
+  p.avatar_url,
+  p.gender,
+  case when not coalesce(p.is_private, false) or p.id = auth.uid()
+    or exists (select 1 from public.follows f where f.follower_id = auth.uid()
+      and f.following_id = p.id and f.status = 'accepted')
+    then p.cover_url else null::text end as cover_url,
+  p.verified,
+  case when not coalesce(p.is_private, false) or p.id = auth.uid()
+    or exists (select 1 from public.follows f where f.follower_id = auth.uid()
+      and f.following_id = p.id and f.status = 'accepted')
+    then p.profile_music_url else null::text end as profile_music_url,
+  case when not coalesce(p.is_private, false) or p.id = auth.uid()
+    or exists (select 1 from public.follows f where f.follower_id = auth.uid()
+      and f.following_id = p.id and f.status = 'accepted')
+    then p.profile_music_title else null::text end as profile_music_title,
+  (p.role = 'admin') as is_admin,
+  p.is_private,
+  p.id
+from public.profiles p
+where p.username is not null and p.username <> '';
+revoke all on public.public_profiles from anon;
+grant select on public.public_profiles to authenticated;
+
+-- Public gift endpoint returns only fields needed by the recipient page.
+create or replace function public.get_public_gift(p_slug text)
+returns jsonb language sql stable security definer set search_path = public
+as $$
+  select jsonb_build_object(
+    'recipient',g.recipient,'sender',g.sender,'title',g.title,'message',g.message,
+    'accent',g.accent,'effects',g.effects,'media',g.media,'music_url',g.music_url,
+    'template_key',g.template_key,'template_id',g.template_id
+  )
+  from public.gifts g where g.slug = p_slug limit 1;
+$$;
+revoke all on function public.get_public_gift(text) from public;
+grant execute on function public.get_public_gift(text) to anon, authenticated;
+
+-- Anonymous users may read published link-page presentation fields only.
+revoke select on table public.link_pages from anon, public;
+grant select (
+  slug, display_name, bio, avatar_url, theme, button_style,
+  links, is_published, created_at, updated_at
+) on table public.link_pages to anon;
+grant select, insert, update, delete on table public.link_pages to authenticated;
