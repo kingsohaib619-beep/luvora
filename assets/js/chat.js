@@ -133,7 +133,6 @@ async function renderMessageRows(rows,{preserveScroll=false,scrollToBottom=false
  list.querySelectorAll('audio.message-audio').forEach(a=>{const speed=document.createElement('button');speed.className='audio-speed';speed.type='button';speed.textContent='1×';speed.onclick=()=>{a.playbackRate=a.playbackRate===2?1:a.playbackRate+.25;speed.textContent=a.playbackRate+'×'};a.parentElement.append(speed)});
  list.querySelectorAll('[data-delete]').forEach(b=>b.onclick=async()=>{if(!confirm('هل تريد حذف هذه الرسالة؟'))return;const {error}=await db.rpc('luvora_delete_message',{p_message_id:b.dataset.delete});if(error)status(error.message);else{signedUrlCache.clear();await loadMessages()}});
 }
-}
 async function sendMessage(body,file=null){
  if(!active||busy)return;body=body.trim();if(!body&&!file)return;
  busy=true;$('#sendButton').disabled=true;status('جارٍ الإرسال...');
