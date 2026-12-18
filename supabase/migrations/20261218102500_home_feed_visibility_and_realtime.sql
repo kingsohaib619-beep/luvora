@@ -1,6 +1,7 @@
 -- Home News Feed visibility and realtime support.
 -- Keep post visibility aligned with profile privacy and block relationships.
 
+drop policy if exists "users read own block relations" on public.profile_blocks;
 create policy "users read own block relations"
 on public.profile_blocks
 for select
@@ -38,8 +39,17 @@ using (
   )
 );
 
-alter publication supabase_realtime add table public.posts;
-alter publication supabase_realtime add table public.post_likes;
-alter publication supabase_realtime add table public.post_reactions;
-alter publication supabase_realtime add table public.post_comments;
-alter publication supabase_realtime add table public.post_shares;
+do $
+declare
+  t text;
+begin
+  foreach t in array array['posts','post_likes','post_reactions','post_comments','post_shares']
+  loop
+    if not exists (
+      select 1 from pg_publication_tables
+      where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = t
+    ) then
+      execute format('alter publication supabase_realtime add table public.%I', t);
+    end if;
+  end loop;
+end $;
