@@ -55,6 +55,9 @@ before update of email, role, verified, banned_until on public.profiles
 for each row execute function public.prevent_client_profile_privilege_escalation();
 revoke all on function public.prevent_client_profile_privilege_escalation() from public;
 
+-- Presence preference is created before the safe profile projection uses it.
+alter table public.profiles add column if not exists hide_presence boolean not null default false;
+
 -- Canonical safe public profile projection.
 create or replace view public.public_profiles
 with (security_barrier = true) as
@@ -405,7 +408,6 @@ create trigger luvora_rate_follows before insert on public.follows for each row 
 
 
 -- Let each member hide their online/last-seen presence.
-alter table public.profiles add column if not exists hide_presence boolean not null default false;
 grant update (hide_presence) on table public.profiles to authenticated;
 
 create or replace function public.can_view_user_presence(p_user_id uuid)
