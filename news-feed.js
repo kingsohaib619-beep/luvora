@@ -59,10 +59,11 @@
    '</header>'+
    (text?'<div class="luv-feed-copy"><p class="'+(long?'is-collapsed':'')+'" data-feed-copy>'+esc(text)+'</p>'+(long?'<button type="button" class="luv-feed-see-more" data-see-more>عرض المزيد</button>':'')+'</div>':'')+
    mediaMarkup(p)+
-   '<div class="luv-feed-stats"><span>'+svg.like+'<b data-stat-likes>'+formatCount(stats.likes)+'</b></span><button type="button" data-open-comments="'+esc(p.id)+'" '+(p.demo?'disabled':'')+'>'+svg.comment+'<b data-stat-comments>'+formatCount(stats.comments)+'</b></button><span>'+svg.share+'<b data-stat-shares>'+formatCount(stats.shares)+'</b></span></div>'+
+   '<div class="luv-feed-stats"><span>'+svg.like+'<b data-stat-likes>'+formatCount(stats.likes)+'</b></span><button type="button" data-open-comments="'+esc(p.id)+'" '+(p.demo?'disabled':'')+'>'+svg.comment+'<b data-stat-comments>'+formatCount(stats.comments)+'</b></button><span class="luv-feed-dislike-count"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 14V3h3a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-3Zm0 0-5 8c-2 0-3-2-2-4l1-4H5a2 2 0 0 1-2-2l2-7a2 2 0 0 1 2-2h10v11Z"/></svg><b data-stat-dislikes>'+formatCount(stats.dislikes)+'</b></span><span>'+svg.share+'<b data-stat-shares>'+formatCount(stats.shares)+'</b></span></div>'+
    '<div class="luv-feed-actions">'+
-    '<button type="button" class="luv-feed-action '+(p.liked?'active':'')+'" data-feed-like="'+esc(p.id)+'" '+(!canLike?'disabled title="'+(own?'لا يمكنك الإعجاب بمنشورك':p.demo?'معاينة تجريبية':'سجّل الدخول للتفاعل')+'"':'')+' aria-pressed="'+!!p.liked+'">'+svg.like+'<span>إعجاب</span></button>'+
+    '<button type="button" class="luv-feed-action '+(p.liked?'active':'')+'" data-feed-like="'+esc(p.id)+'" '+(!canLike?'disabled title="'+(own?'لا يمكنك الإعجاب بمنشورك':p.demo?'معاينة تجريبية':'سجّل الدخول للتفاعل')+'"':'')+' aria-pressed="'+!!p.liked+'">'+svg.like+'<span>أعجبني</span></button>'+
     '<button type="button" class="luv-feed-action" data-open-comments="'+esc(p.id)+'" '+(p.demo?'disabled':'')+'>'+svg.comment+'<span>تعليق</span></button>'+
+    '<button type="button" class="luv-feed-action '+(p.disliked?'active':'')+'" data-feed-dislike="'+esc(p.id)+'" '+(!canLike?'disabled':'')+' aria-pressed="'+!!p.disliked+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 14V3h3a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-3Zm0 0-5 8c-2 0-3-2-2-4l1-4H5a2 2 0 0 1-2-2l2-7a2 2 0 0 1 2-2h10v11Z"/></svg><span>لم يعجبني</span></button>'+
     '<button type="button" class="luv-feed-action" data-feed-share="'+esc(p.id)+'" '+(p.demo?'disabled':'')+'>'+svg.share+'<span>مشاركة</span></button>'+
    '</div><section class="luv-feed-comments" data-inline-comments="'+esc(p.id)+'" hidden><div class="luv-inline-comments-loading">جارٍ تحميل التعليقات...</div></section></article>';
  }
@@ -103,19 +104,22 @@
    if(error)throw error;
    const posts=rows||[];if(!posts.length){render(demoPosts,'لا توجد منشورات حقيقية بعد؛ هذه معاينة توضيحية لتصميم News Feed.');return}
    const ids=posts.map(p=>p.id),authors=[...new Set(posts.map(p=>p.author_id))];
-   const [profiles,likes,comments,shares,myLikes]=await Promise.all([
+   const [profiles,likes,comments,shares,myLikes,postReactions,myDislikes]=await Promise.all([
     db.from('public_profiles').select('id,username,display_name,avatar_url,verified,is_admin').in('id',authors),
     db.from('post_likes').select('post_id,user_id').in('post_id',ids),
     db.from('post_comments').select('post_id').in('post_id',ids),
     db.from('post_shares').select('post_id').in('post_id',ids),
-    db.from('post_likes').select('post_id').eq('user_id',currentUser.id).in('post_id',ids)
+    db.from('post_likes').select('post_id').eq('user_id',currentUser.id).in('post_id',ids),
+    db.from('post_reactions').select('post_id,user_id,emoji').in('post_id',ids).eq('emoji','👎'),
+    db.from('post_reactions').select('post_id').eq('user_id',currentUser.id).eq('emoji','👎').in('post_id',ids)
    ]);
-   for(const result of [profiles,likes,comments,shares,myLikes])if(result.error)throw result.error;
+   for(const result of [profiles,likes,comments,shares,myLikes,postReactions,myDislikes])if(result.error)throw result.error;
    const people=new Map((profiles.data||[]).map(p=>[p.id,p]));
    const count=(items,key)=>{const map=new Map();(items||[]).forEach(x=>map.set(x[key],(map.get(x[key])||0)+1));return map};
    const likeCounts=count(likes.data,'post_id'),commentCounts=count(comments.data,'post_id'),shareCounts=count(shares.data,'post_id');
-   const liked=new Set((myLikes.data||[]).map(x=>x.post_id));
-   const normalized=posts.map(p=>({...p,author:people.get(p.author_id)||{},liked:liked.has(p.id),stats:{likes:likeCounts.get(p.id)||0,comments:commentCounts.get(p.id)||0,shares:shareCounts.get(p.id)||0}}));
+   const dislikeCounts=count(postReactions.data,'post_id');
+   const liked=new Set((myLikes.data||[]).map(x=>x.post_id)),disliked=new Set((myDislikes.data||[]).map(x=>x.post_id));
+   const normalized=posts.map(p=>({...p,author:people.get(p.author_id)||{},liked:liked.has(p.id),disliked:disliked.has(p.id),stats:{likes:likeCounts.get(p.id)||0,dislikes:dislikeCounts.get(p.id)||0,comments:commentCounts.get(p.id)||0,shares:shareCounts.get(p.id)||0}}));
    render(normalized);
   }catch(error){console.error('Luvora News Feed:',error);el.innerHTML='<div class="luv-feed-empty"><b>تعذر تحميل المنشورات</b><p>'+esc(error.message||'حدث خطأ غير متوقع')+'</p><button type="button" class="luv-feed-login" id="luvFeedRetry">إعادة المحاولة</button></div>'}
   finally{loading=false}
@@ -123,15 +127,42 @@
  async function likePost(button){
   const el=host(),post=el?._posts?.get(button.dataset.feedLike);if(!post)return;
   if(!currentUser){$('#accountBtn')?.click();return}
-  button.disabled=true;
-  const liked=!!post.liked;
-  const result=liked
+  button.disabled=true;const wasLiked=!!post.liked;
+  if(!wasLiked&&post.disliked){
+   const removed=await db.from('post_reactions').delete().eq('post_id',post.id).eq('user_id',currentUser.id).eq('emoji','👎');
+   if(removed.error){toast('تعذر تحديث التفاعل');button.disabled=false;return}
+   post.disliked=false;post.stats.dislikes=Math.max(0,post.stats.dislikes-1);
+  }
+  const result=wasLiked
    ?await db.from('post_likes').delete().eq('post_id',post.id).eq('user_id',currentUser.id)
    :await db.from('post_likes').insert({post_id:post.id,user_id:currentUser.id});
   if(result.error){console.warn(result.error);toast('تعذر تحديث الإعجاب');button.disabled=false;return}
-  post.liked=!liked;post.stats.likes=Math.max(0,post.stats.likes+(liked?-1:1));
+  post.liked=!wasLiked;post.stats.likes=Math.max(0,post.stats.likes+(wasLiked?-1:1));
+  const cardEl=button.closest('.luv-feed-card'),dislike=cardEl.querySelector('[data-feed-dislike]');
   button.classList.toggle('active',post.liked);button.setAttribute('aria-pressed',String(post.liked));button.disabled=false;
-  const cardEl=button.closest('.luv-feed-card');cardEl.querySelector('[data-stat-likes]').textContent=formatCount(post.stats.likes);
+  if(dislike){dislike.classList.toggle('active',post.disliked);dislike.setAttribute('aria-pressed',String(post.disliked))}
+  cardEl.querySelector('[data-stat-likes]').textContent=formatCount(post.stats.likes);
+  cardEl.querySelector('[data-stat-dislikes]').textContent=formatCount(post.stats.dislikes);
+ }
+ async function dislikePost(button){
+  const el=host(),post=el?._posts?.get(button.dataset.feedDislike);if(!post)return;
+  if(!currentUser){$('#accountBtn')?.click();return}
+  button.disabled=true;const wasDisliked=!!post.disliked;
+  if(!wasDisliked&&post.liked){
+   const removed=await db.from('post_likes').delete().eq('post_id',post.id).eq('user_id',currentUser.id);
+   if(removed.error){toast('تعذر تحديث التفاعل');button.disabled=false;return}
+   post.liked=false;post.stats.likes=Math.max(0,post.stats.likes-1);
+  }
+  const result=wasDisliked
+   ?await db.from('post_reactions').delete().eq('post_id',post.id).eq('user_id',currentUser.id).eq('emoji','👎')
+   :await db.from('post_reactions').insert({post_id:post.id,user_id:currentUser.id,emoji:'👎'});
+  if(result.error){toast('تعذر تحديث التفاعل');button.disabled=false;return}
+  post.disliked=!wasDisliked;post.stats.dislikes=Math.max(0,post.stats.dislikes+(wasDisliked?-1:1));
+  const cardEl=button.closest('.luv-feed-card'),like=cardEl.querySelector('[data-feed-like]');
+  button.classList.toggle('active',post.disliked);button.setAttribute('aria-pressed',String(post.disliked));button.disabled=false;
+  if(like){like.classList.toggle('active',post.liked);like.setAttribute('aria-pressed',String(post.liked))}
+  cardEl.querySelector('[data-stat-likes]').textContent=formatCount(post.stats.likes);
+  cardEl.querySelector('[data-stat-dislikes]').textContent=formatCount(post.stats.dislikes);
  }
  async function sharePost(button){
   const el=host(),post=el?._posts?.get(button.dataset.feedShare);if(!post)return;
@@ -234,6 +265,7 @@
   const login=event.target.closest('#luvFeedLogin');if(login){$('#accountBtn')?.click();return}
   const more=event.target.closest('[data-feed-more]');if(more){openMore(more.dataset.feedMore);return}
   const like=event.target.closest('[data-feed-like]');if(like){likePost(like);return}
+  const dislike=event.target.closest('[data-feed-dislike]');if(dislike){dislikePost(dislike);return}
   const comment=event.target.closest('[data-open-comments]');if(comment){openComments(comment.dataset.openComments);return}
   const share=event.target.closest('[data-feed-share]');if(share){sharePost(share);return}
   const expand=event.target.closest('[data-see-more]');if(expand){const p=expand.parentElement.querySelector('[data-feed-copy]');p?.classList.toggle('is-collapsed');expand.textContent=p?.classList.contains('is-collapsed')?'عرض المزيد':'عرض أقل';return}
