@@ -1,0 +1,74 @@
+/* Luvora Home News Feed — responsive Facebook-inspired cards, adapted to the site's dark rose/purple theme. */
+.luv-news-section{
+ width:min(100% - 32px,680px);margin:0 auto 58px;padding:44px 0 10px;
+ direction:rtl;position:relative;z-index:1;
+}
+.luv-news-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 20px}
+.luv-news-heading h2{font-size:clamp(25px,4vw,34px);line-height:1.25;margin:8px 0 5px;color:var(--text)}
+.luv-news-heading p{margin:0;color:var(--muted);font-size:13px}
+.luv-news-refresh{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--pink);cursor:pointer;transition:.2s}
+.luv-news-refresh:hover{transform:rotate(25deg);border-color:var(--pink)}
+.luv-news-refresh svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.luv-news-feed{display:grid;gap:17px;min-width:0}
+.luv-feed-card{
+ min-width:0;overflow:hidden;border:1px solid var(--line);border-radius:19px;
+ background:linear-gradient(145deg,var(--panel),color-mix(in srgb,var(--panel) 92%,#9a55bd 8%));
+ box-shadow:0 10px 32px #00000018;transition:border-color .2s,box-shadow .2s;
+}
+.luv-feed-card:hover{border-color:#bd83d044;box-shadow:0 14px 38px #00000025}
+.luv-feed-card-head{display:flex;align-items:center;gap:11px;padding:15px 16px 11px;min-width:0}
+.luv-feed-avatar{width:44px;height:44px;flex:0 0 44px;display:grid;place-items:center;overflow:hidden;border-radius:50%;border:2px solid color-mix(in srgb,var(--pink) 65%,#a855f7 35%);background:var(--panel2)}
+.luv-feed-avatar img{width:100%;height:100%;object-fit:cover}
+.luv-feed-avatar-fallback{display:grid;place-items:center;width:100%;height:100%;color:var(--pink);font-weight:800;font-size:17px}
+.luv-feed-author-info{min-width:0;flex:1;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.luv-feed-author-name{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text);font-size:14px;font-weight:800;text-decoration:none}
+.luv-feed-author-name:hover{color:var(--pink)}
+.luv-feed-author-info time{width:100%;color:var(--muted);font-size:11px;line-height:1.2}
+.luv-feed-verified{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;background:#3687ec;color:#fff;font:800 10px Arial}
+.luv-feed-verified.admin{background:#d2a33d;color:#34220a}
+.luv-feed-more{width:36px;height:36px;flex:0 0 36px;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:var(--muted);cursor:pointer}
+.luv-feed-more:hover{background:var(--panel2);color:var(--text)}
+.luv-feed-more svg{width:20px;height:20px}
+.luv-feed-copy{padding:4px 17px 13px;color:var(--text)}
+.luv-feed-copy p{margin:0;font-size:14px;line-height:1.9;white-space:pre-wrap;overflow-wrap:anywhere}
+.luv-feed-copy p.is-collapsed{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
+.luv-feed-see-more{margin-top:5px;padding:0;border:0;background:none;color:var(--pink);font:700 12px Tajawal;cursor:pointer}
+.luv-feed-media{width:100%;overflow:hidden;background:#100d15;display:grid;place-items:center}
+.luv-feed-media.image img{display:block;width:100%;height:auto;max-height:590px;aspect-ratio:4/3;object-fit:contain;background:#100d15}
+.luv-feed-media.video video{display:block;width:100%;max-height:590px;aspect-ratio:16/9;object-fit:contain;background:#08070b}
+.luv-feed-stats{min-height:43px;padding:9px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--muted);font-size:11px}
+.luv-feed-stats>span,.luv-feed-stats>button{display:inline-flex;align-items:center;gap:6px;min-width:0}
+.luv-feed-stats>button{border:0;background:none;color:inherit;font:inherit;cursor:pointer}
+.luv-feed-stats svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.luv-feed-stats b{font-weight:600}
+.luv-feed-actions{margin:0 14px;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:7px 0}
+.luv-feed-action{min-width:0;min-height:42px;display:flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:11px;background:transparent;color:var(--muted);font:700 13px Tajawal;cursor:pointer;transition:background .16s,color .16s}
+.luv-feed-action:hover{background:var(--panel2);color:var(--text)}
+.luv-feed-action.active{color:#d99cf4;background:#9c4bc51a}
+.luv-feed-action:disabled{opacity:.52;cursor:not-allowed}
+.luv-feed-action svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.luv-feed-action.active svg{fill:#c27be522;stroke:#d99cf4}
+.luv-feed-loading,.luv-feed-empty{min-height:155px;display:grid;justify-items:center;align-content:center;gap:8px;padding:25px 18px;text-align:center;border:1px dashed var(--line);border-radius:18px;background:color-mix(in srgb,var(--panel) 72%,transparent)}
+.luv-feed-loading p,.luv-feed-empty p{margin:0;color:var(--muted);font-size:12px;line-height:1.7}
+.luv-feed-empty>b{font-size:15px;color:var(--text)}
+.luv-feed-empty>span{font-size:28px;color:var(--pink)}
+.luv-feed-login{margin-top:8px;border:0;border-radius:11px;padding:10px 20px;background:var(--pink);color:#241721;font:800 13px Tajawal;cursor:pointer}
+.luv-feed-spinner{width:27px;height:27px;border:2px solid #a855f733;border-top-color:var(--pink);border-radius:50%;animation:luvFeedSpin .7s linear infinite}
+@keyframes luvFeedSpin{to{transform:rotate(360deg)}}
+@media(min-width:900px){.luv-news-section{padding-top:52px}.luv-feed-card{border-radius:20px}}
+@media(max-width:600px){
+ .luv-news-section{width:calc(100% - 20px);padding:30px 0 4px;margin-bottom:38px}
+ .luv-news-heading{margin-bottom:14px}
+ .luv-news-heading h2{font-size:25px}
+ .luv-feed-card{border-radius:16px}
+ .luv-feed-card-head{padding:12px 12px 9px}
+ .luv-feed-avatar{width:40px;height:40px;flex-basis:40px}
+ .luv-feed-copy{padding:3px 13px 11px}
+ .luv-feed-copy p{font-size:13px;line-height:1.85}
+ .luv-feed-media.image img{aspect-ratio:4/3;max-height:480px}
+ .luv-feed-media.video video{max-height:480px}
+ .luv-feed-stats{padding:8px 13px}
+ .luv-feed-actions{margin-inline:10px}
+ .luv-feed-action{font-size:12px;gap:6px;min-height:40px}
+ .luv-feed-action svg{width:18px;height:18px}
+}
