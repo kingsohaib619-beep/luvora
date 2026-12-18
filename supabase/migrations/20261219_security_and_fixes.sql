@@ -432,3 +432,11 @@ drop policy if exists "read visible user presence" on public.luvora_user_presenc
 create policy "read visible user presence" on public.luvora_user_presence
 for select to authenticated using (public.can_view_user_presence(user_id));
 
+
+-- Prevent duplicate repost/share records for the same account and target.
+create unique index if not exists posts_one_repost_per_user_idx
+ on public.posts(author_id,original_post_id)
+ where post_type='repost' and original_post_id is not null;
+create unique index if not exists post_shares_one_per_user_idx
+ on public.post_shares(post_id,user_id)
+ where user_id is not null;
