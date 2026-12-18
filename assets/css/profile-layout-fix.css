@@ -566,8 +566,8 @@ html[dir=ltr] .profile-cover>.eyebrow{right:auto;left:20px}
 }
 #profilePage #toggleProfileEdit{
   display:inline-flex!important;
-  align-items:center!important;
-  justify-content:center!important;
+  align-items:right!important;
+  justify-content:right!important;
   width:fit-content!important;
   max-width:100%!important;
   min-width:0!important;
@@ -581,8 +581,8 @@ html[dir=ltr] .profile-cover>.eyebrow{right:auto;left:20px}
   grid-column:2!important;
   grid-row:3!important;
   display:flex!important;
-  align-items:right!important;
-  justify-content:center!important;
+  align-items:left!important;
+  justify-content:left!important;
   width:var(--profile-control-size)!important;
   min-width:var(--profile-control-size)!important;
   margin:1.125rem 0 0!important;
