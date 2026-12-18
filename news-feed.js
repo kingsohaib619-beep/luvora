@@ -94,8 +94,10 @@
    return;
   }
   const cards=list.map(card).join('');
-  if(append)el.insertAdjacentHTML('beforeend',cards);
-  else el.innerHTML=(notice?'<div class="luv-feed-demo-notice">'+esc(notice)+'</div>':'')+cards;
+  if(append){
+   el.querySelector('#luvFeedSentinel')?.remove();
+   el.insertAdjacentHTML('beforeend',cards);
+  }else el.innerHTML=(notice?'<div class="luv-feed-demo-notice">'+esc(notice)+'</div>':'')+cards;
   list.forEach(p=>el._posts.set(String(p.id),p));
   ensureFeedSentinel();
  }
