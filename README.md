@@ -30,9 +30,9 @@ The root HTML files intentionally remain at the repository root because the app 
 
 ## Existing production database
 
-A GitHub push does **not** execute SQL against Supabase. The migration `supabase/migrations/20261219_security_and_fixes.sql` is committed as a file and must be reviewed and applied deliberately after checking the actual database migration history.
+A GitHub push does **not** execute SQL against Supabase. The migration `supabase/migrations/20261219_security_and_fixes.sql` was reviewed, dry-run in a rolled-back transaction, and applied successfully to the connected production project on 2026-12-18. Its recorded database migration name is `security_and_fixes_20261219`.
 
-Do not rerun the base schema or legacy migrations on an existing production database. The security migration expects the existing profiles, posts, follows, reports, links, gifts, notifications, and messenger tables. Take a database backup before applying it.
+Do not rerun the base schema or legacy migrations on an existing production database. The security migration expects the existing profiles, posts, follows, reports, links, gifts, notifications, and messenger tables. For future production changes, take a database backup first and apply only migrations that have been checked against the live schema.
 
 The migration includes profile-row access restrictions, protected account fields, safe public gift output, link-page public projection, message and content limits, block-aware messaging/follows, notification and conversation RPC fixes, database-side action throttling, storage MIME alignment, and missing foreign-key indexes.
 
