@@ -22,3 +22,16 @@
 .user-result-actions{display:flex;gap:7px;flex-wrap:wrap}
 .user-result-actions a{text-decoration:none;display:inline-flex;align-items:center}
 @media(max-width:600px){.user-result-card{align-items:flex-start;flex-direction:column}.user-result-actions{width:100%}.user-result-actions>*{flex:1;text-align:center;justify-content:center}}
+
+.users-pagination{display:flex;align-items:center;justify-content:center;gap:16px;padding:16px;color:var(--muted);font-size:12px}
+.users-pagination button{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:9px;padding:9px 15px;min-height:40px;cursor:pointer}
+.users-pagination button:disabled{opacity:.4;cursor:not-allowed}
+.admin-reports-list{display:grid;gap:12px;margin:12px 0 28px}
+.admin-report-card{padding:16px;border:1px solid var(--line);background:var(--panel);border-radius:14px;min-width:0}
+.admin-report-head,.admin-report-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.admin-report-head small{color:var(--muted)}
+.admin-report-card p{font-size:12px;line-height:1.7;overflow-wrap:anywhere}
+.admin-report-card code{white-space:normal;overflow-wrap:anywhere}
+.admin-report-details{padding:10px;background:var(--panel2);border-radius:9px}
+.admin-report-actions label{display:flex;align-items:center;gap:8px;font-size:12px}
+.admin-report-actions select{min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--text);padding:6px 10px}

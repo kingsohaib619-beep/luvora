@@ -178,3 +178,13 @@ end;
 $$;
 revoke all on function public.get_post_engagement_counts(uuid[]) from public, anon;
 grant execute on function public.get_post_engagement_counts(uuid[]) to authenticated;
+
+
+-- Allow administrators to update moderation status while regular users cannot.
+grant update(status) on public.post_reports, public.profile_reports to authenticated;
+drop policy if exists "admins update post report status" on public.post_reports;
+create policy "admins update post report status" on public.post_reports
+for update to authenticated using (public.is_admin()) with check (public.is_admin());
+drop policy if exists "admins update profile report status" on public.profile_reports;
+create policy "admins update profile report status" on public.profile_reports
+for update to authenticated using (public.is_admin()) with check (public.is_admin());
