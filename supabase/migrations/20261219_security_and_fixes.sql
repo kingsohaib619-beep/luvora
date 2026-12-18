@@ -115,3 +115,20 @@ from public.link_pages
 where is_published = true;
 revoke all on public.public_link_pages from public;
 grant select on public.public_link_pages to anon, authenticated;
+
+
+-- Username availability check used by signup; returns no profile data.
+create or replace function public.is_username_available(p_username text)
+returns boolean language sql stable security definer set search_path = public
+as $$
+  select case when p_username is null or p_username !~ '^[a-z0-9_]{3,20}$' then false
+    else not exists (select 1 from public.profiles p where lower(p.username)=lower(p_username)) end;
+$$;
+revoke all on function public.is_username_available(text) from public;
+grant execute on function public.is_username_available(text) to anon, authenticated;
+
+-- Explicit media allow-list includes iPhone QuickTime video and WebM audio.
+update storage.buckets set allowed_mime_types = array[
+ 'image/jpeg','image/png','image/webp','image/gif','video/mp4','video/webm','video/quicktime',
+ 'audio/mpeg','audio/mp4','audio/aac','audio/ogg','audio/wav','audio/x-wav','audio/webm'
+] where id='gift-media';

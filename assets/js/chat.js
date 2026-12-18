@@ -206,7 +206,7 @@ async function init(){
  // requested conversation immediately instead of seeing the empty-state screen.
  const params=new URLSearchParams(location.search);const targetId=params.get('userId');const username=params.get('username')?.trim().replace(/^@/,'');
  if(targetId){const p=await profileById(targetId);if(p){await openConversation(targetId,p);await loadConversations()}else{status('لم نعثر على هذا المستخدم.');await loadConversations()}return}
- if(username){const {data:p,error:profileError}=await db.from('public_profiles').select('id,username,display_name,avatar_url,verified,gender').ilike('username',username).maybeSingle();if(profileError)status('تعذر فتح المحادثة: '+profileError.message);else if(p){await openConversation(p.id,p);await loadConversations()}else{status('لم نعثر على هذا المستخدم.');await loadConversations()}return}
+ if(username){const {data:p,error:profileError}=await db.from('public_profiles').select('id,username,display_name,avatar_url,verified,gender').eq('username',username.toLowerCase()).maybeSingle();if(profileError)status('تعذر فتح المحادثة: '+profileError.message);else if(p){await openConversation(p.id,p);await loadConversations()}else{status('لم نعثر على هذا المستخدم.');await loadConversations()}return}
  await loadConversations();
 }
 init();

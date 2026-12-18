@@ -64,14 +64,6 @@ function bindUserActions(){
   const {error}=await db.rpc('admin_set_user_verified',{target_user_id:b.dataset.verifyUser,verified_value:next});
   if(error){say('تعذر تغيير التوثيق: '+error.message);b.disabled=false}else{say(next?'تم توثيق الحساب بنجاح.':'تمت إزالة التوثيق.');await load()}
  }));
- document.querySelectorAll('[data-template]').forEach(b=>b.addEventListener('click',async()=>{
-  b.disabled=true;const {error}=await db.from('templates').update({is_active:b.dataset.active!=='true'}).eq('id',b.dataset.template);
-  if(error){say('تعذر تحديث القالب: '+error.message);b.disabled=false}else{say('تم تحديث حالة القالب.');await load()}
- }));
- document.querySelectorAll('[data-upload]').forEach(b=>b.addEventListener('click',async()=>{
-  b.disabled=true;const {error}=await db.from('template_uploads').update({status:b.dataset.status}).eq('id',b.dataset.upload);
-  if(error){say('تعذر تحديث الطلب: '+error.message);b.disabled=false}else{say('تم تحديث الطلب.');await load()}
- }));
 }
 async function load(){
  const [users,gifts,templates,pending]=await Promise.all([count('profiles'),count('gifts'),count('templates'),count('template_uploads',q=>q.eq('status','pending'))]);

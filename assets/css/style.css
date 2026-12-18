@@ -1037,3 +1037,6 @@ html[dir="rtl"] #profilePage .profile-display-name-line{
  .luvora-bottom-nav .notification-bell-count{top:0;left:calc(50% - 23px);min-width:16px;height:16px;font-size:9px}
  .top nav #followInboxNav{display:none!important}
 }
+
+/* Gift link result after successful creation */
+.gift-link-result{margin:18px 0;padding:14px;border:1px solid #ffffff22;border-radius:16px;background:#211a29}.gift-link-result label{display:block;margin-bottom:8px;color:#d9b6e8}.gift-link-row{display:flex;gap:8px;align-items:center}.gift-link-row input{flex:1;min-width:0;direction:ltr;text-align:left}.gift-link-row button{min-height:44px;white-space:nowrap}@media(max-width:420px){.gift-link-row{flex-direction:column;align-items:stretch}}
