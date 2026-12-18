@@ -441,7 +441,6 @@ create trigger luvora_rate_follows before insert on public.follows for each row 
 
 
 -- Let each member hide their online/last-seen presence.
-grant update (hide_presence) on table public.profiles to authenticated;
 
 create or replace function public.can_view_user_presence(p_user_id uuid)
 returns boolean language sql stable security definer set search_path=public as $$
