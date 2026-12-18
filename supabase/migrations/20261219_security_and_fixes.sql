@@ -53,7 +53,7 @@ drop trigger if exists protect_profile_privileged_fields on public.profiles;
 create trigger protect_profile_privileged_fields
 before update of email, role, verified, banned_until on public.profiles
 for each row execute function public.prevent_client_profile_privilege_escalation();
-revoke all on function public.prevent_client_profile_privilege_escalation() from public;
+revoke all on function public.prevent_client_profile_privilege_escalation() from public,anon,authenticated;
 
 -- Presence preference is created before the safe profile projection uses it.
 alter table public.profiles add column if not exists hide_presence boolean not null default false;
@@ -202,7 +202,8 @@ create policy "sender inserts direct messages"
 on public.direct_messages for insert to authenticated
 with check (
   auth.uid() = sender_id and sender_id <> recipient_id
-  and exists(select 1 from public.profiles p where p.id = recipient_id)
+  -- recipient_id has a foreign key to auth.users; do not query profiles here,
+  -- because profile RLS intentionally hides other users' rows.
   and not exists (
     select 1 from public.profile_blocks b
     where (b.blocker_id=sender_id and b.blocked_id=recipient_id)
@@ -239,7 +240,9 @@ begin
  end if;
  return jsonb_build_object('status',v_status,'relationship_id',v_id);
 end;
-$$;
+$;
+revoke all on function public.follow_user(text) from public,anon;
+grant execute on function public.follow_user(text) to authenticated;
 
 create or replace function public.respond_follow_request(request_id uuid, accept_request boolean)
 returns void language plpgsql security definer set search_path=public as $$
@@ -286,6 +289,7 @@ drop trigger if exists validate_direct_message_media_path on public.direct_messa
 create trigger validate_direct_message_media_path
 before insert or update of media_path,body on public.direct_messages
 for each row execute function public.validate_direct_message_media_path();
+revoke all on function public.validate_direct_message_media_path() from public,anon,authenticated;
 
 -- Database-side content limits; NOT VALID avoids failing on legacy rows but
 -- enforces the checks for new and subsequently updated records.
@@ -323,13 +327,17 @@ create or replace function public.get_my_notifications()
 returns jsonb language sql stable security definer set search_path=public as $$
  select coalesce(jsonb_agg(jsonb_build_object(
   'id',n.id,'kind',n.kind,'read_at',n.read_at,'created_at',n.created_at,
+  'actor_id',n.actor_id,'target_id',n.target_id,'target_type',n.target_type,
+  'preview',n.preview,'metadata',n.metadata,
   'username',p.username,'display_name',p.display_name,'avatar_url',p.avatar_url
  ) order by n.created_at desc),'[]'::jsonb)
  from (select * from public.notifications where user_id=auth.uid()
        order by created_at desc limit 100) n
  left join public.profiles p on p.id=n.actor_id
  where auth.uid() is not null;
-$$;
+$;
+revoke all on function public.get_my_notifications() from public,anon;
+grant execute on function public.get_my_notifications() to authenticated;
 
 -- Ensure relevant tables are present in Realtime on projects where the publication exists.
 do $$
@@ -418,7 +426,7 @@ begin
  return new;
 end;
 $$;
-revoke all on function public.enforce_luvora_action_rate_limit() from public;
+revoke all on function public.enforce_luvora_action_rate_limit() from public,anon,authenticated;
 drop trigger if exists luvora_rate_posts on public.posts;
 create trigger luvora_rate_posts before insert on public.posts for each row execute function public.enforce_luvora_action_rate_limit();
 drop trigger if exists luvora_rate_messages on public.direct_messages;
