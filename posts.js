@@ -24,9 +24,13 @@
  const people=new Map();
  if(ids.length){const {data}=await db.from('profiles').select('id,username,display_name,avatar_url,verified,role').in('id',ids);(data||[]).forEach(x=>people.set(x.id,x))}
  const owner=people.get(post?.author_id)||{};
+ // The canonical public profile view is the source used by profile pages for verification.
+ const ownerUsername=owner.username||original.author_username||'';
+ let publicOwner=null;
+ if(ownerUsername){const {data}=await db.from('public_profiles').select('verified,is_admin').ilike('username',ownerUsername).maybeSingle();publicOwner=data||null}
  const authorName=owner.display_name||owner.username||original.author_name||original.author_username||'عضو Luvora';
  const authorAvatar=owner.avatar_url||original.author_avatar||'';
- const verifiedBadge=person=>(person?.verified||person?.role==='admin')?'<span class="luv-verified-badge" title="حساب موثّق" aria-label="حساب موثّق"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2 14.5 4l3.1-.1 1.1 2.9 2.5 1.8-.8 3 1 3-2.4 2-1 3-3.1-.2L12 21l-2.9-1.6-3.1.2-1-3-2.4-2 1-3-.8-3 2.5-1.8 1.1-2.9 3.1.1z" fill="currentColor"/><path d="m8 12.2 2.5 2.4 5.5-5.4" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>':'';
+ const verifiedBadge=person=>(person?.verified||person?.is_admin||person?.role==='admin')?'<span class="luv-verified-badge" title="حساب موثّق" aria-label="حساب موثّق"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2 14.5 4l3.1-.1 1.1 2.9 2.5 1.8-.8 3 1 3-2.4 2-1 3-3.1-.2L12 21l-2.9-1.6-3.1.2-1-3-2.4-2 1-3-.8-3 2.5-1.8 1.1-2.9 3.1.1z" fill="currentColor"/><path d="m8 12.2 2.5 2.4 5.5-5.4" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>':'';
  const relativeTime=value=>{if(!value)return 'منشور';const seconds=Math.max(0,Math.floor((Date.now()-new Date(value).getTime())/1000));if(seconds<60)return 'الآن';if(seconds<3600)return 'قبل '+Math.floor(seconds/60)+' د';if(seconds<86400)return 'قبل '+Math.floor(seconds/3600)+' س';if(seconds<30*86400)return 'قبل '+Math.floor(seconds/86400)+' ي';return new Intl.DateTimeFormat('ar',{day:'numeric',month:'short'}).format(new Date(value))};
  const avatar=(url,name)=>url?'<img src="'+esc(url)+'" alt="" loading="lazy" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="luv-avatar-fallback" hidden>'+esc((name||'م').trim().charAt(0)||'م')+'</span>':'<span class="luv-avatar-fallback">'+esc((name||'م').trim().charAt(0)||'م')+'</span>';
  const reactionCounts={};(reactions||[]).forEach(x=>reactionCounts[x.emoji]=(reactionCounts[x.emoji]||0)+1);
