@@ -599,3 +599,16 @@ html[dir=ltr] .profile-cover>.eyebrow{right:auto;left:20px}
 @media (max-width:359px){
   #profilePage #toggleProfileEdit{white-space:normal!important;text-align:center!important}
 }
+
+
+/* Follow statistics position: own profile and viewed public profile. */
+#profilePage #myFollowStats,
+#profilePage #publicFollowStats,
+#publicProfileCard #myFollowStats,
+#publicProfileCard #publicFollowStats {
+  width: 100% !important;
+  max-width: 25rem !important;
+  margin: 0 auto !important;
+  position: relative !important;
+  top: -3.5rem !important;
+}
