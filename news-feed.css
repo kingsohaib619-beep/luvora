@@ -72,3 +72,9 @@
  .luv-feed-action{font-size:12px;gap:6px;min-height:40px}
  .luv-feed-action svg{width:18px;height:18px}
 }
+
+.luv-feed-demo-tag{display:inline-flex;align-items:center;border:1px solid #a855f755;border-radius:20px;padding:2px 7px;color:#d7a6f5;background:#a855f714;font:600 9px Tajawal}
+.luv-feed-demo-notice{padding:10px 13px;border:1px dashed #a855f755;border-radius:12px;background:#a855f70c;color:var(--muted);font-size:11px;line-height:1.7}
+.luv-feed-more:disabled{opacity:.5;cursor:default}
+.luv-feed-stats>button:disabled{cursor:default}
+.luv-feed-action:disabled{opacity:.45}
