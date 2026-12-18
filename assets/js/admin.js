@@ -70,29 +70,11 @@ async function loadReports(){
  $('postReportsList').innerHTML=render(posts.data||[],'post');
  $('profileReportsList').innerHTML=render(profiles.data||[],'profile');
 }
-async function load(){
- const [users,gifts,templates,pending]=await Promise.all([count('profiles'),count('gifts'),count('templates'),count('template_uploads',q=>q.eq('status','pending'))]);
- $('usersCount').textContent=users.toLocaleString('ar-DZ');
- $('giftsCount').textContent=gifts.toLocaleString('ar-DZ');
- $('templatesCount').textContent=templates.toLocaleString('ar-DZ');
- $('pendingCount').textContent=pending.toLocaleString('ar-DZ');
- const [g,t,p]=await Promise.all([
-  db.from('gifts').select('id,title,recipient,created_at').order('created_at',{ascending:false}).limit(10),
-  db.from('templates').select('id,name,category,is_active,created_at').order('created_at',{ascending:false}).limit(30),
-  db.from('template_uploads').select('id,name,status,created_at').eq('status','pending').order('created_at',{ascending:false}).limit(20)
- ]);
- if(g.error||t.error||p.error)throw(g.error||t.error||p.error);
- $('giftsTable').innerHTML=g.data?.length?g.data.map(x=>'<tr><td>'+esc(x.title)+'</td><td>'+esc(x.recipient)+'</td><td>'+date(x.created_at)+'</td></tr>').join(''):'<tr><td colspan="3">لا توجد هدايا بعد.</td></tr>';
- $('templatesList').innerHTML=t.data?.length?t.data.map(x=>'<div class="item-row"><div><b>'+esc(x.name)+'</b><small>'+esc(x.category)+' · '+(x.is_active?'منشور':'مخفي')+'</small></div><div class="item-actions"><button class="item-action" data-template="'+esc(x.id)+'" data-active="'+x.is_active+'">'+(x.is_active?'إخفاء القالب':'نشر القالب')+'</button></div></div>').join(''):'<div class="empty">لا توجد قوالب إضافية.</div>';
- $('uploadsList').innerHTML=p.data?.length?p.data.map(x=>'<div class="item-row"><div><b>'+esc(x.name)+'</b><small>أُرسل في '+date(x.created_at)+'</small></div><div class="item-actions"><button class="item-action" data-upload="'+esc(x.id)+'" data-status="approved">قبول</button><button class="item-action danger" data-upload="'+esc(x.id)+'" data-status="rejected">رفض</button></div></div>').join(''):'<div class="empty">لا توجد طلبات قيد المراجعة.</div>';
- await Promise.all([loadUsers(),loadReports()]);
-}
+async function load(){await Promise.all([loadUsers(),loadReports()]);}
 document.addEventListener('click',async e=>{
  const pageBtn=e.target.closest('[data-user-page]');if(pageBtn){page=Number(pageBtn.dataset.userPage);loadUsers().catch(x=>say('تعذر تحميل المستخدمين: '+x.message));return}
  const verify=e.target.closest('[data-verify-user]');if(verify){const next=verify.dataset.verified!=='true';if(!confirm(next?'منح علامة التوثيق لهذا الحساب؟':'إزالة علامة التوثيق من هذا الحساب؟'))return;verify.disabled=true;const {error}=await db.rpc('admin_set_user_verified',{target_user_id:verify.dataset.verifyUser,verified_value:next});if(error){say('تعذر تغيير التوثيق: '+error.message);verify.disabled=false}else{say(next?'تم توثيق الحساب بنجاح.':'تمت إزالة التوثيق.');await loadUsers()}return}
  const ban=e.target.closest('[data-ban-user]');if(ban){await setBan(ban.dataset.banUser,Number(ban.dataset.ban));return}
- const template=e.target.closest('[data-template]');if(template){template.disabled=true;const {error}=await db.from('templates').update({is_active:template.dataset.active!=='true'}).eq('id',template.dataset.template);if(error){say('تعذر تحديث القالب: '+error.message);template.disabled=false}else{say('تم تحديث القالب.');await load()}return}
- const upload=e.target.closest('[data-upload]');if(upload){upload.disabled=true;const {error}=await db.from('template_uploads').update({status:upload.dataset.status}).eq('id',upload.dataset.upload);if(error){say('تعذر تحديث الطلب: '+error.message);upload.disabled=false}else{say('تم تحديث الطلب.');await load()}return}
  const report=e.target.closest('[data-save-report]');if(report){const type=report.dataset.reportTable,table=type==='post'?'post_reports':'profile_reports',select=document.querySelector('[data-report-status][data-report-table="'+type+'"][data-report-id="'+report.dataset.saveReport+'"]');if(!select)return;report.disabled=true;const {error}=await db.from(table).update({status:select.value}).eq('id',report.dataset.saveReport);if(error){say('تعذر تحديث البلاغ: '+error.message);report.disabled=false}else say('تم تحديث حالة البلاغ.');return}
 });
 $('usersSearch')?.addEventListener('input',()=>{clearTimeout(searchTimer);searchTimer=setTimeout(()=>{page=0;loadUsers().catch(e=>say('تعذر البحث: '+e.message))},280)});
