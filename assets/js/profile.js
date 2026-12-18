@@ -239,7 +239,6 @@ function render(){
  f.elements.bio.value=p.bio||'';
  f.elements.gender.value=p.gender||'';
  f.elements.is_private.checked=!!p.is_private;
- f.elements.hide_presence.checked=!!p.hide_presence;
  f.elements.avatar_file.value='';
  f.elements.cover_file.value='';
  f.elements.music_file.value='';
@@ -256,7 +255,7 @@ async function init(){
  if(sessionError)throw sessionError;
  user=sessionData.session?.user||null;
  if(!user){location.replace('index.html');return}
- const {data:p,error:pe}=await db.from('profiles').select('display_name,bio,avatar_url,gender,cover_url,username,role,verified,profile_music_url,profile_music_title,is_private,hide_presence').eq('id',user.id).maybeSingle();
+ const {data:p,error:pe}=await db.from('profiles').select('display_name,bio,avatar_url,gender,cover_url,username,role,verified,profile_music_url,profile_music_title,is_private').eq('id',user.id).maybeSingle();
  if(pe){status('تعذر تحميل الملف الشخصي: '+pe.message);return}
  currentProfile=p||{};
  if(!currentProfile.username){const base=(user.email?.split('@')[0]||'member').toLowerCase().replace(/[^a-z0-9_]/g,'').slice(0,12)||'member';currentProfile.username=base+'_'+user.id.replace(/-/g,'').slice(0,6);db.from('profiles').update({username:currentProfile.username}).eq('id',user.id).then(({error:ue})=>{if(ue)console.warn('Could not initialize profile username:',ue.message)}).catch(e=>console.warn('Could not initialize profile username:',e))}
@@ -348,7 +347,7 @@ $('#profileForm').onsubmit=async e=>{
   const username=e.target.elements.username.value.trim().toLowerCase();
   if(!/^[a-z0-9_]{3,20}$/.test(username))throw Error('Username يجب أن يكون من 3 إلى 20 حرفاً إنجليزياً أو رقماً أو _');
   const oldAvatar=currentProfile?.avatar_url,oldCover=currentProfile?.cover_url,oldMusic=currentProfile?.profile_music_url;
-  const payload={username,display_name:e.target.elements.display_name.value.trim(),bio:e.target.elements.bio.value.trim(),gender:e.target.elements.gender.value||null,avatar_url:avatarUrl,cover_url:coverUrl,profile_music_url:musicUrl,profile_music_title:musicTitle,is_private:!!e.target.elements.is_private.checked,hide_presence:!!e.target.elements.hide_presence.checked,updated_at:new Date().toISOString()};
+  const payload={username,display_name:e.target.elements.display_name.value.trim(),bio:e.target.elements.bio.value.trim(),gender:e.target.elements.gender.value||null,avatar_url:avatarUrl,cover_url:coverUrl,profile_music_url:musicUrl,profile_music_title:musicTitle,is_private:!!e.target.elements.is_private.checked,updated_at:new Date().toISOString()};
   const {error}=await db.from('profiles').update(payload).eq('id',user.id);
   if(error)throw error;
   currentProfile={...currentProfile,...payload};avatarFile=null;coverFile=null;musicFile=null;removeAvatar=false;removeCover=false;removeMusic=false;render();
