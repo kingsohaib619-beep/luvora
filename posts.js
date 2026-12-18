@@ -18,9 +18,13 @@
   db.from('post_likes').select('id',{count:'exact',head:true}).eq('post_id',postId),
   state.user?db.from('post_likes').select('id').eq('post_id',postId).eq('user_id',state.user.id).maybeSingle():Promise.resolve({data:null}),
   db.from('post_reactions').select('emoji,user_id').eq('post_id',postId),
-  db.from('post_comments').select('id,user_id,body,created_at').eq('post_id',postId).order('created_at',{ascending:true}).limit(80)
+  db.from('post_comments').select('id,user_id,parent_id,body,created_at').eq('post_id',postId).order('created_at',{ascending:true}).limit(80)
  ]);
- const rows=comments||[],ids=[...new Set([post?.author_id,...rows.map(x=>x.user_id)].filter(Boolean))];
+ const rows=comments||[];
+ const {data:commentReactions}=rows.length
+  ?await db.from('post_comment_reactions').select('id,comment_id,user_id,reaction_type').in('comment_id',rows.map(x=>x.id))
+  :{data:[]};
+ const ids=[...new Set([post?.author_id,...rows.map(x=>x.user_id)].filter(Boolean))];
  const people=new Map();
  if(ids.length){const {data}=await db.from('profiles').select('id,username,display_name,avatar_url,verified,role').in('id',ids);(data||[]).forEach(x=>people.set(x.id,x))}
  const owner=people.get(post?.author_id)||{};
@@ -43,7 +47,34 @@
  const mine=new Set((reactions||[]).filter(x=>x.user_id===state.user?.id).map(x=>x.emoji));
  const canEngage=!!state.user&&post?.author_id!==state.user.id;
  const canDeletePost=!!state.user&&post?.author_id===state.user.id;
- const commentMarkup=rows.map(x=>{const person=people.get(x.user_id)||{},name=person.display_name||person.username||'مستخدم';const canDelete=!!state.user&&(x.user_id===state.user.id||canDeletePost);return '<article class="luv-comment-card" data-comment-id="'+esc(x.id)+'"><div class="luv-comment-avatar">'+avatar(person.avatar_url,name)+'</div><div class="luv-comment-content"><div class="luv-comment-meta"><b>'+esc(name)+'</b>'+renderVerifiedBadge({...person,verified:publicPeople.get(x.user_id)?.verified===true||person.verified===true,isVerified:publicPeople.get(x.user_id)?.verified===true||person.verified===true,is_admin:person.is_admin===true})+(x.user_id===post?.author_id?'<span class="luv-comment-author-label">صاحب المنشور</span>':'')+'<time>'+esc(relativeTime(x.created_at))+'</time>'+(canDelete?'<button type="button" class="luv-comment-delete" data-delete-comment="'+esc(x.id)+'" aria-label="حذف التعليق" title="حذف التعليق">⋯</button>':'')+'</div><p dir="auto">'+esc(x.body)+'</p></div></article>'}).join('');
+ const commentChildren=new Map();
+ rows.forEach(x=>{const key=x.parent_id||'__root__';if(!commentChildren.has(key))commentChildren.set(key,[]);commentChildren.get(key).push(x)});
+ const getCommentReactionState=id=>{
+  const items=(commentReactions||[]).filter(x=>x.comment_id===id);
+  return {like:items.filter(x=>x.reaction_type==='like').length,dislike:items.filter(x=>x.reaction_type==='dislike').length,mine:items.find(x=>x.user_id===state.user?.id)?.reaction_type||null};
+ };
+ const renderCommentNode=(x,depth=0)=>{
+  const person=people.get(x.user_id)||{},name=person.display_name||person.username||'مستخدم';
+  const canDelete=!!state.user&&(x.user_id===state.user.id||canDeletePost);
+  const children=commentChildren.get(x.id)||[],reaction=getCommentReactionState(x.id),indent=Math.min(depth,4)*16;
+  const verified=renderVerifiedBadge({...person,verified:publicPeople.get(x.user_id)?.verified===true||person.verified===true,isVerified:publicPeople.get(x.user_id)?.verified===true||person.verified===true,is_admin:person.is_admin===true});
+  return '<div class="luv-comment-thread" data-comment-thread="'+esc(x.id)+'" style="--luv-comment-depth:'+depth+';--luv-comment-indent:'+indent+'px">'+
+   '<article class="luv-comment-card" data-comment-id="'+esc(x.id)+'"><div class="luv-comment-avatar">'+avatar(person.avatar_url,name)+'</div><div class="luv-comment-content">'+
+   '<div class="luv-comment-meta"><b>'+esc(name)+'</b>'+verified+(x.user_id===post?.author_id?'<span class="luv-comment-author-label">صاحب المنشور</span>':'')+'<time>'+esc(relativeTime(x.created_at))+'</time>'+(canDelete?'<button type="button" class="luv-comment-delete" data-delete-comment="'+esc(x.id)+'" aria-label="حذف التعليق" title="حذف التعليق">⋯</button>':'')+'</div>'+
+   '<p dir="auto">'+esc(x.body)+'</p>'+
+   '<div class="luv-comment-actions" dir="rtl">'+
+    '<button type="button" class="luv-comment-action '+(reaction.mine==='like'?'active':'')+'" data-comment-reaction="like" data-comment-id="'+esc(x.id)+'" aria-pressed="'+(reaction.mine==='like')+'" aria-label="إعجاب"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10v11H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3Zm0 0 5-8c2 0 3 2 2 4l-1 4h6a2 2 0 0 1 2 2l-2 7a2 2 0 0 1-2 2H7"/></svg><span>'+reaction.like+'</span></button>'+
+    '<button type="button" class="luv-comment-action '+(reaction.mine==='dislike'?'active':'')+'" data-comment-reaction="dislike" data-comment-id="'+esc(x.id)+'" aria-pressed="'+(reaction.mine==='dislike')+'" aria-label="عدم إعجاب"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 14V3H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3Zm0 0 5 8c2 0 3-2 2-4l-1-4h6a2 2 0 0 0 2-2l-2-7a2 2 0 0 0-2-2H7"/></svg><span>'+reaction.dislike+'</span></button>'+
+    (state.user?'<button type="button" class="luv-comment-reply" data-reply="'+esc(x.id)+'">رد</button>':'')+
+    (children.length?'<button type="button" class="luv-comment-toggle" data-toggle-replies="'+esc(x.id)+'" aria-expanded="true">إخفاء الردود ('+children.length+')</button>':'')+
+   '</div>'+
+   (state.user?'<form class="luv-inline-reply hidden" data-reply-form="'+esc(x.id)+'"><textarea name="body" rows="1" maxlength="2200" dir="auto" placeholder="اكتب ردك..." required></textarea><button type="submit" aria-label="إرسال الرد">➤</button></form>':'')+
+   '</div></article>'+
+   (children.length?'<div class="luv-comment-replies" data-replies-list="'+esc(x.id)+'">'+children.map(child=>renderCommentNode(child,depth+1)).join('')+'</div>':'')+
+  '</div>';
+ };
+ const rootComments=rows.filter(x=>!x.parent_id||!rows.some(parent=>parent.id===x.parent_id));
+ const commentMarkup=rootComments.map(x=>renderCommentNode(x)).join('');
  body.innerHTML='<div class="luv-viewer-media">'+(original.media_url?(original.media_type==='video'?'<video src="'+esc(original.media_url)+'" controls playsinline></video>':'<img src="'+esc(original.media_url)+'" alt="">'):'')+'</div><div class="luv-viewer-copy">'+(original.content?'<p>'+esc(original.content)+'</p>':'')+'</div>'+
  '<section class="luv-engagement"><div class="luv-engagement-actions"><button type="button" id="luvLikePost" class="'+(myLike?'active':'')+'" '+(!canEngage?'disabled':'')+'>'+(myLike?'♥ أعجبك':'♡ إعجاب')+' <span>'+Number(likeCount||0)+'</span></button>'+
  ['❤️','😂','🔥','😍'].map(e=>'<button type="button" class="luv-reaction '+(mine.has(e)?'active':'')+'" data-reaction="'+e+'" '+(!canEngage?'disabled':'')+'>'+e+' <small>'+(reactionCounts[e]||0)+'</small></button>').join('')+
@@ -72,8 +103,46 @@
  else if(state.user)$('#luvRepostButton').onclick=async()=>{const {error}=await db.from('posts').insert({author_id:state.user.id,post_type:'repost',original_post_id:postId,content:''});if(error)alert(error.message);else alert('تمت إعادة النشر بنجاح')};
  if(canEngage)$('#luvLikePost').onclick=async()=>{const b=$('#luvLikePost');b.disabled=true;const result=myLike?await db.from('post_likes').delete().eq('id',myLike.id):await db.from('post_likes').insert({post_id:postId,user_id:state.user.id});if(result.error){alert(result.error.message);b.disabled=false}else await openPost(p)};
  body.querySelectorAll('[data-reaction]').forEach(b=>b.onclick=async()=>{b.disabled=true;const emoji=b.dataset.reaction,existing=(reactions||[]).find(x=>x.user_id===state.user.id&&x.emoji===emoji);const result=existing?await db.from('post_reactions').delete().eq('post_id',postId).eq('user_id',state.user.id).eq('emoji',emoji):await db.from('post_reactions').insert({post_id:postId,user_id:state.user.id,emoji});if(result.error){alert(result.error.message);b.disabled=false}else await openPost(p)});
- body.querySelectorAll('[data-delete-comment]').forEach(b=>b.onclick=async()=>{if(!confirm('هل تريد حذف هذا التعليق؟'))return;b.disabled=true;const {error}=await db.from('post_comments').delete().eq('id',b.dataset.deleteComment);if(error){alert(error.message);b.disabled=false;return}await openPost(p)});
- const form=$('#luvCommentForm');if(form){const input=form.elements.body,send=form.querySelector('button');const resize=()=>{input.style.height='auto';input.style.height=Math.min(input.scrollHeight,112)+'px';send.disabled=!input.value.trim()};input.addEventListener('input',resize);resize();form.onsubmit=async e=>{e.preventDefault();const bodyText=input.value.trim();if(!bodyText)return;send.disabled=true;const {error}=await db.from('post_comments').insert({post_id:postId,user_id:state.user.id,body:bodyText});if(error){alert(error.message);resize();return}await openPost(p);const next=$('#luvCommentForm textarea');next?.focus();}};
+ const commentList=body.querySelector('.luv-comment-list');
+ if(commentList){
+  commentList.onclick=async event=>{
+   const replyButton=event.target.closest('[data-reply]');
+   if(replyButton){const form=commentList.querySelector('[data-reply-form="'+replyButton.dataset.reply+'"]');if(form){form.classList.toggle('hidden');if(!form.classList.contains('hidden'))form.querySelector('textarea')?.focus()}return}
+   const toggleButton=event.target.closest('[data-toggle-replies]');
+   if(toggleButton){const replies=commentList.querySelector('[data-replies-list="'+toggleButton.dataset.toggleReplies+'"]');if(replies){const expanded=toggleButton.getAttribute('aria-expanded')==='true';replies.hidden=expanded;toggleButton.setAttribute('aria-expanded',String(!expanded));const count=(commentChildren.get(toggleButton.dataset.toggleReplies)||[]).length;toggleButton.textContent=(expanded?'عرض':'إخفاء')+' الردود ('+count+')'}return}
+   const reactionButton=event.target.closest('[data-comment-reaction]');
+   if(!reactionButton||!state.user)return;
+   const commentId=reactionButton.dataset.commentId,type=reactionButton.dataset.commentReaction;
+   const existing=(commentReactions||[]).find(x=>x.comment_id===commentId&&x.user_id===state.user.id);
+   reactionButton.disabled=true;
+   if(existing?.reaction_type===type){
+    const {error}=await db.from('post_comment_reactions').delete().eq('id',existing.id);
+    if(error){alert(error.message);await openPost(p);return}
+    commentReactions.splice(commentReactions.indexOf(existing),1);
+   }else if(existing){
+    const {error}=await db.from('post_comment_reactions').update({reaction_type:type}).eq('id',existing.id).eq('user_id',state.user.id);
+    if(error){alert(error.message);await openPost(p);return}
+    existing.reaction_type=type;
+   }else{
+    const {data,error}=await db.from('post_comment_reactions').insert({comment_id:commentId,user_id:state.user.id,reaction_type:type}).select('id,comment_id,user_id,reaction_type').single();
+    if(error){alert(error.message);await openPost(p);return}
+    commentReactions.push(data);
+   }
+   const card=commentList.querySelector('[data-comment-id="'+commentId+'"]');
+   if(card){const mine=(commentReactions||[]).find(x=>x.comment_id===commentId&&x.user_id===state.user.id)?.reaction_type||null;
+    ['like','dislike'].forEach(kind=>{const button=card.querySelector('[data-comment-reaction="'+kind+'"]');if(!button)return;const count=(commentReactions||[]).filter(x=>x.comment_id===commentId&&x.reaction_type===kind).length;button.classList.toggle('active',mine===kind);button.setAttribute('aria-pressed',String(mine===kind));button.querySelector('span').textContent=count;button.disabled=false});
+   }
+  };
+  commentList.querySelectorAll('[data-reply-form]').forEach(form=>form.onsubmit=async event=>{
+   event.preventDefault();const input=form.elements.body,button=form.querySelector('button'),bodyText=input.value.trim();if(!bodyText||!state.user)return;
+   button.disabled=true;
+   const {error}=await db.from('post_comments').insert({post_id:postId,user_id:state.user.id,parent_id:form.dataset.replyForm,body:bodyText});
+   if(error){alert(error.message);button.disabled=false;return}
+   await openPost(p);
+  });
+ }
+ body.querySelectorAll('[data-delete-comment]').forEach(b=>b.onclick=async()=>{if(!confirm('هل تريد حذف هذا التعليق وجميع ردوده؟'))return;b.disabled=true;const {error}=await db.from('post_comments').delete().eq('id',b.dataset.deleteComment);if(error){alert(error.message);b.disabled=false;return}await openPost(p)});
+ const form=$('#luvCommentForm');if(form){const input=form.elements.body,send=form.querySelector('button');const resize=()=>{input.style.height='auto';input.style.height=Math.min(input.scrollHeight,112)+'px';send.disabled=!input.value.trim()};input.addEventListener('input',resize);resize();form.onsubmit=async e=>{e.preventDefault();const bodyText=input.value.trim();if(!bodyText)return;send.disabled=true;const {error}=await db.from('post_comments').insert({post_id:postId,user_id:state.user.id,parent_id:null,body:bodyText});if(error){alert(error.message);resize();return}await openPost(p);const next=$('#luvCommentForm textarea');next?.focus();}};
  dlg.showModal();
  }
  async function openSharedPost(sharedPostId){
