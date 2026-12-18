@@ -112,3 +112,11 @@
 .luv-comments textarea{min-height:44px;border-radius:24px;padding:11px 15px;background:#292033}
 .luv-comments form button{height:44px;padding:0 17px;border-radius:13px;background:linear-gradient(135deg,#a42df1,#7130bd);box-shadow:0 5px 18px #9b38df55}
 @media(max-width:600px){.luv-post-viewer{width:100vw;height:100dvh;max-height:100dvh;border-radius:0;border-inline:0}.luv-post-viewer-header{padding:calc(12px + env(safe-area-inset-top)) 15px 12px}.luv-viewer-media img,.luv-viewer-media video{max-height:43dvh}.luv-engagement-actions{gap:5px}.luv-engagement-actions button{min-width:0;flex:1;padding:8px 5px;font-size:12px}.luv-comments form{margin-inline:-13px;padding-inline:12px}}
+
+/* Mixed Arabic/English comment direction: follow the first strong character */
+.luv-comment-content p,
+.luv-comments textarea{
+ direction:auto;
+ unicode-bidi:plaintext;
+ text-align:start;
+}
