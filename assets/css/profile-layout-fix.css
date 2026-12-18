@@ -71,7 +71,7 @@
   text-align:center!important;
 }
 #profilePage #profileUsername{
-  display:inline-flex!important;
+  display:flex-start!important;
   align-items:right!important;
   justify-content:right!important;
   width:fit-content!important;
