@@ -72,7 +72,7 @@
 }
 #profilePage #profileUsername{
   display:inline-flex!important;
-  align-items:center!important;
+  align-items:right!important;
   justify-content:center!important;
   width:fit-content!important;
   max-width:100%!important;
