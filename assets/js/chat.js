@@ -2,14 +2,14 @@
 const $=s=>document.querySelector(s),cfg=window.LUVORA_CONFIG||{};
 const db=cfg.SUPABASE_URL&&cfg.SUPABASE_ANON_KEY?window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY):null;
 let me=null,meProfile=null,active=null,activeProfile=null,replyTo=null,recorder=null,recordChunks=[],channel=null,allProfiles=new Map(),busy=false,refreshTimer=null,renderVersion=0;const signedUrlCache=new Map();
-let presenceChannel=null, typingTimer=null, typingStopTimer=null, typingActive=false, otherOnline=false, lastSeenValue=null;
+let typingTimer=null, typingStopTimer=null, typingActive=false, otherOnline=false, lastSeenValue=null;
 const reactionChoices=['❤️','😂','😔','🤨','😍','😡'];
 const extraReactionChoices=['👍','👎','🥰','😘','😭','😢','😆','🤣','😊','😉','😎','🤔','🙄','😮','😱','🥳','👏','🙏','💯','🔥','✨','💔','🤍','💜','💖','🫶','🌹','🎉'];
 let reactionPressTimer=null;
-function presenceLabel(){const el=$('#activeUsername');if(!el||!activeProfile)return;el.textContent=otherOnline?'● متصل الآن':(lastSeenValue?'آخر ظهور '+new Date(lastSeenValue).toLocaleString('ar',{dateStyle:'short',timeStyle:'short'}):'غير متصل');el.classList.toggle('online-status',otherOnline)}
+function presenceLabel(){const el=$('#activeUsername');if(!el||!activeProfile)return;if(activeProfile.hide_presence){el.textContent='حالة الاتصال مخفية';el.classList.remove('online-status');return}el.textContent=otherOnline?'● متصل الآن':(lastSeenValue?'آخر ظهور '+new Date(lastSeenValue).toLocaleString('ar',{dateStyle:'short',timeStyle:'short'}):'غير متصل');el.classList.toggle('online-status',otherOnline)}
 async function updateLastSeen(){if(db&&me)await db.from('luvora_user_presence').upsert({user_id:me.id,last_seen_at:new Date().toISOString()},{onConflict:'user_id'})}
-function startPresence(){presenceChannel=db.channel('luvora-global-presence',{config:{presence:{key:me.id}}});presenceChannel.on('presence',{event:'sync'},()=>{const state=presenceChannel.presenceState();otherOnline=!!state[active]?.length;presenceLabel()});presenceChannel.subscribe(async state=>{if(state==='SUBSCRIBED'){await presenceChannel.track({user_id:me.id,online:true});await updateLastSeen()}});setInterval(updateLastSeen,30000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')updateLastSeen()})}
-async function loadLastSeen(){if(!active)return;const {data}=await db.from('luvora_user_presence').select('last_seen_at').eq('user_id',active).maybeSingle();lastSeenValue=data?.last_seen_at||null;presenceLabel()}
+function startPresence(){updateLastSeen();setInterval(updateLastSeen,30000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')updateLastSeen()})}
+async function loadLastSeen(){if(!active)return;if(activeProfile?.hide_presence){otherOnline=false;lastSeenValue=null;presenceLabel();return}const {data}=await db.from('luvora_user_presence').select('last_seen_at').eq('user_id',active).maybeSingle();lastSeenValue=data?.last_seen_at||null;otherOnline=!!lastSeenValue&&Date.now()-new Date(lastSeenValue).getTime()<5*60*1000;presenceLabel()}
 function sendTyping(typing){if(channel)channel.send({type:'broadcast',event:'typing',payload:{user_id:me.id,typing}})}
 async function loadReactions(rows){const ids=rows.map(m=>m.id);if(!ids.length)return new Map();const {data}=await db.from('luvora_message_reactions').select('message_id,user_id,emoji').in('message_id',ids);const map=new Map();(data||[]).forEach(r=>{if(!map.has(r.message_id))map.set(r.message_id,[]);map.get(r.message_id).push(r)});return map}
 async function toggleReaction(messageId,emoji){const {data}=await db.from('luvora_message_reactions').select('id').eq('message_id',messageId).eq('user_id',me.id).eq('emoji',emoji).maybeSingle();const result=data?await db.from('luvora_message_reactions').delete().eq('id',data.id):await db.from('luvora_message_reactions').insert({message_id:messageId,user_id:me.id,emoji});if(result.error)status('تعذر حفظ التفاعل: '+result.error.message);else await loadMessages()}
@@ -21,7 +21,7 @@ const avatar=p=>p?.avatar_url||'assets/avatar-default-male.svg';
 const label=p=>p?.display_name||p?.username||'عضو Luvora';
 async function profileById(id){
  if(allProfiles.has(id))return allProfiles.get(id);
- const {data}=await db.from('public_profiles').select('id,username,display_name,avatar_url,verified,gender').eq('id',id).maybeSingle();
+ const {data}=await db.from('public_profiles').select('id,username,display_name,avatar_url,verified,gender,hide_presence').eq('id',id).maybeSingle();
  if(data)allProfiles.set(id,data);return data;
 }
 async function loadConversations(){
@@ -30,13 +30,13 @@ async function loadConversations(){
  const conversations=Array.isArray(data)?data:[];$('#conversationList').innerHTML='';
  if(!conversations.length){$('#conversationList').innerHTML='<p class="chat-muted">لا توجد محادثات بعد. ابحث عن مستخدم لبدء محادثة.</p>';return}
  const ids=conversations.map(x=>x.user_id),missing=ids.filter(id=>!allProfiles.has(id));
- if(missing.length){const {data:profiles}=await db.from('public_profiles').select('id,username,display_name,avatar_url,verified,gender').in('id',missing);(profiles||[]).forEach(p=>allProfiles.set(p.id,p))}
+ if(missing.length){const {data:profiles}=await db.from('public_profiles').select('id,username,display_name,avatar_url,verified,gender,hide_presence').in('id',missing);(profiles||[]).forEach(p=>allProfiles.set(p.id,p))}
  for(const conversation of conversations){const id=conversation.user_id,m=conversation.message,p=allProfiles.get(id);if(!p||!m)continue;const button=document.createElement('button');button.className='conversation-item'+(active===id?' active':'');const preview=m.deleted_at?'تم حذف الرسالة':m.body|| (m.media_type?.startsWith('audio')?'🎙 رسالة صوتية':m.media_type?.startsWith('image')?'📷 صورة':m.media_type?.startsWith('video')?'🎬 فيديو':'📎 ملف');button.innerHTML='<img src="'+esc(avatar(p))+'" alt=""><span class="conversation-meta"><strong>'+esc(label(p))+'</strong><small>'+esc(preview)+'</small></span>'+(Number(conversation.unread_count)>0?'<span class="unread-count">•</span>':'');button.onclick=()=>openConversation(id,p);$('#conversationList').append(button)}
 }
 async function searchPeople(q){
  const box=$('#peopleResults');if(q.trim().length<2){box.classList.add('hidden');box.innerHTML='';return}
  const term=q.trim().replace(/[(),]/g,' ').replace(/\\/g,'\\\\').replace(/%/g,'\\%').replace(/_/g,'\\_').replace(/\s+/g,' ').trim();
- const {data,error}=await db.from('public_profiles').select('id,username,display_name,avatar_url,verified,gender').or('username.ilike.%'+term+'%,display_name.ilike.%'+term+'%').neq('id',me.id).limit(12);
+ const {data,error}=await db.from('public_profiles').select('id,username,display_name,avatar_url,verified,gender,hide_presence').or('username.ilike.%'+term+'%,display_name.ilike.%'+term+'%').neq('id',me.id).limit(12);
  if(error){box.innerHTML='<p class="chat-muted">تعذر البحث.</p>';box.classList.remove('hidden');return}
  box.innerHTML='';for(const p of data||[]){allProfiles.set(p.id,p);const b=document.createElement('button');b.className='person-result';b.innerHTML='<img src="'+esc(avatar(p))+'" alt=""><span>'+esc(label(p))+' · @'+esc(p.username||'')+'</span><b>مراسلة</b>';b.onclick=()=>{openConversation(p.id,p);box.classList.add('hidden');$('#peopleSearch').value=''};box.append(b)}
  if(!data?.length)box.innerHTML='<p class="chat-muted">لم نعثر على مستخدم.</p>';box.classList.remove('hidden');
@@ -201,7 +201,7 @@ function setup(){
 }
 async function init(){
  if(!db){location.href='index.html';return}
- const {data,error}=await db.auth.getUser();if(error||!data.user){location.href='index.html';return}me=data.user;const {data:mp}=await db.from('public_profiles').select('id,username,display_name,avatar_url,verified,gender').eq('id',me.id).maybeSingle();meProfile=mp||{id:me.id,username:'أنت'};if(mp)allProfiles.set(me.id,mp);setup();startPresence();
+ const {data,error}=await db.auth.getUser();if(error||!data.user){location.href='index.html';return}me=data.user;const {data:mp}=await db.from('public_profiles').select('id,username,display_name,avatar_url,verified,gender,hide_presence').eq('id',me.id).maybeSingle();meProfile=mp||{id:me.id,username:'أنت'};if(mp)allProfiles.set(me.id,mp);setup();startPresence();
  // Resolve a profile deep-link before loading the inbox so the visitor lands in the
  // requested conversation immediately instead of seeing the empty-state screen.
  const params=new URLSearchParams(location.search);const targetId=params.get('userId');const username=params.get('username')?.trim().replace(/^@/,'');

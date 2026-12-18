@@ -82,7 +82,8 @@ select
     then p.profile_music_title else null::text end as profile_music_title,
   (p.role = 'admin') as is_admin,
   p.is_private,
-  p.id
+  p.id,
+  coalesce(p.hide_presence,false) as hide_presence
 from public.profiles p
 where p.username is not null and p.username <> '';
 revoke all on public.public_profiles from public, anon;
@@ -400,4 +401,23 @@ drop trigger if exists luvora_rate_profile_reports on public.profile_reports;
 create trigger luvora_rate_profile_reports before insert on public.profile_reports for each row execute function public.enforce_luvora_action_rate_limit();
 drop trigger if exists luvora_rate_follows on public.follows;
 create trigger luvora_rate_follows before insert on public.follows for each row execute function public.enforce_luvora_action_rate_limit();
+
+
+
+-- Let each member hide their online/last-seen presence.
+alter table public.profiles add column if not exists hide_presence boolean not null default false;
+grant update (hide_presence) on table public.profiles to authenticated;
+
+create or replace function public.can_view_user_presence(p_user_id uuid)
+returns boolean language sql stable security definer set search_path=public as $$
+ select p_user_id=auth.uid() or not coalesce(
+   (select p.hide_presence from public.profiles p where p.id=p_user_id),false
+ );
+$$;
+revoke all on function public.can_view_user_presence(uuid) from public,anon;
+grant execute on function public.can_view_user_presence(uuid) to authenticated;
+drop policy if exists "authenticated read user presence" on public.luvora_user_presence;
+drop policy if exists "read visible user presence" on public.luvora_user_presence;
+create policy "read visible user presence" on public.luvora_user_presence
+for select to authenticated using (public.can_view_user_presence(user_id));
 
