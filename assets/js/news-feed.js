@@ -155,11 +155,31 @@
   const button=document.createElement('button');button.type='button';button.id='luvFeedNewPosts';button.className='luv-feed-new-posts';button.textContent='هناك منشورات جديدة · تحديث الخلاصة';
   button.addEventListener('click',()=>{button.remove();loadFeed()});el.prepend(button);
  }
+ const countRefreshTimers=new Map();
+ function schedulePostCountRefresh(postId){
+  if(!postId||!host()?.querySelector('[data-feed-card="'+postId+'"]'))return;
+  clearTimeout(countRefreshTimers.get(postId));
+  countRefreshTimers.set(postId,setTimeout(async()=>{
+   countRefreshTimers.delete(postId);
+   const {data,error}=await db.rpc('get_post_engagement_counts',{p_post_ids:[postId]});
+   if(error||!data?.length)return;
+   const stats=data[0],cardEl=host()?.querySelector('[data-feed-card="'+postId+'"]');
+   const post=host()?._posts?.get(String(postId));if(!cardEl||!post)return;
+   post.stats={likes:Number(stats.likes_count)||0,dislikes:Number(stats.dislikes_count)||0,comments:Number(stats.comments_count)||0,shares:Number(stats.shares_count)||0};
+   const set=(selector,value)=>{const node=cardEl.querySelector(selector);if(node)node.textContent=formatCount(value)};
+   set('[data-stat-likes]',post.stats.likes);set('[data-stat-dislikes]',post.stats.dislikes);
+   set('[data-stat-comments]',post.stats.comments);set('[data-stat-shares]',post.stats.shares);
+  },180));
+ }
  function subscribeFeed(){
   if(!db||!currentUser)return;
   if(feedChannel){db.removeChannel(feedChannel);feedChannel=null}
   feedChannel=db.channel('luvora-home-feed-'+currentUser.id)
    .on('postgres_changes',{event:'INSERT',schema:'public',table:'posts'},showNewPostsNotice)
+   .on('postgres_changes',{event:'*',schema:'public',table:'post_likes'},payload=>schedulePostCountRefresh((payload.new||payload.old)?.post_id))
+   .on('postgres_changes',{event:'*',schema:'public',table:'post_reactions'},payload=>schedulePostCountRefresh((payload.new||payload.old)?.post_id))
+   .on('postgres_changes',{event:'*',schema:'public',table:'post_comments'},payload=>schedulePostCountRefresh((payload.new||payload.old)?.post_id))
+   .on('postgres_changes',{event:'*',schema:'public',table:'post_shares'},payload=>schedulePostCountRefresh((payload.new||payload.old)?.post_id))
    .subscribe();
  }
  async function loadFeed(){
@@ -342,7 +362,7 @@
   document.addEventListener('luvora:feed-refresh',loadFeed);
   loadFeed();
   $('#luvPostViewer')?.addEventListener('close',loadFeed);
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&currentUser)scheduleFeedRefresh()});
+  // Counts and new-post notices are synchronized by targeted Realtime events.
  });
  // Keep the examples available for a deliberate visual preview without polluting live feeds.
  window.LuvoraNewsFeed={refresh:loadFeed};
