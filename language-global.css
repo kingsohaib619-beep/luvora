@@ -1,0 +1,12 @@
+/* Global Luvora language controls and direction foundation */
+html[dir="rtl"] body{direction:rtl}
+html[dir="ltr"] body{direction:ltr}
+html[dir="ltr"] body{font-family:"DM Sans",Tajawal,sans-serif}
+html[dir="rtl"] body{font-family:Tajawal,sans-serif}
+input,textarea,[contenteditable="true"]{unicode-bidi:plaintext}
+.luv-global-language-picker{display:inline-flex;align-items:center;gap:7px;margin-inline:8px;white-space:nowrap}
+.luv-global-language-picker select{min-width:76px;max-width:110px;padding:7px 10px;border:1px solid #ffffff24;border-radius:9px;background:#211b29;color:inherit;font:inherit;cursor:pointer}
+.luv-global-language-picker.luv-language-floating{position:fixed;z-index:10000;top:12px;inset-inline-end:12px;padding:7px 10px;border:1px solid #ffffff24;border-radius:12px;background:#211b29;color:#f8f2f6;box-shadow:0 8px 28px #0005}
+html[dir="rtl"] .luv-global-language-picker{direction:rtl}
+html[dir="ltr"] .luv-global-language-picker{direction:ltr}
+@media(max-width:600px){.luv-global-language-picker select{min-width:68px;padding:6px 8px}}
