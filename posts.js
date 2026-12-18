@@ -213,7 +213,17 @@
  window.LuvoraPosts={
   openPost,
   openSharedPost,
-  openPostAndMenu:async post=>{await openPost(post);document.querySelector('#luvPostMore')?.click()}
+  openPostAndMenu:async post=>{await openPost(post);document.querySelector('#luvPostMore')?.click()},
+  openComposer:({content='',type='post',focusMedia=false}={})=>{
+   const dialog=document.querySelector('#luvPostComposer');
+   if(!dialog)return false;
+   const form=dialog.querySelector('#luvPostForm');
+   if(form){form.elements.content.value=content;form.elements.type.value=type}
+   if(!dialog.open)dialog.showModal();
+   if(focusMedia)setTimeout(()=>form?.elements.media?.click(),80);
+   else form?.elements.content?.focus();
+   return true;
+  }
  };
  async function publish(e){e.preventDefault();const form=e.currentTarget,status=$('#luvPostFormStatus'),button=form.querySelector('[type=submit]');button.disabled=true;status.textContent='جارٍ النشر...';try{if(!state.user)throw Error('يجب تسجيل الدخول أولاً.');const type=form.elements.type.value,content=form.elements.content.value.trim(),file=form.elements.media.files[0];if(!content&&!file)throw Error('أضف نصاً أو صورة أو فيديو.');if(file&&file.size>50*1024*1024)throw Error('حجم الملف يتجاوز 100 ميغابايت.');if(type==='reel'&&file&&!['video/mp4','video/webm'].includes(file.type))throw Error('الريلز يدعم حالياً MP4 وWebM.');if(type==='post'&&file&&!file.type.startsWith('image/'))throw Error('المنشور يقبل الصور. اختر ريلز للفيديو.');let url=null,mediaType=null;if(file){const ext=file.name.split('.').pop().toLowerCase().replace(/[^a-z0-9]/g,'')||'bin',path=state.user.id+'/posts/'+crypto.randomUUID()+'.'+ext;const {data,error}=await db.storage.from('gift-media').upload(path,file,{upsert:false,cacheControl:'31536000',contentType:file.type});if(error)throw error;url=db.storage.from('gift-media').getPublicUrl(data.path).data.publicUrl;mediaType=file.type.startsWith('video/')?'video':'image'}const {error}=await db.from('posts').insert({author_id:state.user.id,post_type:type,content,media_url:url,media_type:mediaType});if(error)throw error;form.reset();$('#luvPostComposer').close();state.tab=type==='reel'?'reels':'posts';renderTabs();await loadPosts()}catch(err){status.textContent='تعذر النشر: '+err.message}finally{button.disabled=false}}
 })();
