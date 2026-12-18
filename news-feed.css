@@ -117,3 +117,91 @@
  .luv-inline-comment-actions button{padding:4px 6px;font-size:9px}
  .luv-inline-replies{margin-inline-start:9px;padding-inline-start:7px}
 }
+
+/* Reference-matched home composer and compact social feed layout. */
+.luv-news-section{width:min(100% - 36px,640px);padding:18px 0 80px;margin:0 auto 30px}
+.luv-news-heading{margin:0 0 12px}
+.luv-news-heading .eyebrow{display:none}
+.luv-news-heading h2{font-size:20px;margin:0;color:var(--text)}
+.luv-feed-composer{
+ margin:0 0 18px;padding:15px 16px 12px;border:1px solid #49384f;border-radius:17px;
+ background:linear-gradient(145deg,#211b29f5,#1c1723f5);box-shadow:0 8px 24px #0002;
+}
+.luv-feed-composer-top{display:flex;align-items:center;gap:12px;min-width:0}
+.luv-feed-composer-avatar{width:47px;height:47px;flex:0 0 47px;display:grid;place-items:center;overflow:hidden;border-radius:50%;background:#302638;color:var(--pink)}
+.luv-feed-composer-avatar img{width:100%;height:100%;object-fit:cover}
+.luv-feed-composer-avatar svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.luv-feed-composer-top textarea{width:100%;min-width:0;min-height:46px;max-height:130px;resize:vertical;padding:11px 14px;border:1px solid #514454;border-radius:13px;outline:0;background:#211b29;color:var(--text);font:15px Tajawal;line-height:1.6}
+.luv-feed-composer-top textarea::placeholder{color:#b7aab9}
+.luv-feed-composer-top textarea:focus{border-color:#d78ca8;box-shadow:0 0 0 2px #d78ca81a}
+.luv-feed-composer-bottom{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
+.luv-feed-composer-tools{display:flex;align-items:center;gap:clamp(8px,2.4vw,19px);min-width:0}
+.luv-feed-composer-tools button{display:inline-flex;align-items:center;gap:6px;padding:6px 2px;border:0;background:transparent;color:var(--muted);font:600 12px Tajawal;white-space:nowrap;cursor:pointer}
+.luv-feed-composer-tools button:hover{color:var(--pink)}
+.luv-feed-composer-tools svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.luv-feed-publish{min-width:59px;height:37px;padding:0 17px;border:0;border-radius:11px;background:var(--pink);color:#291722;font:800 13px Tajawal;cursor:pointer;box-shadow:0 4px 12px #d78ca822}
+.luv-feed-publish:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.luv-news-feed{gap:15px}
+.luv-feed-card{border-color:#413349;border-radius:17px;background:linear-gradient(145deg,#211b29f7,#1c1724f7);box-shadow:0 7px 24px #0002}
+.luv-feed-card-head{padding:13px 14px 8px;gap:10px}
+.luv-feed-avatar{width:45px;height:45px;flex-basis:45px;border:1px solid #d78ca888}
+.luv-feed-author-info{justify-content:flex-start;gap:4px}
+.luv-feed-author-name{font-size:14px}
+.luv-feed-author-info time{font-size:11px}
+.luv-feed-more{order:2;width:38px;height:38px;flex-basis:38px;background:#ffffff0b;color:#a99aac}
+.luv-feed-more:hover{background:#ffffff14}
+.luv-feed-copy{padding:3px 15px 12px}
+.luv-feed-copy p{font-size:15px;line-height:1.85}
+.luv-feed-media.image img{width:calc(100% - 24px);margin:0 12px;border-radius:12px;aspect-ratio:16/9;max-height:520px;object-fit:cover;background:#100d15}
+.luv-feed-media.video video{width:calc(100% - 24px);margin:0 12px;border-radius:12px;aspect-ratio:16/9;max-height:520px}
+.luv-feed-stats{min-height:43px;padding:9px 15px;gap:7px;font-size:12px}
+.luv-feed-stats>span,.luv-feed-stats>button{gap:5px}
+.luv-feed-stats svg{width:17px;height:17px}
+.luv-feed-actions{margin:0 14px;border-top:1px solid #ffffff18;padding:7px 0;gap:4px}
+.luv-feed-action{min-height:42px;border-radius:10px;font-size:13px}
+.luv-feed-action.active{background:#d78ca822;color:#e49aba}
+.luv-feed-comments{border-top:1px solid #ffffff18}
+.luv-mobile-bottom-nav{display:none}
+@media(max-width:800px){
+ .hero{display:none!important}
+ .luv-news-section{width:calc(100% - 34px);padding:14px 0 100px;margin-bottom:10px}
+ .luv-news-heading{display:none}
+ .luv-feed-composer{margin-bottom:15px;padding:13px 13px 10px;border-radius:16px}
+ .luv-feed-composer-avatar{width:43px;height:43px;flex-basis:43px}
+ .luv-feed-composer-top textarea{min-height:43px;padding:9px 12px;font-size:14px}
+ .luv-feed-composer-tools{gap:clamp(8px,3vw,17px)}
+ .luv-feed-composer-tools button{font-size:11px;gap:4px}
+ .luv-feed-composer-tools svg{width:17px;height:17px}
+ .luv-feed-publish{height:35px;min-width:55px;padding:0 14px}
+ .luv-news-feed{gap:14px}
+ .luv-feed-card{border-radius:16px}
+ .luv-feed-card-head{padding:11px 12px 7px}
+ .luv-feed-avatar{width:42px;height:42px;flex-basis:42px}
+ .luv-feed-copy{padding:3px 13px 10px}
+ .luv-feed-copy p{font-size:14px;line-height:1.8}
+ .luv-feed-media.image img,.luv-feed-media.video video{width:calc(100% - 18px);margin-inline:9px;border-radius:10px;aspect-ratio:16/9;max-height:420px}
+ .luv-feed-stats{padding:8px 12px;font-size:11px}
+ .luv-feed-actions{margin-inline:10px;grid-template-columns:repeat(3,minmax(0,1fr))}
+ .luv-feed-action{min-height:39px;font-size:12px;gap:5px}
+ .luv-feed-action svg{width:17px;height:17px}
+ .luv-mobile-bottom-nav{
+  position:fixed;z-index:60;right:12px;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));
+  min-height:72px;padding:8px 7px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:center;
+  border:1px solid #55445f;border-radius:23px;background:#1b1622ed;backdrop-filter:blur(22px);
+  box-shadow:0 12px 35px #0007;
+ }
+ .luv-mobile-bottom-nav a,.luv-mobile-bottom-nav button{position:relative;min-width:0;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:0;background:transparent;color:#9c91a1;text-decoration:none;font:600 10px Tajawal;cursor:pointer}
+ .luv-mobile-bottom-nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+ .luv-mobile-bottom-nav a.active{color:#dca0ed}
+ .luv-mobile-bottom-nav a.active:before{content:"";position:absolute;top:-7px;width:28px;height:4px;border-radius:5px;background:#a64ad0}
+ .luv-mobile-bottom-nav a.active svg{stroke-width:2.3}
+ body{padding-bottom:calc(98px + env(safe-area-inset-bottom))}
+}
+@media(max-width:390px){
+ .luv-news-section{width:calc(100% - 24px)}
+ .luv-feed-composer-tools{gap:7px}
+ .luv-feed-composer-tools button{font-size:10px}
+ .luv-feed-composer-tools svg{width:15px;height:15px}
+ .luv-feed-stats{gap:4px;font-size:10px}
+ .luv-feed-action{font-size:11px}
+}
