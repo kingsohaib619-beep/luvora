@@ -350,12 +350,13 @@ create or replace function public.enforce_luvora_action_rate_limit()
 returns trigger language plpgsql security definer set search_path=public as $$
 declare v_user uuid; v_action text; v_limit integer; v_window interval; v_count integer;
 begin
- v_user:=case when tg_table_name='posts' then new.author_id
-   when tg_table_name='direct_messages' then new.sender_id
-   when tg_table_name in ('post_comments','post_likes','post_reactions','post_shares','post_reports') then coalesce(new.user_id,new.reporter_id)
-   when tg_table_name='profile_reports' then new.reporter_id
-   when tg_table_name='follows' then new.follower_id
-   else auth.uid() end;
+ if tg_table_name='posts' then v_user:=new.author_id;
+ elsif tg_table_name='direct_messages' then v_user:=new.sender_id;
+ elsif tg_table_name in ('post_comments','post_likes','post_reactions','post_shares') then v_user:=new.user_id;
+ elsif tg_table_name in ('post_reports','profile_reports') then v_user:=new.reporter_id;
+ elsif tg_table_name='follows' then v_user:=new.follower_id;
+ else v_user:=auth.uid();
+ end if;
  if v_user is null then raise exception 'تعذر تحديد صاحب العملية.'; end if;
  v_action:=tg_table_name;
  if tg_table_name in ('post_likes','post_reactions','post_shares') then
