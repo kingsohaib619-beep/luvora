@@ -164,7 +164,7 @@
 .luv-mobile-bottom-nav{display:none}
 @media(max-width:800px){
  .hero{display:none!important}
- .luv-news-section{width:calc(100% - 34px);padding:14px 0 100px;margin-bottom:10px}
+ .luv-news-section{width:90%;padding:14px 0 100px;margin-bottom:10px;scroll-margin-top:78px}
  .luv-news-heading{display:none}
  .luv-feed-composer{margin-bottom:15px;padding:13px 13px 10px;border-radius:16px}
  .luv-feed-composer-avatar{width:43px;height:43px;flex-basis:43px}
@@ -198,7 +198,7 @@
  body{padding-bottom:calc(98px + env(safe-area-inset-bottom))}
 }
 @media(max-width:390px){
- .luv-news-section{width:calc(100% - 24px)}
+ .luv-news-section{width:90%}
  .luv-feed-composer-tools{gap:7px}
  .luv-feed-composer-tools button{font-size:10px}
  .luv-feed-composer-tools svg{width:15px;height:15px}
