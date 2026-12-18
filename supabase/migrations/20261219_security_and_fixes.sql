@@ -258,6 +258,14 @@ begin
  end if;
 end;
 $$;
+-- Link existing pending follow-request notifications to the actual request row.
+update public.notifications n
+set target_id=f.id,target_type='follow',
+    metadata=coalesce(n.metadata,'{}'::jsonb)||jsonb_build_object('follow_id',f.id)
+from public.follows f
+where n.kind='follow_request' and n.user_id=f.following_id and n.actor_id=f.follower_id
+  and f.status='pending' and n.target_id is null;
+
 revoke all on function public.respond_follow_request(uuid,boolean) from public,anon;
 grant execute on function public.respond_follow_request(uuid,boolean) to authenticated;
 

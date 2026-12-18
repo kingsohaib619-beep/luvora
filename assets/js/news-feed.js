@@ -28,6 +28,24 @@
   if(seconds<604800)return 'قبل '+Math.floor(seconds/86400)+' يوم';
   return new Intl.DateTimeFormat('ar',{day:'numeric',month:'short'}).format(date);
  };
+
+ async function loadEngagementCounts(ids){
+  const {data,error}=await db.rpc('get_post_engagement_counts',{p_post_ids:ids});
+  if(!error&&Array.isArray(data))return data;
+  const [likes,reactions,comments,shares]=await Promise.all([
+   db.from('post_likes').select('post_id').in('post_id',ids),
+   db.from('post_reactions').select('post_id,emoji').in('post_id',ids),
+   db.from('post_comments').select('post_id').in('post_id',ids),
+   db.from('post_shares').select('post_id').in('post_id',ids)
+  ]);
+  for(const result of [likes,reactions,comments,shares])if(result.error)throw result.error;
+  const counts=new Map(ids.map(id=>[id,{post_id:id,likes_count:0,dislikes_count:0,comments_count:0,shares_count:0}]));
+  (likes.data||[]).forEach(row=>{const c=counts.get(row.post_id);if(c)c.likes_count++});
+  (reactions.data||[]).forEach(row=>{if(row.emoji==='👎'){const c=counts.get(row.post_id);if(c)c.dislikes_count++}});
+  (comments.data||[]).forEach(row=>{const c=counts.get(row.post_id);if(c)c.comments_count++});
+  (shares.data||[]).forEach(row=>{const c=counts.get(row.post_id);if(c)c.shares_count++});
+  return [...counts.values()];
+ }
  const formatCount=n=>new Intl.NumberFormat('ar',{notation:n>=1000?'compact':'standard',maximumFractionDigits:1}).format(n||0);
  const avatar=(person)=>{
   const name=person?.display_name||person?.username||'عضو Luvora';
@@ -119,15 +137,15 @@
   const posts=page.filter(post=>!blockedIds.has(post.author_id));
   if(!posts.length){feedOffset=offset+page.length;ensureFeedSentinel();if(feedHasMore)await renderFeedPage(feedOffset,true);return}
   const ids=posts.map(p=>p.id),authors=[...new Set(posts.map(p=>p.author_id))];
-  const [profiles,counts,myLikes,myDislikes]=await Promise.all([
+  const [profiles,myLikes,myDislikes]=await Promise.all([
    db.from('public_profiles').select('id,username,display_name,avatar_url,verified,is_admin').in('id',authors),
-   db.rpc('get_post_engagement_counts',{p_post_ids:ids}),
    db.from('post_likes').select('post_id').eq('user_id',currentUser.id).in('post_id',ids),
    db.from('post_reactions').select('post_id').eq('user_id',currentUser.id).eq('emoji','👎').in('post_id',ids)
   ]);
-  for(const result of [profiles,counts,myLikes,myDislikes])if(result.error)throw result.error;
+  for(const result of [profiles,myLikes,myDislikes])if(result.error)throw result.error;
+  const counts=await loadEngagementCounts(ids);
   const people=new Map((profiles.data||[]).map(p=>[p.id,p]));
-  const stats=new Map((counts.data||[]).map(x=>[x.post_id,x]));
+  const stats=new Map((counts||[]).map(x=>[x.post_id,x]));
   const liked=new Set((myLikes.data||[]).map(x=>x.post_id)),disliked=new Set((myDislikes.data||[]).map(x=>x.post_id));
   const normalized=posts.map(p=>{const n=stats.get(p.id)||{};return {...p,author:people.get(p.author_id)||{},liked:liked.has(p.id),disliked:disliked.has(p.id),stats:{likes:Number(n.likes_count)||0,dislikes:Number(n.dislikes_count)||0,comments:Number(n.comments_count)||0,shares:Number(n.shares_count)||0}}});
     render(normalized,'',append);
@@ -161,8 +179,8 @@
   clearTimeout(countRefreshTimers.get(postId));
   countRefreshTimers.set(postId,setTimeout(async()=>{
    countRefreshTimers.delete(postId);
-   const {data,error}=await db.rpc('get_post_engagement_counts',{p_post_ids:[postId]});
-   if(error||!data?.length)return;
+   const data=await loadEngagementCounts([postId]);
+   if(!data?.length)return;
    const stats=data[0],cardEl=host()?.querySelector('[data-feed-card="'+postId+'"]');
    const post=host()?._posts?.get(String(postId));if(!cardEl||!post)return;
    post.stats={likes:Number(stats.likes_count)||0,dislikes:Number(stats.dislikes_count)||0,comments:Number(stats.comments_count)||0,shares:Number(stats.shares_count)||0};
