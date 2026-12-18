@@ -78,3 +78,42 @@
 .luv-feed-more:disabled{opacity:.5;cursor:default}
 .luv-feed-stats>button:disabled{cursor:default}
 .luv-feed-action:disabled{opacity:.45}
+
+/* Inline comment area expands directly beneath its post card. */
+.luv-feed-comments{padding:14px 15px 16px;border-top:1px solid var(--line);background:color-mix(in srgb,var(--panel) 88%,#9c4bc5 12%)}
+.luv-feed-comments[hidden]{display:none}
+.luv-inline-comments-heading{display:flex;align-items:center;gap:8px;margin-bottom:11px;color:var(--text);font-size:13px}
+.luv-inline-comments-heading span{display:grid;place-items:center;min-width:21px;height:21px;padding:0 6px;border-radius:20px;background:#9c4bc522;color:var(--pink);font-size:10px}
+.luv-inline-new-comment{display:flex;align-items:flex-end;gap:8px;margin-bottom:13px}
+.luv-inline-new-comment textarea,.luv-inline-reply-form textarea{flex:1;min-width:0;min-height:38px;max-height:90px;resize:vertical;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--text);padding:9px 11px;font:12px/1.6 Tajawal;outline:none}
+.luv-inline-new-comment textarea:focus,.luv-inline-reply-form textarea:focus{border-color:var(--pink);box-shadow:0 0 0 2px #d78ca822}
+.luv-inline-new-comment button,.luv-inline-reply-form button{min-height:37px;padding:0 14px;border:0;border-radius:11px;background:var(--pink);color:#2b1b25;font:800 11px Tajawal;cursor:pointer}
+.luv-inline-new-comment button:disabled,.luv-inline-reply-form button:disabled{opacity:.5;cursor:wait}
+.luv-inline-comments-list{display:grid;gap:10px}
+.luv-inline-thread{min-width:0}
+.luv-inline-comment{display:flex;align-items:flex-start;gap:9px;padding:9px;border:1px solid var(--line);border-radius:13px;background:#ffffff05}
+.luv-inline-comment-avatar{width:31px;height:31px;flex:0 0 31px;display:grid;place-items:center;overflow:hidden;border-radius:50%;background:var(--panel2);color:var(--pink);font-size:12px;font-weight:800}
+.luv-inline-comment-avatar img{width:100%;height:100%;object-fit:cover}
+.luv-inline-comment-main{flex:1;min-width:0}
+.luv-inline-comment-meta{display:flex;align-items:center;gap:8px}
+.luv-inline-comment-meta b{font-size:11px;color:var(--text)}
+.luv-inline-comment-meta time{margin-inline-start:auto;color:var(--muted);font-size:9px;white-space:nowrap}
+.luv-inline-comment-main>p{margin:4px 0 5px;color:var(--text);font-size:12px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
+.luv-inline-comment-actions{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.luv-inline-comment-actions button{border:0;border-radius:20px;padding:4px 7px;background:transparent;color:var(--muted);font:600 10px Tajawal;cursor:pointer}
+.luv-inline-comment-actions button:hover,.luv-inline-comment-actions button.active{background:#9c4bc522;color:var(--pink)}
+.luv-inline-comment-actions button span{margin-inline-start:3px;font-size:9px}
+.luv-inline-replies{display:grid;gap:7px;margin:8px 0 0 15px;padding-inline-start:10px;border-inline-start:2px solid #a855f744}
+.luv-inline-replies[hidden]{display:none}
+.luv-inline-reply-form{display:flex;gap:7px;align-items:flex-end;margin-top:8px}
+.luv-inline-reply-form[hidden]{display:none}
+.luv-inline-reply-form textarea{min-height:34px;padding:7px 9px;font-size:11px}
+.luv-inline-reply-form button{min-height:34px}
+.luv-inline-empty,.luv-inline-comments-loading,.luv-inline-comments-error{padding:12px;color:var(--muted);font-size:11px;text-align:center}
+@media(max-width:600px){
+ .luv-feed-comments{padding:12px 10px 13px}
+ .luv-inline-comment{padding:8px;gap:7px}
+ .luv-inline-comment-actions{gap:2px}
+ .luv-inline-comment-actions button{padding:4px 6px;font-size:9px}
+ .luv-inline-replies{margin-inline-start:9px;padding-inline-start:7px}
+}
