@@ -212,7 +212,7 @@ with check (
 
 create or replace function public.follow_user(target_username text)
 returns jsonb language plpgsql security definer set search_path=public,auth as $$
-declare v_target uuid; v_private boolean; v_status text; v_id uuid;
+declare v_target uuid; v_private boolean; v_status text; v_old_status text; v_id uuid;
 begin
  if auth.uid() is null then raise exception 'يجب تسجيل الدخول أولاً.' using errcode='42501'; end if;
  select id,is_private into v_target,v_private from public.profiles
@@ -224,20 +224,42 @@ begin
    (b.blocker_id=v_target and b.blocked_id=auth.uid())) then
    raise exception 'لا يمكن متابعة هذا الحساب بسبب إعدادات الحظر.' using errcode='42501';
  end if;
+ select status into v_old_status from public.follows
+ where follower_id=auth.uid() and following_id=v_target for update;
  v_status:=case when coalesce(v_private,false) then 'pending' else 'accepted' end;
  insert into public.follows(follower_id,following_id,status)
  values(auth.uid(),v_target,v_status)
  on conflict(follower_id,following_id) do update
  set status=case when follows.status='accepted' then 'accepted' else excluded.status end
  returning id,status into v_id,v_status;
- if v_status='pending' then
-   insert into public.notifications(user_id,actor_id,kind) values(v_target,auth.uid(),'follow_request');
- else
-   insert into public.notifications(user_id,actor_id,kind) values(v_target,auth.uid(),'new_follower');
+ if v_old_status is distinct from v_status then
+   insert into public.notifications(user_id,actor_id,kind,target_id,target_type,metadata)
+   values(v_target,auth.uid(),case when v_status='pending' then 'follow_request' else 'new_follower' end,
+     v_id,'follow',jsonb_build_object('follow_id',v_id));
  end if;
  return jsonb_build_object('status',v_status,'relationship_id',v_id);
 end;
 $$;
+
+create or replace function public.respond_follow_request(request_id uuid, accept_request boolean)
+returns void language plpgsql security definer set search_path=public as $$
+declare v_actor uuid;
+begin
+ if auth.uid() is null then raise exception 'يجب تسجيل الدخول أولاً.' using errcode='42501'; end if;
+ select follower_id into v_actor from public.follows
+ where id=request_id and following_id=auth.uid() and status='pending' for update;
+ if v_actor is null then raise exception 'طلب المتابعة غير موجود.' using errcode='P0002'; end if;
+ if accept_request then
+   update public.follows set status='accepted' where id=request_id;
+   insert into public.notifications(user_id,actor_id,kind,target_id,target_type,metadata)
+   values(v_actor,auth.uid(),'follow_accepted',request_id,'follow',jsonb_build_object('follow_id',request_id));
+ else
+   delete from public.follows where id=request_id;
+ end if;
+end;
+$$;
+revoke all on function public.respond_follow_request(uuid,boolean) from public,anon;
+grant execute on function public.respond_follow_request(uuid,boolean) to authenticated;
 
 -- Validate message attachment ownership in the database, not only in the browser.
 create or replace function public.validate_direct_message_media_path()
