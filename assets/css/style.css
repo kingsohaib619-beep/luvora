@@ -1042,3 +1042,13 @@ html[dir="rtl"] #profilePage .profile-display-name-line{
 .gift-link-result{margin:18px 0;padding:14px;border:1px solid #ffffff22;border-radius:16px;background:#211a29}.gift-link-result label{display:block;margin-bottom:8px;color:#d9b6e8}.gift-link-row{display:flex;gap:8px;align-items:center}.gift-link-row input{flex:1;min-width:0;direction:ltr;text-align:left}.gift-link-row button{min-height:44px;white-space:nowrap}@media(max-width:420px){.gift-link-row{flex-direction:column;align-items:stretch}}
 
 .social-link-glyph{font-size:11px;font-weight:800;letter-spacing:-.3px;line-height:1;}
+
+
+/* Global removal of legacy floating navigation bars on every page. */
+.luv-mobile-bottom-nav,
+.luvora-bottom-nav{
+  display:none!important;
+  visibility:hidden!important;
+  opacity:0!important;
+  pointer-events:none!important;
+}
