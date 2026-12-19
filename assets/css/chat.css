@@ -304,3 +304,36 @@ body.chat-page .chat-day-divider{
  body.chat-page .conversation-person .chat-verified-mark{margin-inline-start:0}
  body.chat-page .chat-day-divider{margin:7px 0 10px;padding:6px 14px}
 }
+
+
+/* Distinct username and live presence in the conversation identity */
+body.chat-page #activeProfileLink .conversation-person-info{
+ display:flex!important;flex-direction:column!important;align-items:flex-start!important;
+ justify-content:center!important;gap:3px!important;line-height:1.2!important;
+}
+body.chat-page #activeProfileLink #activeUsername{
+ display:block!important;color:#a18da9!important;font-size:11px!important;
+ margin:0!important;direction:ltr!important;text-align:left!important;
+}
+body.chat-page #activeProfileLink .conversation-presence{
+ display:flex!important;align-items:center!important;gap:5px!important;
+ color:#a18da9!important;font-size:10px!important;margin:0!important;
+ white-space:nowrap!important;
+}
+body.chat-page #activeProfileLink .presence-indicator{
+ width:6px;height:6px;flex:0 0 6px;border-radius:50%;
+ background:#b8a9bc;box-shadow:0 0 0 2px rgba(184,169,188,.12);
+}
+body.chat-page #activeProfileLink .conversation-presence.is-online{color:#39b987!important}
+body.chat-page #activeProfileLink .conversation-presence.is-online .presence-indicator{
+ background:#39c995;box-shadow:0 0 0 3px rgba(57,201,149,.13),0 0 9px rgba(57,201,149,.5);
+}
+body.chat-page #activeProfileLink .chat-verified-mark{margin-inline-start:1px!important}
+@media(max-width:760px){
+ body.chat-page .conversation-head{justify-content:flex-start!important}
+ body.chat-page #activeProfileLink.conversation-profile-link{flex:1 1 auto!important;max-width:none!important}
+ body.chat-page #activeProfileLink .conversation-person-info{gap:3px!important}
+ body.chat-page #activeProfileLink #activeName{font-size:15px!important}
+ body.chat-page #activeProfileLink #activeUsername{font-size:10px!important}
+ body.chat-page #activeProfileLink .conversation-presence{font-size:10px!important}
+}
