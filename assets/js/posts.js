@@ -90,8 +90,34 @@
    const menu=document.createElement('div');menu.id='luvPostOwnerMenu';menu.className='luv-post-owner-menu';
    menu.innerHTML='<button type="button" id="luvDownloadPostMedia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 20h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>تحميل صورة أو فيديو المنشور</span></button>'+
     (state.user&&!canDeletePost?'<button type="button" id="luvReportPost"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4m0 0c5-4 9 4 14 0v11c-5 4-9-4-14 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>الإبلاغ عن المنشور</span></button>':'')+
-    '<button type="button" id="luvCopyPostLink"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.07 0l3-3A5 5 0 0 0 13 2.93l-1.72 1.72M14 11a5 5 0 0 0-7.07 0l-3 3A5 5 0 0 0 11 21.07l1.72-1.72" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>نسخ رابط المنشور</span></button>'+(canDeletePost?'<div class="luv-post-menu-divider"></div><button type="button" id="luvDeletePostMenu" class="danger">حذف المنشور</button>':'');
+    '<button type="button" id="luvSavePost" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.8A1.8 1.8 0 0 1 7.8 2h8.4A1.8 1.8 0 0 1 18 3.8V22l-6-4-6 4V3.8Z"/></svg><span>حفظ المنشور</span></button>'+'<a class="luv-post-menu-link" href="saved-posts.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21V5.5Zm0 13A2.5 2.5 0 0 1 6.5 16H20"/></svg><span>المنشورات المحفوظة</span></a>'+'<button type="button" id="luvCopyPostLink"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.07 0l3-3A5 5 0 0 0 13 2.93l-1.72 1.72M14 11a5 5 0 0 0-7.07 0l-3 3A5 5 0 0 0 11 21.07l1.72-1.72"/></svg><span>نسخ رابط المنشور</span></button>'+(canDeletePost?'<div class="luv-post-menu-divider"></div><button type="button" id="luvDeletePostMenu" class="danger"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3"/></svg><span>حذف المنشور</span></button>':'');
    menu.addEventListener('click',ev=>ev.stopPropagation());header.append(menu);more.setAttribute('aria-expanded','true');
+   const saveButton=$('#luvSavePost');
+   let savedRecord=null;
+   if(saveButton&&state.user){
+    const {data:existingSave}=await db.from('saved_posts').select('id').eq('user_id',state.user.id).eq('post_id',postId).maybeSingle();
+    savedRecord=existingSave||null;
+   }
+   if(saveButton){
+    const label=saveButton.querySelector('span');
+    saveButton.classList.toggle('is-saved',!!savedRecord);
+    saveButton.setAttribute('aria-pressed',String(!!savedRecord));
+    label.textContent=savedRecord?'إزالة من المحفوظات':'حفظ المنشور';
+    saveButton.onclick=async()=>{
+     if(!state.user){window.luvoraToast?.('سجّل الدخول لحفظ المنشورات');return}
+     saveButton.disabled=true;
+     const result=savedRecord
+      ?await db.from('saved_posts').delete().eq('id',savedRecord.id).eq('user_id',state.user.id)
+      :await db.from('saved_posts').insert({user_id:state.user.id,post_id:postId}).select('id').single();
+     if(result.error){window.luvoraToast?.('تعذر تحديث المحفوظات: '+result.error.message);saveButton.disabled=false;return}
+     savedRecord=savedRecord?null:result.data;
+     saveButton.classList.toggle('is-saved',!!savedRecord);
+     saveButton.setAttribute('aria-pressed',String(!!savedRecord));
+     label.textContent=savedRecord?'إزالة من المحفوظات':'حفظ المنشور';
+     window.luvoraToast?.(savedRecord?'تم حفظ المنشور':'تمت إزالة المنشور من المحفوظات');
+     saveButton.disabled=false;
+    };
+   }
    const downloadButton=$('#luvDownloadPostMedia');
    if(downloadButton)downloadButton.onclick=async()=>{
     const mediaUrl=original.media_url;
