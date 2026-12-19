@@ -554,3 +554,48 @@ body.chat-page #messageList .chat-video-badge{
  .chat-video-viewer #videoViewerPlayer{max-height:72vh;border-radius:11px}
  .chat-video-viewer .video-viewer-close,.chat-video-viewer .video-viewer-fullscreen{width:40px;height:40px}
 }
+
+
+/* Messenger-style voice message player with waveform progress */
+body.chat-page #messageList .chat-voice-message{
+ display:flex!important;align-items:center!important;gap:10px!important;
+ width:min(290px,68vw)!important;max-width:100%!important;min-width:0!important;
+ padding:9px 10px!important;border:1px solid rgba(255,255,255,.48)!important;
+ border-radius:16px!important;background:rgba(255,255,255,.2)!important;
+ color:inherit!important;direction:ltr!important;
+}
+body.chat-page #messageList .message-row.received .chat-voice-message{
+ background:linear-gradient(135deg,rgba(245,231,250,.96),rgba(235,224,250,.9))!important;
+ border-color:rgba(211,190,226,.62)!important;
+}
+body.chat-page #messageList .message-row.mine .chat-voice-message{
+ background:rgba(255,255,255,.17)!important;border-color:rgba(255,255,255,.28)!important;
+}
+body.chat-page #messageList .voice-play-button{
+ display:grid!important;place-items:center!important;flex:0 0 37px!important;width:37px!important;height:37px!important;
+ padding:0!important;border:0!important;border-radius:50%!important;color:#fff!important;
+ background:linear-gradient(145deg,#d99bc9,#a98be0)!important;
+ box-shadow:0 4px 12px rgba(130,91,158,.2)!important;font-size:14px!important;cursor:pointer!important;
+}
+body.chat-page #messageList .message-row.mine .voice-play-button{background:rgba(255,255,255,.3)!important;color:#fff!important;border:1px solid rgba(255,255,255,.42)!important}
+body.chat-page #messageList .voice-track{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;gap:5px!important;min-width:0!important}
+body.chat-page #messageList .voice-wave-bars{height:34px!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:2px!important;min-width:0!important;overflow:hidden!important}
+body.chat-page #messageList .voice-wave-bars i{
+ display:block!important;flex:1 1 2px!important;min-width:2px!important;max-width:4px!important;height:var(--bar-height,14px)!important;
+ border-radius:5px!important;background:#b28acb!important;opacity:.58!important;transition:background .12s ease,opacity .12s ease!important;
+}
+body.chat-page #messageList .message-row.mine .voice-wave-bars i{background:rgba(255,255,255,.9)!important;opacity:.52!important}
+body.chat-page #messageList .voice-wave-bars i.played{background:#9a6fc2!important;opacity:1!important}
+body.chat-page #messageList .message-row.mine .voice-wave-bars i.played{background:#fff!important;opacity:1!important}
+body.chat-page #messageList .voice-track-meta{display:flex!important;justify-content:space-between!important;gap:8px!important;color:#9b86a7!important;font:500 10px/1 system-ui,sans-serif!important;font-variant-numeric:tabular-nums!important}
+body.chat-page #messageList .message-row.mine .voice-track-meta{color:rgba(255,255,255,.82)!important}
+body.chat-page #messageList .voice-speed-button{
+ flex:0 0 34px!important;min-width:34px!important;height:28px!important;padding:0 4px!important;
+ border:1px solid rgba(176,145,199,.35)!important;border-radius:10px!important;
+ color:#8c6aa7!important;background:rgba(255,255,255,.52)!important;font:700 10px/1 system-ui,sans-serif!important;cursor:pointer!important;
+}
+body.chat-page #messageList .message-row.mine .voice-speed-button{color:#fff!important;border-color:rgba(255,255,255,.35)!important;background:rgba(255,255,255,.16)!important}
+body.chat-page #messageList .voice-audio-source{display:none!important}
+body.chat-page #messageList .voice-play-button:focus-visible,
+body.chat-page #messageList .voice-speed-button:focus-visible{outline:3px solid rgba(169,139,224,.48)!important;outline-offset:3px!important}
+@media(max-width:760px){body.chat-page #messageList .chat-voice-message{width:min(270px,70vw)!important;gap:8px!important;padding:8px!important}}
