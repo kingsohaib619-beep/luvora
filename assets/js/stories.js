@@ -9,6 +9,7 @@
  const avatar=p=>p?.avatar_url||fallback;
  const displayName=p=>p?.display_name||p?.username||'عضو Luvora';
  const extOf=f=>(f.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';
+ const detectedMime=f=>f.type||({mov:'video/quicktime',qt:'video/quicktime',mp4:'video/mp4',m4v:'video/x-m4v',webm:'video/webm'}[extOf(f)]||'');
  function ensureCompose(){
   if(composeDialog)return composeDialog;
   composeDialog=document.createElement('dialog');composeDialog.className='luv-story-compose';composeDialog.innerHTML=`
@@ -90,14 +91,14 @@
  async function uploadStory(e){
   e.preventDefault();const file=$('#luvStoryFile').files[0],caption=$('#luvStoryCaption').value.trim(),button=$('#luvStorySubmit'),status=$('#luvStoryComposeStatus');
   if(!file)return;
-  const isImage=file.type.startsWith('image/'),isVideo=file.type.startsWith('video/');
+  const mime=detectedMime(file),isImage=mime.startsWith('image/'),isVideo=mime.startsWith('video/');
   if(!isImage&&!isVideo){status.textContent='اختر صورة أو فيديو بصيغة مدعومة.';return}
   if(file.size>50*1024*1024){status.textContent='حجم الملف يجب ألا يتجاوز 50 ميغابايت.';return}
   button.disabled=true;status.textContent='جارٍ رفع القصة...';
   try{
    const uploadFile=isImage?await window.LuvoraImageOptimizer.compress(file,{maxBytes:2*1024*1024,maxDimension:2560}):file;
    const id=crypto.randomUUID(),path=user.id+'/'+id+'.'+extOf(uploadFile);
-   const {error:uploadError}=await db.storage.from('luvora-stories').upload(path,uploadFile,{contentType:uploadFile.type,upsert:false});
+   const {error:uploadError}=await db.storage.from('luvora-stories').upload(path,uploadFile,{contentType:uploadFile.type||mime,upsert:false});
    if(uploadError)throw uploadError;
    const {error:insertError}=await db.from('stories').insert({id,user_id:user.id,media_path:path,media_type:isVideo?'video':'image',caption,expires_at:new Date(Date.now()+24*60*60*1000).toISOString()});
    if(insertError){await db.storage.from('luvora-stories').remove([path]);throw insertError}
