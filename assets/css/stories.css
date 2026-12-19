@@ -58,3 +58,5 @@
 .luv-story-heart.sent{background:#d78ca8;color:#241521}
 @media(min-width:700px){.luv-story-viewer{height:min(820px,92dvh);border-radius:22px}}
 @media(max-width:480px){.luv-stories{padding:12px 11px}.luv-story-chip{width:62px;flex-basis:62px}.luv-story-ring{width:58px;height:58px}.luv-story-viewer{border-radius:0;width:100vw;height:100dvh;border:0}.luv-story-viewer-shell{border-radius:0}}
+
+.luv-story-verified.is-admin{background:linear-gradient(135deg,#ffe39a,#c88a24 55%,#fff0b8);color:#39220a;box-shadow:0 0 10px #d49a3d66}
