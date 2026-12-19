@@ -94,9 +94,10 @@
   if(!isImage&&!isVideo){status.textContent='اختر صورة أو فيديو بصيغة مدعومة.';return}
   if(file.size>50*1024*1024){status.textContent='حجم الملف يجب ألا يتجاوز 50 ميغابايت.';return}
   button.disabled=true;status.textContent='جارٍ رفع القصة...';
-  const id=crypto.randomUUID(),path=user.id+'/'+id+'.'+extOf(file);
   try{
-   const {error:uploadError}=await db.storage.from('luvora-stories').upload(path,file,{contentType:file.type,upsert:false});
+   const uploadFile=isImage?await window.LuvoraImageOptimizer.compress(file,{maxBytes:2*1024*1024,maxDimension:2560}):file;
+   const id=crypto.randomUUID(),path=user.id+'/'+id+'.'+extOf(uploadFile);
+   const {error:uploadError}=await db.storage.from('luvora-stories').upload(path,uploadFile,{contentType:uploadFile.type,upsert:false});
    if(uploadError)throw uploadError;
    const {error:insertError}=await db.from('stories').insert({id,user_id:user.id,media_path:path,media_type:isVideo?'video':'image',caption,expires_at:new Date(Date.now()+24*60*60*1000).toISOString()});
    if(insertError){await db.storage.from('luvora-stories').remove([path]);throw insertError}
