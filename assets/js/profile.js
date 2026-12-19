@@ -63,7 +63,7 @@ function addProfileCoverChangeButton(isOwn){
 function makeProfileAction(label,className,onClick){
  const b=document.createElement('button');b.type='button';b.className='luv-profile-action '+(className||'');b.textContent=label;b.addEventListener('click',onClick);return b;
 }
-function makeProfileMoreMenu(username,{isSelf=false,onShare,onReport,onBlock,onUnblock}={}){
+function makeProfileMoreMenu(username,{isSelf=false,onShare,onCustomize,onReport,onBlock,onUnblock}={}){
  const wrap=document.createElement('div');wrap.className='luv-profile-more';
  const trigger=document.createElement('button');trigger.type='button';trigger.className='luv-profile-more-trigger';trigger.setAttribute('aria-label','المزيد');trigger.setAttribute('aria-haspopup','menu');trigger.setAttribute('aria-expanded','false');trigger.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.7" fill="currentColor"/><circle cx="12" cy="12" r="1.7" fill="currentColor"/><circle cx="12" cy="19" r="1.7" fill="currentColor"/></svg>';
  const menu=document.createElement('div');menu.className='luv-profile-more-menu';menu.setAttribute('role','menu');menu.hidden=true;
@@ -98,6 +98,7 @@ function makeProfileMoreMenu(username,{isSelf=false,onShare,onReport,onBlock,onU
  };
  trigger.addEventListener('click',e=>{e.stopPropagation();menu.hidden?open():close()});
  item('مشاركة الملف الشخصي',icons.share,'',onShare);
+ if(isSelf){item('تخصيص الملف الشخصي','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg>','',onCustomize)}
  if(!isSelf){item('إبلاغ',icons.report,'',onReport);item(onUnblock?'إلغاء الحظر':'حظر',icons.block,'is-danger',onUnblock||onBlock)}
  wrap.append(trigger);
  document.body.append(menu);
@@ -282,7 +283,7 @@ async function init(){
  const editTrigger=$('#profilePage .profile-edit-trigger');
  if(editTrigger&&!editTrigger.querySelector('.luv-profile-share-actions')){
   const shareRow=document.createElement('div');shareRow.className='luv-profile-share-actions';
-  shareRow.append(makeProfileMoreMenu(currentProfile.username,{isSelf:true,onShare:()=>shareProfile(currentProfile.username)}));
+  shareRow.append(makeProfileMoreMenu(currentProfile.username,{isSelf:true,onShare:()=>shareProfile(currentProfile.username),onCustomize:()=>$('#toggleProfileEdit')?.click()}));
   editTrigger.after(shareRow);
  }
 }
