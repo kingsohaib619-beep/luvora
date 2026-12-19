@@ -141,7 +141,7 @@
     form.querySelector('select')?.focus();
    };
    $('#luvCopyPostLink').onclick=async ev=>{
-    ev.stopPropagation();const postUrl=(()=>{const url=new URL('profile.html',window.location.href);url.search='';url.hash='';const authorUsername=original.author_username||p.original_username||state.username;if(authorUsername)url.searchParams.set('username',authorUsername);url.searchParams.set('post',String(postId));return url.toString()})();
+    ev.stopPropagation();const postUrl=(()=>{const url=new URL('profile.html',window.location.href);url.search='';url.hash='';const authorUsername=owner.username||original.author_username||p.author_username||p.original_username||state.username;if(authorUsername)url.searchParams.set('username',authorUsername);url.searchParams.set('post',String(postId));return url.toString()})();
     let copied=false;try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(postUrl);copied=true}}catch(_){}
     if(!copied){let temp;try{temp=document.createElement('textarea');temp.value=postUrl;temp.setAttribute('readonly','');temp.style.position='fixed';temp.style.opacity='0';temp.style.pointerEvents='none';document.body.append(temp);temp.select();temp.setSelectionRange(0,temp.value.length);copied=document.execCommand('copy')}catch(_){copied=false}finally{temp?.remove()}}
     document.removeEventListener('click',closePostMenu);menu.remove();more.setAttribute('aria-expanded','false');$('#luvPostLinkToast')?.remove();const toast=document.createElement('div');toast.id='luvPostLinkToast';toast.className='luv-post-link-toast';toast.textContent=copied?'تم نسخ رابط المنشور':'تعذر نسخ الرابط، حاول مرة أخرى';dlg.append(toast);setTimeout(()=>toast.remove(),2200);
