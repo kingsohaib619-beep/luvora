@@ -178,7 +178,7 @@ function setPendingAttachment(file){
 }
 async function sendMessage(body,file=null){
  if(!active||busy)return;body=body.trim();if(!body&&!file)return;
- busy=true;$('#sendButton').disabled=true;status('جارٍ الإرسال...');
+ busy=true;$('#sendButton').disabled=true;$('#attachmentPreview')?.querySelectorAll('button').forEach(button=>button.disabled=true);status('جارٍ الإرسال...');
  try{
   let media_path=null,media_type=null,media_name=null;
   if(file){
@@ -200,7 +200,7 @@ async function sendMessage(body,file=null){
   const payload={sender_id:me.id,recipient_id:active,body:body||null,media_path,media_type,media_name,reply_to_id:replyTo?.id||null};
   const {error}=await db.from('direct_messages').insert(payload);if(error)throw error;
   $('#messageInput').value='';typingActive=false;sendTyping(false);$('#messageInput').style.height='44px';replyTo=null;$('#replyBar').classList.add('hidden');if(file&&file===pendingAttachment)clearPendingAttachment();await loadMessages();await loadConversations();status('');return true;
- }catch(e){status('تعذر الإرسال: '+(e.message||'حدث خطأ'));return false}finally{busy=false;$('#sendButton').disabled=false}
+ }catch(e){status('تعذر الإرسال: '+(e.message||'حدث خطأ'));return false}finally{busy=false;$('#sendButton').disabled=false;$('#attachmentPreview')?.querySelectorAll('button').forEach(button=>button.disabled=false)}
 }
 
 let voiceStream=null,voiceAudioContext=null,voiceAnalyser=null,voiceFrame=0,voiceTimer=null,voiceStartedAt=0,voiceBlob=null,voiceFile=null,discardVoice=false,voiceDragX=null;
