@@ -1,0 +1,8 @@
+
+/* Navigation reconciliation: one floating bar only; keep legacy links out of view. */
+.luv-mobile-bottom-nav{display:none!important}
+.lv-bottom-nav{width:min(88vw,410px)!important;max-width:calc(100vw - 24px)!important;gap:2px!important;padding:7px 8px!important}
+.lv-nav-item{flex:1 1 0!important;min-width:0!important;padding:0 5px!important}
+.lv-nav-item.is-active{flex:0 0 48px!important;min-width:48px!important;padding:0!important}
+.lv-nav-icon{width:25px!important;height:25px!important}
+@media(max-width:380px){.lv-bottom-nav{width:calc(100vw - 20px)!important;padding:6px!important}.lv-nav-item{min-width:0!important}.lv-nav-item.is-active{flex-basis:45px!important;min-width:45px!important}}
