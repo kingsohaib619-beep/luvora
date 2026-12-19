@@ -113,7 +113,7 @@ async function renderMessageRows(rows,{preserveScroll=false,scrollToBottom=false
   let content=m.deleted_at?'<i>تم حذف هذه الرسالة</i>':esc(m.body||'');
   if(m.reply_to_id){const parent=byId.get(m.reply_to_id);if(parent)content='<div class="reply-quote">'+esc(parent.body||'مرفق')+'</div>'+content}
   const url=urls.get(m.id);
-  if(url){if(m.media_type?.startsWith('image/'))content+='<img class="chat-viewable-image" data-viewer-image="1" data-message-id="'+m.id+'" src="'+esc(url)+'" alt="صورة مرسلة" loading="lazy" tabindex="0" role="button" aria-label="عرض الصورة بملء الشاشة">';else if(m.media_type?.startsWith('audio/'))content+='<audio class="message-audio" controls preload="metadata" playsinline src="'+esc(url)+'"></audio>';else if(isVideoMessage(m))content+='<video controls playsinline preload="metadata" src="'+esc(url)+'"></video>';else content+='<a class="message-file" href="'+esc(url)+'" target="_blank" rel="noopener">📎 '+esc(m.media_name||'فتح الملف')+'</a>'}
+  if(url){if(m.media_type?.startsWith('image/'))content+='<img class="chat-viewable-image" data-viewer-image="1" data-message-id="'+m.id+'" src="'+esc(url)+'" alt="صورة مرسلة" loading="lazy" tabindex="0" role="button" aria-label="عرض الصورة بملء الشاشة">';else if(m.media_type?.startsWith('audio/'))content+='<audio class="message-audio" controls preload="metadata" playsinline src="'+esc(url)+'"></audio>';else if(isVideoMessage(m))content+='<div class="chat-video-card" data-video-card data-video-src="'+esc(url)+'" data-video-name="'+esc(m.media_name||'فيديو من المحادثة')+'"><video class="chat-inline-video" playsinline muted preload="metadata" src="'+esc(url)+'" aria-label="معاينة فيديو مرسل"></video><button class="chat-video-open" type="button" aria-label="تشغيل الفيديو بملء الشاشة"><span>▶</span></button><span class="chat-video-badge">VIDEO</span></div>';else content+='<a class="message-file" href="'+esc(url)+'" target="_blank" rel="noopener">📎 '+esc(m.media_name||'فتح الملف')+'</a>'}
   const reactionList=reactions.get(m.id)||[];const reactionCounts=new Map();reactionList.forEach(r=>reactionCounts.set(r.emoji,(reactionCounts.get(r.emoji)||0)+1));const reactionHtml=[...reactionCounts].map(([e,n])=>'<button class="reaction-chip" data-react="'+esc(e)+'" data-message="'+m.id+'" aria-label="تفاعل '+esc(e)+'">'+esc(e)+' <span>'+n+'</span></button>').join('');
   const time=new Date(m.created_at).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
   const deliveryMark=mine?'<span class="message-delivery '+(m.read_at?'is-read':'is-sent')+'" aria-label="'+(m.read_at?'تمت قراءة الرسالة':'تم إرسال الرسالة')+'">'+(m.read_at?'✓✓':'✓')+'</span>':'';
@@ -235,8 +235,33 @@ function initMediaViewer(){
  $('#messageList').addEventListener('click',e=>{const target=e.target.closest('[data-viewer-image]');if(target)open(target)});
  $('#messageList').addEventListener('keydown',e=>{const target=e.target.closest('[data-viewer-image]');if(target&&(e.key==='Enter'||e.key===' ')){e.preventDefault();open(target)}});
 }
+function initVideoViewer(){
+ if($('#chatVideoViewer'))return;
+ document.body.insertAdjacentHTML('beforeend',`<div id="chatVideoViewer" class="chat-video-viewer hidden" role="dialog" aria-modal="true" aria-label="مشغل الفيديو" dir="ltr"><button class="video-viewer-close" type="button" aria-label="إغلاق الفيديو">×</button><div class="video-viewer-stage"><video id="videoViewerPlayer" controls playsinline preload="metadata"></video><div id="videoViewerName" class="video-viewer-name"></div></div><button class="video-viewer-fullscreen" type="button" aria-label="عرض ملء الشاشة">⛶</button></div>`);
+ const viewer=$('#chatVideoViewer'),player=$('#videoViewerPlayer'),closeButton=viewer.querySelector('.video-viewer-close');
+ let lastFocus=null;
+ const close=()=>{try{player.pause()}catch(_){};player.removeAttribute('src');player.load();viewer.classList.add('hidden');document.body.classList.remove('media-viewer-open');if(lastFocus?.isConnected)lastFocus.focus()};
+ const open=async card=>{
+  const src=card.dataset.videoSrc;if(!src)return;
+  lastFocus=card.querySelector('.chat-video-open')||card;
+  $('#videoViewerName').textContent=card.dataset.videoName||'فيديو من المحادثة';
+  player.src=src;player.load();viewer.classList.remove('hidden');document.body.classList.add('media-viewer-open');closeButton.focus();
+  try{await player.play()}catch(_){/* The native controls remain available if autoplay is blocked. */}
+ };
+ closeButton.onclick=close;
+ viewer.addEventListener('click',e=>{if(e.target===viewer)close()});
+ viewer.querySelector('.video-viewer-fullscreen').onclick=()=>{
+  try{
+   if(player.webkitEnterFullscreen){player.webkitEnterFullscreen();return}
+   if(player.requestFullscreen){const result=player.requestFullscreen();if(result?.catch)result.catch(()=>{})}
+  }catch(_){}
+ };
+ document.addEventListener('keydown',e=>{if(viewer.classList.contains('hidden'))return;if(e.key==='Escape'){if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{});else close()}});
+ $('#messageList').addEventListener('click',e=>{const button=e.target.closest('.chat-video-open');if(button){const card=button.closest('[data-video-card]');if(card)open(card)}});
+}
 function setup(){
  initMediaViewer();
+ initVideoViewer();
  initVoiceRecorder();
  $('#chatBackButton').onclick=()=>{location.href='inbox.html'};
  $('#sendButton').onclick=()=>sendMessage($('#messageInput').value);
