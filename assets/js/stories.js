@@ -58,7 +58,7 @@
   $('#luvStoryNext').onclick=()=>move(1);
   $('#luvStoryHeart').onclick=react;
   dialog.addEventListener('click',e=>{if(e.target===dialog)closeViewer()});
-  dialog.addEventListener('close',clearTimer);
+  dialog.addEventListener('close',()=>{clearTimer();stopStoryAudio();document.querySelector('.luv-story-playing-music')?.remove()});
   return dialog;
  }
  function clearTimer(){if(advanceTimer)clearTimeout(advanceTimer);advanceTimer=null}
