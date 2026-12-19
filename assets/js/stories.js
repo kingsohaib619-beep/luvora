@@ -4,7 +4,7 @@
  const cfg=window.LUVORA_CONFIG||{},$=s=>document.querySelector(s);
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const fallback='assets/avatar-default-male.svg';
- let db,user,profile,groups=[],activeGroup=0,activeStory=0,advanceTimer=null,dialog,composeDialog;
+ let db,user,profile,groups=[],activeGroup=0,activeStory=0,advanceTimer=null,dialog,composeDialog,selectedMusic=null,musicPreview=null,activeStoryAudio=null;
  const toast=m=>{const n=$('#toast');if(n){n.textContent=m;n.classList.add('show');clearTimeout(n._luvStoryTimer);n._luvStoryTimer=setTimeout(()=>n.classList.remove('show'),2800)}};
  const avatar=p=>p?.avatar_url||fallback;
  const displayName=p=>p?.display_name||p?.username||'عضو Luvora';
@@ -18,6 +18,15 @@
     <label class="luv-story-file-label"><span>＋ اختر صورة أو فيديو</span><input id="luvStoryFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/quicktime,video/webm,video/x-m4v" required></label>
     <p class="luv-story-file-name" id="luvStoryFileName">لم يتم اختيار ملف بعد</p>
     <label class="luv-story-caption-label">أضف تعليقاً (اختياري)<textarea id="luvStoryCaption" maxlength="240" rows="3" placeholder="اكتب شيئاً عن لحظتك..."></textarea></label>
+    <section class="luv-story-music-picker" aria-label="إضافة موسيقى">
+     <div class="luv-story-music-heading"><strong>🎵 أضف موسيقى</strong><button type="button" id="luvStoryMusicClear">إزالة الموسيقى</button></div>
+     <div class="luv-story-music-tabs"><button type="button" class="active" data-music-tab="library">مكتبة الأغاني</button><button type="button" data-music-tab="upload">من الهاتف</button></div>
+     <div id="luvStoryMusicLibrary" class="luv-story-music-panel"><div class="luv-story-music-search"><input id="luvStoryMusicSearch" type="search" placeholder="ابحث عن أغنية أو فنان..."><button type="button" id="luvStoryMusicSearchBtn">بحث</button></div><div id="luvStoryMusicResults" class="luv-story-music-results"><small>ابحث عن أغنيتك المفضلة.</small></div></div>
+     <div id="luvStoryMusicUpload" class="luv-story-music-panel hidden"><label class="luv-story-audio-file">＋ اختر ملفاً صوتياً من هاتفك<input id="luvStoryAudioFile" type="file" accept="audio/mpeg,audio/mp3,audio/mp4,audio/x-m4a,audio/aac,audio/wav,audio/ogg,audio/webm,.mp3,.m4a,.aac,.wav,.ogg"></label><small id="luvStoryAudioName">MP3 أو M4A أو AAC أو WAV أو OGG — حتى 20 ميغابايت.</small></div>
+     <div id="luvStoryMusicSelected" class="luv-story-music-selected hidden"></div>
+     <label class="luv-story-music-start">بداية المقطع: <strong id="luvStoryMusicStartLabel">0 ثانية</strong><input id="luvStoryMusicStart" type="range" min="0" max="15" value="0"></label>
+     <small class="luv-story-music-note">سيتم تشغيل 15 ثانية من الأغنية داخل قصتك. معاينات المكتبة مقدمة عبر Apple Music.</small>
+    </section>
     <p class="luv-story-compose-note">ستختفي قصتك تلقائياً بعد 24 ساعة.</p>
     <button class="luv-story-submit" id="luvStorySubmit" type="submit">مشاركة القصة</button>
     <p class="luv-story-compose-status" id="luvStoryComposeStatus" role="status"></p>
@@ -26,6 +35,12 @@
   $('#luvStoryComposeClose').onclick=()=>composeDialog.close();
   $('#luvStoryFile').onchange=()=>{$('#luvStoryFileName').textContent=$('#luvStoryFile').files[0]?.name||'لم يتم اختيار ملف بعد'};
   $('#luvStoryForm').onsubmit=uploadStory;
+  $('#luvStoryMusicSearchBtn').onclick=searchMusic;
+  $('#luvStoryMusicSearch').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();searchMusic()}};
+  $('#luvStoryMusicClear').onclick=clearMusic;
+  $('#luvStoryAudioFile').onchange=handleMusicUpload;
+  $('#luvStoryMusicStart').oninput=e=>{$('#luvStoryMusicStartLabel').textContent=e.target.value+' ثانية'};
+  composeDialog.querySelectorAll('[data-music-tab]').forEach(b=>b.onclick=()=>switchMusicTab(b.dataset.musicTab));
   return composeDialog;
  }
  function ensureViewer(){
@@ -47,7 +62,8 @@
   return dialog;
  }
  function clearTimer(){if(advanceTimer)clearTimeout(advanceTimer);advanceTimer=null}
- function closeViewer(){clearTimer();if(dialog?.open)dialog.close()}
+ function stopStoryAudio(){if(activeStoryAudio){activeStoryAudio.pause();activeStoryAudio.src='';activeStoryAudio=null}}
+ function closeViewer(){clearTimer();stopStoryAudio();if(dialog?.open)dialog.close()}
  function storyGroups(rows,profiles){
   const map=new Map(profiles.map(p=>[p.id,p]));
   const byUser=new Map();
@@ -76,7 +92,7 @@
   user=u;
   const [{data:own},{data:stories,error}] = await Promise.all([
    db.from('profiles').select('id,username,display_name,avatar_url,gender,verified,is_private').eq('id',user.id).maybeSingle(),
-   db.from('stories').select('id,user_id,media_path,media_type,caption,created_at,expires_at').gt('expires_at',new Date().toISOString()).order('created_at',{ascending:true})
+   db.from('stories').select('id,user_id,media_path,media_type,caption,music_source,music_path,music_preview_url,music_title,music_artist,music_artwork_url,music_start_seconds,created_at,expires_at').gt('expires_at',new Date().toISOString()).order('created_at',{ascending:true})
   ]);
   profile=own||{id:user.id,username:'me'};
   if(error){host.innerHTML='<p class="luv-story-empty">تعذر تحميل القصص حالياً.</p>';console.error('Luvora stories load failed:',error);return}
@@ -88,22 +104,58 @@
   storyGroups(rows,people);renderBar();
  }
  function openComposer(){if(!user){$('#accountBtn')?.click();return}const d=ensureCompose();$('#luvStoryForm').reset();$('#luvStoryFileName').textContent='لم يتم اختيار ملف بعد';$('#luvStoryComposeStatus').textContent='';d.showModal()}
+
+ function switchMusicTab(tab){
+  composeDialog.querySelectorAll('[data-music-tab]').forEach(b=>b.classList.toggle('active',b.dataset.musicTab===tab));
+  $('#luvStoryMusicLibrary').classList.toggle('hidden',tab!=='library');$('#luvStoryMusicUpload').classList.toggle('hidden',tab!=='upload');
+ }
+ function stopMusicPreview(){if(musicPreview){musicPreview.pause();musicPreview.src='';musicPreview=null}}
+ function clearMusic(){stopMusicPreview();selectedMusic=null;$('#luvStoryMusicSelected').classList.add('hidden');$('#luvStoryMusicSelected').innerHTML='';$('#luvStoryAudioFile').value='';$('#luvStoryAudioName').textContent='MP3 أو M4A أو AAC أو WAV أو OGG — حتى 20 ميغابايت.';$('#luvStoryMusicStart').value=0;$('#luvStoryMusicStart').max=15;$('#luvStoryMusicStartLabel').textContent='0 ثانية'}
+ function selectMusic(track){
+  stopMusicPreview();selectedMusic=track;$('#luvStoryMusicSelected').classList.remove('hidden');
+  $('#luvStoryMusicSelected').innerHTML=(track.artworkUrl?'<img src="'+esc(track.artworkUrl)+'" alt="">':'<span>♫</span>')+'<span><b>'+esc(track.title)+'</b><small>'+esc(track.artist)+'</small></span><button type="button" aria-label="معاينة">▶</button>';
+  const start=$('#luvStoryMusicStart');start.max=track.file?Math.max(0,Math.floor((track.duration||15)-15)):15;start.value=0;$('#luvStoryMusicStartLabel').textContent='0 ثانية';
+  $('#luvStoryMusicSelected button').onclick=()=>{stopMusicPreview();const url=track.file?URL.createObjectURL(track.file):track.previewUrl;musicPreview=new Audio(url);musicPreview.play().catch(()=>toast('تعذر تشغيل المعاينة الآن.'));setTimeout(()=>musicPreview?.pause(),15000)};
+ }
+ async function searchMusic(){
+  const q=$('#luvStoryMusicSearch').value.trim(),host=$('#luvStoryMusicResults'),btn=$('#luvStoryMusicSearchBtn');if(!q){host.innerHTML='<small>اكتب اسم الأغنية أو الفنان أولاً.</small>';return}
+  btn.disabled=true;host.innerHTML='<small>جارٍ البحث في مكتبة الأغاني...</small>';
+  try{const response=await fetch('https://itunes.apple.com/search?term='+encodeURIComponent(q)+'&entity=song&limit=18&country=DZ');if(!response.ok)throw new Error('search failed');const data=await response.json(),tracks=(data.results||[]).filter(t=>t.previewUrl);
+   if(!tracks.length){host.innerHTML='<small>لم نعثر على معاينات متاحة. جرّب اسماً آخر أو ارفع أغنية من هاتفك.</small>';return}
+   host.innerHTML=tracks.map((t,i)=>'<button type="button" class="luv-story-track" data-track-index="'+i+'"><img src="'+esc((t.artworkUrl100||'').replace('100x100','120x120'))+'" alt=""><span><b>'+esc(t.trackName)+'</b><small>'+esc(t.artistName)+'</small></span><i>＋</i></button>').join('');
+   host.querySelectorAll('[data-track-index]').forEach(b=>b.onclick=()=>{const t=tracks[Number(b.dataset.trackIndex)];selectMusic({source:'apple',title:t.trackName,artist:t.artistName,artworkUrl:t.artworkUrl100,previewUrl:t.previewUrl,start:0});toast('تم اختيار الأغنية 🎵')});
+  }catch(err){console.error('Music search failed:',err);host.innerHTML='<small>تعذر البحث الآن. يمكنك رفع ملف موسيقي من هاتفك.</small>'}finally{btn.disabled=false}
+ }
+ function handleMusicUpload(){
+  const file=$('#luvStoryAudioFile').files[0];if(!file)return;if(file.size>20*1024*1024){$('#luvStoryAudioName').textContent='حجم الملف أكبر من 20 ميغابايت.';return}
+  const url=URL.createObjectURL(file),audio=new Audio(url);audio.onloadedmetadata=()=>{const duration=Number.isFinite(audio.duration)?audio.duration:15;selectMusic({source:'upload',file,title:file.name.replace(/\.[^.]+$/,''),artist:'من هاتفك',duration});$('#luvStoryAudioName').textContent=file.name+' · '+Math.floor(duration)+' ثانية';URL.revokeObjectURL(url)};audio.onerror=()=>{$('#luvStoryAudioName').textContent='تعذر قراءة هذا الملف الصوتي.';URL.revokeObjectURL(url)}
+ }
  async function uploadStory(e){
   e.preventDefault();const file=$('#luvStoryFile').files[0],caption=$('#luvStoryCaption').value.trim(),button=$('#luvStorySubmit'),status=$('#luvStoryComposeStatus');
   if(!file)return;
   const mime=detectedMime(file),isImage=mime.startsWith('image/'),isVideo=mime.startsWith('video/');
   if(!isImage&&!isVideo){status.textContent='اختر صورة أو فيديو بصيغة مدعومة.';return}
   if(file.size>50*1024*1024){status.textContent='حجم الملف يجب ألا يتجاوز 50 ميغابايت.';return}
-  button.disabled=true;status.textContent='جارٍ رفع القصة...';
+  if(selectedMusic?.file&&selectedMusic.file.size>20*1024*1024){status.textContent='حجم الأغنية يجب ألا يتجاوز 20 ميغابايت.';return}
+  button.disabled=true;status.textContent='جارٍ رفع القصة...';let path=null,musicPath=null;
   try{
    const uploadFile=isImage?await window.LuvoraImageOptimizer.compress(file,{maxBytes:2*1024*1024,maxDimension:2560}):file;
-   const id=crypto.randomUUID(),path=user.id+'/'+id+'.'+extOf(uploadFile);
+   const id=crypto.randomUUID();path=user.id+'/'+id+'.'+extOf(uploadFile);
    const {error:uploadError}=await db.storage.from('luvora-stories').upload(path,uploadFile,{contentType:uploadFile.type||mime,upsert:false});
    if(uploadError)throw uploadError;
-   const {error:insertError}=await db.from('stories').insert({id,user_id:user.id,media_path:path,media_type:isVideo?'video':'image',caption,expires_at:new Date(Date.now()+24*60*60*1000).toISOString()});
-   if(insertError){await db.storage.from('luvora-stories').remove([path]);throw insertError}
-   composeDialog.close();toast('تمت مشاركة قصتك بنجاح ✦');await loadStories();
-  }catch(err){console.error('Story upload failed:',err);status.textContent='تعذر نشر القصة: '+(err.message||'حاول مجدداً')}
+   let musicData={};
+   if(selectedMusic?.file){
+    const audio=selectedMusic.file;musicPath=user.id+'/'+crypto.randomUUID()+'.'+extOf(audio);
+    const {error:audioError}=await db.storage.from('luvora-stories').upload(musicPath,audio,{contentType:audio.type||'audio/mp4',upsert:false});
+    if(audioError)throw audioError;
+    musicData={music_source:'upload',music_path:musicPath,music_title:selectedMusic.title||audio.name.replace(/\.[^.]+$/,''),music_artist:selectedMusic.artist||'موسيقى مرفوعة',music_start_seconds:Number($('#luvStoryMusicStart').value)||0};
+   }else if(selectedMusic?.previewUrl){
+    musicData={music_source:'apple',music_preview_url:selectedMusic.previewUrl,music_title:selectedMusic.title,music_artist:selectedMusic.artist,music_artwork_url:selectedMusic.artworkUrl||null,music_start_seconds:Number($('#luvStoryMusicStart').value)||0};
+   }
+   const {error:insertError}=await db.from('stories').insert({id,user_id:user.id,media_path:path,media_type:isVideo?'video':'image',caption,...musicData,expires_at:new Date(Date.now()+24*60*60*1000).toISOString()});
+   if(insertError)throw insertError;
+   composeDialog.close();clearMusic();toast('تمت مشاركة قصتك بنجاح ✦');await loadStories();
+  }catch(err){console.error('Story upload failed:',err);if(path)await db.storage.from('luvora-stories').remove([path]);if(musicPath)await db.storage.from('luvora-stories').remove([musicPath]);status.textContent='تعذر نشر القصة: '+(err.message||'حاول مجدداً')}
   finally{button.disabled=false}
  }
  async function openViewer(groupIndex,storyIndex){
@@ -113,7 +165,7 @@
   clearTimer();const group=groups[activeGroup];if(!group)return closeViewer();
   if(activeStory>=group.stories.length){if(activeGroup<groups.length-1){activeGroup++;activeStory=0;return showCurrentStory()}return closeViewer()}
   if(activeStory<0){if(activeGroup>0){activeGroup--;activeStory=groups[activeGroup].stories.length-1;return showCurrentStory()}activeStory=0}
-  const s=group.stories[activeStory],p=group.user,media=$('#luvStoryMedia'),isOwn=p.id===user.id;
+  stopStoryAudio();const s=group.stories[activeStory],p=group.user,media=$('#luvStoryMedia'),isOwn=p.id===user.id;
   $('#luvStoryViewerUser').innerHTML='<img src="'+esc(avatar(p))+'" alt=""><span><b>'+esc(displayName(p))+'</b><small>@'+esc(p.username||'member')+'</small></span>'+(p.is_admin?'<i class="luv-story-verified is-admin" title="المدير">✓</i>':(p.verified?'<i class="luv-story-verified">✓</i>':''));
   $('#luvStoryViewerCaption').textContent=s.caption||'';
   $('#luvStoryProgress').innerHTML=group.stories.map((_,i)=>'<span class="'+(i<activeStory?'done':i===activeStory?'current':'')+'"><i></i></span>').join('');
@@ -122,7 +174,23 @@
   media.innerHTML='<div class="luv-story-loading">جارٍ تحميل القصة...</div>';
   const {data,error}=await db.storage.from('luvora-stories').createSignedUrl(s.media_path,3600);
   if(error||!data?.signedUrl){media.innerHTML='<div class="luv-story-loading">تعذر عرض هذه القصة.</div>';console.warn('Story media access failed:',error);return}
-  media.innerHTML=s.media_type==='video'?'<video src="'+esc(data.signedUrl)+'" autoplay playsinline controls></video>':'<img src="'+esc(data.signedUrl)+'" alt="قصة">';
+  media.innerHTML=s.media_type==='video'?'<video src="'+esc(data.signedUrl)+'" autoplay playsinline controls '+(s.music_source?'muted':'')+'></video>':'<img src="'+esc(data.signedUrl)+'" alt="قصة">';
+  if(s.music_source){
+   let audioUrl=s.music_preview_url||'';
+   if(s.music_source==='upload'&&s.music_path){const signed=await db.storage.from('luvora-stories').createSignedUrl(s.music_path,3600);audioUrl=signed.data?.signedUrl||''}
+   if(audioUrl){
+    const music=document.createElement('div');music.className='luv-story-playing-music';
+    music.innerHTML=(s.music_artwork_url?'<img src="'+esc(s.music_artwork_url)+'" alt="">':'<span class="luv-story-music-disc">♫</span>')+'<span><b>'+esc(s.music_title||'موسيقى القصة')+'</b><small>'+esc(s.music_artist||'')+'</small></span><button type="button" aria-label="تشغيل الموسيقى">▶</button>';
+    $('#luvStoryStage').appendChild(music);
+    const audio=new Audio(audioUrl);activeStoryAudio=audio;audio.preload='auto';
+    const start=Math.max(0,Number(s.music_start_seconds)||0);
+    const playMusic=()=>{audio.currentTime=start;audio.play().then(()=>{music.querySelector('button').textContent='Ⅱ'}).catch(()=>{music.querySelector('button').textContent='▶'})};
+    music.querySelector('button').onclick=()=>{if(audio.paused)playMusic();else{audio.pause();music.querySelector('button').textContent='▶'}};
+    audio.addEventListener('timeupdate',()=>{if(audio.currentTime>=start+15){audio.pause();music.querySelector('button').textContent='▶'}});
+    audio.addEventListener('loadedmetadata',playMusic,{once:true});
+    audio.addEventListener('error',()=>{music.querySelector('small').textContent='تعذر تحميل الموسيقى'});
+   }
+  }
   if(!isOwn){
    await db.from('story_views').upsert({story_id:s.id,viewer_id:user.id},{onConflict:'story_id,viewer_id',ignoreDuplicates:true});
   }else{
@@ -135,7 +203,7 @@
   if(video){video.onended=()=>move(1);advanceTimer=setTimeout(()=>move(1),Math.max(duration,video.duration*1000||duration))}
   else advanceTimer=setTimeout(()=>move(1),duration);
  }
- function move(delta){clearTimer();activeStory+=delta;showCurrentStory()}
+ function move(delta){clearTimer();stopStoryAudio();activeStory+=delta;showCurrentStory()}
  async function react(){
   const s=groups[activeGroup]?.stories[activeStory];if(!s)return;
   const b=$('#luvStoryHeart');b.disabled=true;
