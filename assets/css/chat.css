@@ -283,3 +283,24 @@ body.chat-page .emoji-picker button{color:#594467!important}
     box-shadow:0 -8px 28px rgba(139,104,163,.08)!important;
   }
 }
+
+
+/* Conversation header identity polish and date separators */
+body.chat-page .conversation-person-info{display:flex;flex-direction:column;min-width:0}
+body.chat-page .conversation-person .chat-verified-mark{
+ display:inline-grid;place-items:center;flex:0 0 17px;width:17px;height:17px;
+ margin-inline-start:2px;border-radius:50%;background:linear-gradient(145deg,#6ab8ff,#357ee8);
+ color:#fff;font-size:11px;font-weight:900;box-shadow:0 2px 8px #428de844;
+}
+body.chat-page .chat-day-divider{
+ justify-self:center;align-self:center;width:max-content;max-width:90%;
+ margin:5px 0 9px;padding:6px 13px;border:1px solid rgba(255,255,255,.72);
+ border-radius:18px;background:rgba(255,255,255,.68);color:#987fa8;
+ box-shadow:0 4px 14px rgba(132,99,153,.08);font-size:11px;font-weight:650;
+ backdrop-filter:blur(12px);
+}
+@media(max-width:760px){
+ body.chat-page .conversation-person-info{gap:2px}
+ body.chat-page .conversation-person .chat-verified-mark{margin-inline-start:0}
+ body.chat-page .chat-day-divider{margin:7px 0 10px;padding:6px 14px}
+}
