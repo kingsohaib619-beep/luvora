@@ -120,11 +120,14 @@
  async function searchMusic(){
   const q=$('#luvStoryMusicSearch').value.trim(),host=$('#luvStoryMusicResults'),btn=$('#luvStoryMusicSearchBtn');if(!q){host.innerHTML='<small>اكتب اسم الأغنية أو الفنان أولاً.</small>';return}
   btn.disabled=true;host.innerHTML='<small>جارٍ البحث في مكتبة الأغاني...</small>';
-  try{const response=await fetch('https://itunes.apple.com/search?term='+encodeURIComponent(q)+'&entity=song&limit=18&country=DZ');if(!response.ok)throw new Error('search failed');const data=await response.json(),tracks=(data.results||[]).filter(t=>t.previewUrl);
-   if(!tracks.length){host.innerHTML='<small>لم نعثر على معاينات متاحة. جرّب اسماً آخر أو ارفع أغنية من هاتفك.</small>';return}
+  try{
+   const {data,error}=await db.functions.invoke('story-music-search',{body:{term:q}});
+   if(error)throw error;
+   const tracks=(data?.results||[]).filter(t=>t.previewUrl);
+   if(!tracks.length){host.innerHTML='<small>لم نعثر على معاينات متاحة لهذا البحث. جرّب اسم فنان أو أغنية آخر.</small>';return}
    host.innerHTML=tracks.map((t,i)=>'<button type="button" class="luv-story-track" data-track-index="'+i+'"><img src="'+esc((t.artworkUrl100||'').replace('100x100','120x120'))+'" alt=""><span><b>'+esc(t.trackName)+'</b><small>'+esc(t.artistName)+'</small></span><i>＋</i></button>').join('');
    host.querySelectorAll('[data-track-index]').forEach(b=>b.onclick=()=>{const t=tracks[Number(b.dataset.trackIndex)];selectMusic({source:'apple',title:t.trackName,artist:t.artistName,artworkUrl:t.artworkUrl100,previewUrl:t.previewUrl,start:0});toast('تم اختيار الأغنية 🎵')});
-  }catch(err){console.error('Music search failed:',err);host.innerHTML='<small>تعذر البحث الآن. يمكنك رفع ملف موسيقي من هاتفك.</small>'}finally{btn.disabled=false}
+  }catch(err){console.error('Music search failed:',err);host.innerHTML='<small>تعذر الاتصال بمكتبة الموسيقى. تحقق من اتصالك بالإنترنت وحاول مجدداً.</small>'}finally{btn.disabled=false}
  }
  function handleMusicUpload(){
   const file=$('#luvStoryAudioFile').files[0];if(!file)return;if(file.size>20*1024*1024){$('#luvStoryAudioName').textContent='حجم الملف أكبر من 20 ميغابايت.';return}
