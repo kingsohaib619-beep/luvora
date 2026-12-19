@@ -51,6 +51,15 @@ function reportProfile(db,username){
  }
  dlg.dataset.username=username;dlg.querySelector('.luv-report-status').textContent='';dlg.showModal();
 }
+function addProfileCoverChangeButton(isOwn){
+ const cover=document.querySelector(isOwn?'#profileCover':'#publicCover');
+ if(!cover)return;
+ cover.querySelector('.profile-cover-change')?.remove();
+ if(!isOwn)return;
+ const button=document.createElement('button');button.type='button';button.className='profile-cover-change';button.setAttribute('aria-label','تغيير صورة الغلاف');
+ button.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5h-4L8 7H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3.5"/></svg><span>تغيير الغلاف</span>';
+ button.addEventListener('click',()=>document.querySelector('#profileCoverFile')?.click());cover.append(button);
+}
 function makeProfileAction(label,className,onClick){
  const b=document.createElement('button');b.type='button';b.className='luv-profile-action '+(className||'');b.textContent=label;b.addEventListener('click',onClick);return b;
 }
@@ -118,7 +127,7 @@ async function init(){
  const {data:p,error}=await db.from('public_profiles').select('username,display_name,bio,avatar_url,gender,cover_url,verified,is_admin,profile_music_url,profile_music_title,is_private').eq('username',String(username).toLowerCase()).maybeSingle();
  if(error||!p){status(error?'تعذر تحميل الملف الشخصي. تأكد من تشغيل تحديث قاعدة البيانات.':'لم نعثر على مستخدم بهذا الاسم. تأكد من كتابة Username بصورة صحيحة.');return}
  // Render the profile first. Safety metadata is optional and must never block profile loading.
- $('#publicProfileStatus').classList.add('hidden');$('#publicProfileCard').classList.remove('hidden');
+ $('#publicProfileStatus').classList.add('hidden');$('#publicProfileCard').classList.remove('hidden');addProfileCoverChangeButton(false);
  try{
   const safetyResult=await Promise.race([
    db.rpc('get_profile_safety_status',{target_username:username}),
@@ -265,6 +274,7 @@ async function init(){
  currentProfile=p||{};
  if(!currentProfile.username){const base=(user.email?.split('@')[0]||'member').toLowerCase().replace(/[^a-z0-9_]/g,'').slice(0,12)||'member';currentProfile.username=base+'_'+user.id.replace(/-/g,'').slice(0,6);db.from('profiles').update({username:currentProfile.username}).eq('id',user.id).then(({error:ue})=>{if(ue)console.warn('Could not initialize profile username:',ue.message)}).catch(e=>console.warn('Could not initialize profile username:',e))}
  render();
+ addProfileCoverChangeButton(true);
  $('#profileCard')?.classList.remove('hidden');
  // Reveal the profile as soon as its own data is ready; follow widgets load independently.
  const loadStatus=$('#publicProfileStatus');if(loadStatus)loadStatus.classList.add('hidden');
