@@ -1,7 +1,7 @@
 /* VIBELY-INSPIRED HOME — Luvora */
 :root{--vibely-ink:#302536;--vibely-muted:#786b7a;--vibely-glass:rgba(255,255,255,.58);--vibely-border:rgba(255,255,255,.82);--vibely-shadow:0 16px 42px rgba(105,70,100,.13)}
 body:has(.vibely-home-hero){padding-top:12px!important;padding-bottom:120px!important}
-body:has(.vibely-home-hero)>.top,body:has(.vibely-home-hero)>.user-search-row{display:none!important}
+body:has(.vibely-home-hero)>.top{display:none!important}\nbody:has(.vibely-home-hero)>.user-search-row{display:none!important}\nbody:has(.vibely-home-hero)>.user-search-row:has(#userSearchForm.vibely-search-open){display:block!important;width:100%;padding:0 0 1px}
 .vibely-home-hero{width:min(100% - 28px,720px);margin:0 auto;padding:0 0 16px;display:block;min-height:0;direction:rtl}
 .vibely-home-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 30px}
 .vibely-user-chip{display:flex;align-items:center;gap:10px;min-width:0;padding:7px 15px 7px 8px;background:rgba(255,255,255,.78);border:1px solid var(--vibely-border);border-radius:999px;text-decoration:none;box-shadow:0 7px 22px rgba(104,73,102,.08);backdrop-filter:blur(24px)}
@@ -81,3 +81,4 @@ body:has(.vibely-home-hero)>.top,body:has(.vibely-home-hero)>.user-search-row{di
  .vibely-home-hero{padding-top:14px!important}
  .luv-news-section{width:min(100% - 48px,680px)!important}
 }
+\nbody:has(.vibely-home-hero) .luv-mobile-bottom-nav{display:none!important}\n.vibely-notice-dot{display:none!important}\n
