@@ -90,3 +90,9 @@ td,th{border-color:rgba(128,95,126,.13)!important}
 .lv-nav-item.is-active{background:#fff!important;color:#302536!important;min-width:52px!important;min-height:52px!important;padding:0 16px!important;box-shadow:0 4px 14px rgba(255,255,255,.22)!important}
 .lv-nav-item.is-active .lv-nav-label{display:inline}
 @media(max-width:420px){.lv-bottom-nav{gap:4px!important;padding:7px!important}.lv-nav-item{min-width:44px!important;min-height:46px!important;padding:0 10px!important}.lv-nav-item.is-active{min-width:48px!important;min-height:48px!important;padding:0 12px!important}}
+
+/* Accessible drag grip for the floating page navigation */
+.lv-bottom-nav{touch-action:pan-y}
+.lv-nav-drag-handle{position:absolute!important;top:-11px!important;left:50%!important;transform:translateX(-50%)!important;width:38px!important;height:7px!important;border-radius:99px!important;background:rgba(255,255,255,.92)!important;border:1px solid rgba(48,37,54,.18)!important;box-shadow:0 2px 8px rgba(48,37,54,.16)!important;cursor:grab!important;touch-action:none!important;z-index:2!important}
+.lv-nav-drag-handle:active,.lv-nav-drag-handle.is-dragging{cursor:grabbing!important;background:#f4b6c8!important}
+.lv-nav-drag-handle:focus-visible{outline:3px solid #9e5e86!important;outline-offset:3px!important}
