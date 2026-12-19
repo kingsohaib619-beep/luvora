@@ -45,7 +45,7 @@ async function openConversation(id,p){
  document.body.classList.add('chat-open');
  const changed=active!==id;active=id;if(changed){renderVersion++;messageRows=[];messageHasMore=false;$('#messageList').scrollTop=0;$('#messageList').dataset.hasRendered=''}activeProfile=p||await profileById(id);if(!activeProfile)return;
  $('#chatEmpty').classList.add('hidden');$('#chatConversation').classList.remove('hidden');
- $('#activeAvatar').src=avatar(activeProfile);$('#activeName').textContent=label(activeProfile);$('#activeUsername').textContent='@'+(activeProfile.username||'');
+ $('#activeAvatar').src=avatar(activeProfile);$('#activeName').textContent=label(activeProfile);$('#activeUsername').textContent='@'+(activeProfile.username||'');const activeVerified=$('#activeVerified');if(activeVerified)activeVerified.classList.toggle('hidden',!activeProfile.verified);
  $('#activeProfileLink').href='profile.html?username='+encodeURIComponent(activeProfile.username||'');
  const topProfile=$('#topActiveProfile');if(topProfile){topProfile.href='profile.html?username='+encodeURIComponent(activeProfile.username||'');$('#topActiveAvatar').src=avatar(activeProfile);$('#topActiveName').textContent=label(activeProfile);$('#topActiveVerified').classList.toggle('hidden',!activeProfile.verified);}
  await loadMessages();await db.rpc('luvora_mark_messages_read',{p_other_user:id});await loadConversations();await loadLastSeen();
@@ -97,7 +97,15 @@ async function renderMessageRows(rows,{preserveScroll=false,scrollToBottom=false
  const myProfile=meProfile||{id:me.id,avatar_url:'',username:'أنت'};
  const otherProfile=activeProfile||await profileById(active);
  const fragment=document.createDocumentFragment();
+ let previousDay='';
  for(const m of rows){
+  const messageDate=new Date(m.created_at),dayKey=messageDate.toLocaleDateString('en-CA');
+  if(dayKey!==previousDay){
+   const dayChip=document.createElement('div');dayChip.className='chat-day-divider';
+   const today=new Date(),yesterday=new Date();yesterday.setDate(today.getDate()-1);
+   const labelText=dayKey===today.toLocaleDateString('en-CA')?'اليوم':dayKey===yesterday.toLocaleDateString('en-CA')?'أمس':messageDate.toLocaleDateString('ar',{day:'numeric',month:'long',year:'numeric'});
+   dayChip.textContent=labelText;fragment.append(dayChip);previousDay=dayKey;
+  }
   const mine=m.sender_id===me.id,sender=mine?myProfile:otherProfile,row=document.createElement('div');
   row.className='message-row'+(mine?' mine':' received');row.dataset.side=mine?'sent':'received';
   const profileHref=mine?'profile.html':'profile.html?username='+encodeURIComponent(sender.username||'');
