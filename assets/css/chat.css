@@ -394,3 +394,50 @@ body.chat-page .composer textarea:focus-visible{
  body.chat-page .composer .send-btn{width:40px!important;height:40px!important;flex-basis:40px!important}
  body.chat-page .composer textarea{height:44px!important;min-height:44px!important;padding:11px 13px!important}
 }
+
+
+/* Messenger conversation bubbles: compact metadata, media and reactions */
+body.chat-page #messageList{gap:13px!important;scroll-behavior:smooth!important;overscroll-behavior:contain!important}
+body.chat-page #messageList .message-row{width:fit-content!important;max-width:min(82%,560px)!important;column-gap:7px!important}
+body.chat-page #messageList .message-content-wrap{gap:5px!important}
+body.chat-page #messageList .message-bubble{
+ position:relative!important;width:fit-content!important;max-width:100%!important;
+ padding:11px 15px!important;border:1px solid rgba(226,211,239,.8)!important;
+ border-radius:19px 19px 19px 6px!important;
+ background:linear-gradient(145deg,rgba(255,255,255,.97),rgba(248,241,255,.96))!important;
+ color:#594967!important;box-shadow:0 4px 13px rgba(132,99,153,.09)!important;overflow-wrap:anywhere!important
+}
+body.chat-page #messageList .message-row.mine .message-bubble{
+ border-color:rgba(255,255,255,.48)!important;border-radius:19px 19px 6px 19px!important;
+ background:linear-gradient(135deg,#d99bc9 0%,#a98be0 100%)!important;color:#fff!important;
+ box-shadow:0 5px 15px rgba(157,112,190,.19)!important
+}
+body.chat-page #messageList .message-meta{display:flex!important;align-items:center!important;gap:7px!important;min-height:16px!important;padding:0 3px!important}
+body.chat-page #messageList .message-time{color:#a28fae!important;font-size:10px!important;line-height:1.3!important;padding:0!important}
+body.chat-page #messageList .message-row.mine .message-time{color:#987fa9!important}
+body.chat-page #messageList .message-actions{display:flex!important;align-items:center!important;gap:4px!important;opacity:.72!important}
+body.chat-page #messageList .message-actions button{
+ border:1px solid #eadff0!important;border-radius:12px!important;padding:2px 8px!important;
+ color:#8d7798!important;background:rgba(255,255,255,.7)!important;font-size:10px!important;line-height:1.5!important
+}
+body.chat-page #messageList .message-bubble img,body.chat-page #messageList .message-bubble video{
+ width:auto!important;max-width:min(300px,65vw)!important;max-height:340px!important;
+ border-radius:14px!important;object-fit:cover!important;box-shadow:0 3px 12px rgba(92,66,112,.12)!important
+}
+body.chat-page #messageList .message-bubble audio{width:min(250px,60vw)!important;max-width:100%!important;accent-color:#b88bd2!important}
+body.chat-page #messageList .message-reactions{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:5px!important;margin-top:1px!important}
+body.chat-page #messageList .message-reactions .reaction-chip{min-height:25px!important;padding:3px 8px!important;border-radius:15px!important;font-size:12px!important;line-height:1.2!important}
+body.chat-page #messageList .reaction-picker{border-radius:18px!important;padding:7px!important;box-shadow:0 9px 28px rgba(93,69,112,.18)!important}
+body.chat-page #messageList .reaction-picker .reaction-option{border-radius:11px!important;transition:transform .14s ease,background .14s ease!important}
+body.chat-page #messageList .reaction-picker .reaction-option:active{transform:scale(1.16)!important;background:#f2e8fa!important}
+@media(max-width:760px){
+ body.chat-page #messageList{gap:12px!important}
+ body.chat-page #messageList .message-row{max-width:88%!important}
+ body.chat-page #messageList .message-bubble{padding:10px 13px!important}
+ body.chat-page #messageList .message-bubble img,body.chat-page #messageList .message-bubble video{max-width:min(260px,68vw)!important}
+ body.chat-page #messageList .message-actions{opacity:.82!important}
+}
+@media(hover:hover){
+ body.chat-page #messageList .message-actions{opacity:0!important;transition:opacity .15s ease!important}
+ body.chat-page #messageList .message-row:hover .message-actions,body.chat-page #messageList .message-row:focus-within .message-actions{opacity:1!important}
+}
