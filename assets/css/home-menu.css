@@ -26,7 +26,7 @@
 .luv-menu-item span:nth-child(2){flex:1}
 .luv-menu-logout{width:100%;min-height:50px;margin-top:16px;border:1px solid rgba(205,95,125,.2);border-radius:17px;background:rgba(222,115,145,.13);color:#bd4e76;font:800 15px Tajawal,sans-serif;cursor:pointer}
 .luv-menu-logout:active{transform:scale(.985);background:rgba(222,115,145,.22)}
-body.luv-menu-locked{overflow:hidden!important;touch-action:none}
+body.luv-menu-locked{overflow:hidden!important}
 html[data-theme="dark"] .luv-menu-sheet{background:rgba(34,27,40,.97);border-color:rgba(255,255,255,.12);color:#f8f2f6}
 html[data-theme="dark"] .luv-menu-head h2{color:#f8f2f6}
 html[data-theme="dark"] .luv-menu-close{background:rgba(255,255,255,.1);color:#f8f2f6}
