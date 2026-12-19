@@ -84,7 +84,7 @@
  if(header)header.innerHTML='<div class="luv-viewer-author"><div class="luv-viewer-avatar">'+avatar(authorAvatar,authorName)+'</div><div class="luv-viewer-author-name"><b>'+esc(authorName)+'</b>'+renderVerifiedBadge({...owner,verified:authorPublic.verified===true||owner.verified===true,isVerified:authorPublic.verified===true||owner.verified===true,is_admin:owner.is_admin===true})+'<time>'+esc(relativeTime(post?.created_at||original.created_at))+'</time></div></div><div class="luv-viewer-tools">'+'<button type="button" id="luvPostMore" aria-label="خيارات المنشور" aria-expanded="false">⋮</button>'+'<button type="button" class="luv-dialog-close" id="luvViewerClose" aria-label="إغلاق">×</button></div>';
  $('#luvViewerClose')?.addEventListener('click',()=>dlg.close());
  const more=$('#luvPostMore');
-  if(more)more.onclick=e=>{
+  if(more)more.onclick=async e=>{
    e.stopPropagation();const existing=$('#luvPostOwnerMenu');
    if(existing){existing.remove();more.setAttribute('aria-expanded','false');return}
    const menu=document.createElement('div');menu.id='luvPostOwnerMenu';menu.className='luv-post-owner-menu';
