@@ -994,3 +994,10 @@ html[dir="rtl"] #publicProfilePage {
     overflow-wrap: anywhere !important;
   }
 }
+
+/* Keep the own-profile card hidden while a public profile is being displayed or data is loading. */
+#profilePage #profileCard.hidden,
+#profilePage #publicProfileCard.hidden,
+#profilePage #publicProfileStatus.hidden {
+  display: none !important;
+}
