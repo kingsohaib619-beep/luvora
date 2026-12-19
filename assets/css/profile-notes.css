@@ -1,0 +1,34 @@
+/* Luvora Notes — pastel note bubbles above story avatars */
+.luv-story-chip{position:relative;padding-top:23px!important}
+.luv-story-ring{z-index:1}
+.luv-note-bubble{position:absolute;z-index:3;top:0;left:50%;transform:translateX(-50%);max-width:92px;min-width:36px;height:25px;padding:0 9px;display:flex;align-items:center;justify-content:center;gap:3px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;border:1px solid rgba(255,255,255,.88);border-radius:12px 12px 12px 4px;background:linear-gradient(115deg,#f5b6d1,#d8c1f4);box-shadow:0 5px 14px rgba(139,91,145,.2);color:#563b61;font:800 10px Tajawal,sans-serif;cursor:pointer}
+.luv-note-bubble.is-own{min-width:27px;width:27px;padding:0;font-size:15px}
+.luv-note-dialog{width:min(390px,calc(100vw - 30px));padding:0;border:1px solid rgba(255,255,255,.8);border-radius:25px;background:linear-gradient(145deg,#fff8fc,#f1e9ff);color:#49364f;box-shadow:0 24px 80px rgba(83,54,93,.25)}
+.luv-note-dialog::backdrop{background:rgba(54,39,62,.38);backdrop-filter:blur(9px)}
+.luv-note-dialog form{display:grid;gap:14px;padding:20px;direction:rtl}
+.luv-note-dialog header{display:flex;align-items:center;justify-content:space-between}
+.luv-note-dialog header small{font:800 9px Arial,sans-serif;letter-spacing:1.7px;color:#b27fae}
+.luv-note-dialog h3{margin:5px 0 0;font-size:19px}
+.luv-note-close{width:34px;height:34px;border:0;border-radius:50%;background:#fff;color:#795a7c;font-size:23px;cursor:pointer}
+#luvNoteText{width:100%;min-height:90px;resize:none;border:1px solid #e6d7eb;border-radius:17px;padding:14px;background:#fff;color:#49364f;font:600 16px Tajawal;outline:none}
+#luvNoteText:focus{border-color:#c99bcf;box-shadow:0 0 0 3px #dfc8e833}
+.luv-note-editor-foot{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#luvNoteCount{font:600 10px Arial;color:#a58ca8}
+.luv-note-emojis{display:flex;gap:5px;flex-wrap:wrap}
+.luv-note-emojis button{width:31px;height:31px;border:1px solid #eadced;border-radius:50%;background:#fff;font-size:15px}
+.luv-note-emojis button.active{border-color:#c68ac1;background:#f4e5f5}
+.luv-note-hint{margin:0;color:#987f9c;font-size:11px}
+.luv-note-actions{display:flex;gap:8px}
+.luv-note-actions button{height:43px;border:0;border-radius:14px;padding:0 16px;font:800 12px Tajawal;cursor:pointer}
+#luvNoteSave{flex:1;background:linear-gradient(110deg,#e9aeca,#cbb8ef);color:#4c3455}
+.luv-note-delete{background:#fff;color:#bd6688}
+.luv-note-delete[hidden]{display:none}
+#luvNoteStatus{margin:0;min-height:16px;color:#966b91;font-size:11px}
+.luv-note-viewer{width:min(340px,calc(100vw - 34px));overflow:visible}
+.luv-note-viewer-inner{position:relative;display:grid;justify-items:center;gap:14px;padding:28px 23px 23px;text-align:center}
+.luv-note-viewer-inner>.luv-note-close{position:absolute;top:10px;left:10px}
+.luv-note-viewer-emoji{width:66px;height:66px;display:grid;place-items:center;border-radius:23px;background:linear-gradient(135deg,#f7c1d9,#d9c7f4);font-size:30px}
+#luvNoteViewText{margin:0;font-size:19px;font-weight:800;line-height:1.6;overflow-wrap:anywhere}
+#luvNoteViewAuthor{color:#987f9c;font-size:11px}
+#luvNoteReply{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:43px;border-radius:14px;background:linear-gradient(110deg,#e9aeca,#cbb8ef);color:#4c3455;text-decoration:none;font:800 12px Tajawal}
+@media(prefers-reduced-motion:no-preference){.luv-note-bubble{animation:luvNotePop .28s ease-out}@keyframes luvNotePop{from{opacity:0;transform:translate(-50%,5px) scale(.85)}to{opacity:1;transform:translate(-50%,0) scale(1)}}}
