@@ -103,7 +103,7 @@
   if(!people.some(p=>p.id===user.id))people.push({...profile,...{is_admin:false}});
   storyGroups(rows,people);renderBar();
  }
- function openComposer(){if(!user){$('#accountBtn')?.click();return}const d=ensureCompose();$('#luvStoryForm').reset();$('#luvStoryFileName').textContent='لم يتم اختيار ملف بعد';$('#luvStoryComposeStatus').textContent='';d.showModal()}
+ function openComposer(){if(!user){$('#accountBtn')?.click();return}const d=ensureCompose();$('#luvStoryForm').reset();clearMusic();switchMusicTab('library');$('#luvStoryMusicSearch').value='';$('#luvStoryMusicResults').innerHTML='<small>ابحث عن أغنيتك المفضلة.</small>';$('#luvStoryFileName').textContent='لم يتم اختيار ملف بعد';$('#luvStoryComposeStatus').textContent='';d.showModal()}
 
  function switchMusicTab(tab){
   composeDialog.querySelectorAll('[data-music-tab]').forEach(b=>b.classList.toggle('active',b.dataset.musicTab===tab));
@@ -165,7 +165,7 @@
   clearTimer();const group=groups[activeGroup];if(!group)return closeViewer();
   if(activeStory>=group.stories.length){if(activeGroup<groups.length-1){activeGroup++;activeStory=0;return showCurrentStory()}return closeViewer()}
   if(activeStory<0){if(activeGroup>0){activeGroup--;activeStory=groups[activeGroup].stories.length-1;return showCurrentStory()}activeStory=0}
-  stopStoryAudio();const s=group.stories[activeStory],p=group.user,media=$('#luvStoryMedia'),isOwn=p.id===user.id;
+  stopStoryAudio();document.querySelector('.luv-story-playing-music')?.remove();const s=group.stories[activeStory],p=group.user,media=$('#luvStoryMedia'),isOwn=p.id===user.id;
   $('#luvStoryViewerUser').innerHTML='<img src="'+esc(avatar(p))+'" alt=""><span><b>'+esc(displayName(p))+'</b><small>@'+esc(p.username||'member')+'</small></span>'+(p.is_admin?'<i class="luv-story-verified is-admin" title="المدير">✓</i>':(p.verified?'<i class="luv-story-verified">✓</i>':''));
   $('#luvStoryViewerCaption').textContent=s.caption||'';
   $('#luvStoryProgress').innerHTML=group.stories.map((_,i)=>'<span class="'+(i<activeStory?'done':i===activeStory?'current':'')+'"><i></i></span>').join('');
