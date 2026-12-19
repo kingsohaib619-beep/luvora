@@ -599,3 +599,23 @@ body.chat-page #messageList .voice-audio-source{display:none!important}
 body.chat-page #messageList .voice-play-button:focus-visible,
 body.chat-page #messageList .voice-speed-button:focus-visible{outline:3px solid rgba(169,139,224,.48)!important;outline-offset:3px!important}
 @media(max-width:760px){body.chat-page #messageList .chat-voice-message{width:min(270px,70vw)!important;gap:8px!important;padding:8px!important}}
+
+
+/* Pending attachment preview before sending */
+body.chat-page .attachment-preview{
+ display:flex;align-items:center;gap:11px;margin:0 12px 9px;padding:10px 12px;
+ border:1px solid rgba(190,158,211,.38);border-radius:17px;
+ background:rgba(255,255,255,.88);box-shadow:0 7px 22px rgba(139,104,163,.09);
+ direction:rtl;min-width:0;
+}
+body.chat-page .attachment-preview.hidden{display:none!important}
+body.chat-page .attachment-preview-media{width:54px;height:54px;flex:0 0 54px;display:grid;place-items:center;overflow:hidden;border-radius:12px;background:linear-gradient(135deg,#f4e6f5,#e7ddfa)}
+body.chat-page .attachment-preview-thumb{display:block;width:100%;height:100%;object-fit:cover}
+body.chat-page .attachment-preview-icon{font-size:25px;color:#9a78b8}
+body.chat-page .attachment-preview-info{display:flex;flex:1 1 auto;flex-direction:column;gap:4px;min-width:0}
+body.chat-page .attachment-preview-info strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#5f4c6d;font-size:12px;font-weight:700}
+body.chat-page .attachment-preview-info small{color:#a08cae;font-size:10px;direction:ltr;text-align:right}
+body.chat-page .attachment-preview-cancel,.chat-page .attachment-preview-send{display:grid;place-items:center;flex:0 0 auto;min-width:35px;height:35px;padding:0 10px;border:1px solid #e8dcef;border-radius:12px;background:#fff;color:#9275a6;font-size:17px;cursor:pointer}
+body.chat-page .attachment-preview-send{padding:0 14px;border:0;background:linear-gradient(135deg,#d99bc9,#a98be0);color:#fff;font-size:12px;font-weight:700}
+body.chat-page .attachment-preview button:focus-visible{outline:3px solid rgba(169,139,224,.42);outline-offset:2px}
+@media(max-width:760px){body.chat-page .attachment-preview{margin:0 9px 7px;padding:8px 9px;gap:8px}body.chat-page .attachment-preview-media{width:46px;height:46px;flex-basis:46px}body.chat-page .attachment-preview-cancel{min-width:32px;height:32px}}
