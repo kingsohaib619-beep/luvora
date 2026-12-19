@@ -3,7 +3,7 @@
  const $=s=>document.querySelector(s);
  document.addEventListener('DOMContentLoaded',async()=>{
   const search=$('#userSearchForm'),toggle=$('#vibelySearchToggle'),input=$('#userSearchInput');
-  toggle?.addEventListener('click',()=>{const open=search?.classList.toggle('vibely-search-open');if(open)input?.focus()});
+  toggle?.addEventListener('click',()=>{const open=search?.classList.toggle('vibely-search-open');if(open){search?.closest('.user-search-row')?.classList.add('is-open');input?.focus()}else search?.closest('.user-search-row')?.classList.remove('is-open')});
   if(!window.supabase||!window.LUVORA_CONFIG)return;
   try{
    const cfg=window.LUVORA_CONFIG,db=window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY);
