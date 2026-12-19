@@ -146,12 +146,13 @@ async function sendMessage(body,file=null){
    const isVideo=rawType.startsWith('video/')||!!videoExtMime[ext];
    const allowedNonVideo=/^(image\/(jpeg|png|webp|gif)|audio\/(webm|ogg|mpeg|mp4|aac|wav|x-wav)|application\/pdf|text\/plain)$/;
    if(!isVideo&&!allowedNonVideo.test(rawType))throw Error('نوع الملف غير مدعوم.');
-   media_type=isVideo?(rawType.startsWith('video/')?rawType:videoExtMime[ext]):rawType;
-   media_name=file.name;
+   const uploadFile=!isVideo&&rawType.startsWith('image/')?await window.LuvoraImageOptimizer.compress(file,{maxBytes:2*1024*1024,maxDimension:2560}):file;
+   media_type=isVideo?(rawType.startsWith('video/')?rawType:videoExtMime[ext]):(uploadFile.type||rawType);
+   media_name=uploadFile.name;
    const extMap={'audio/mp4':'m4a','audio/aac':'aac','audio/ogg':'ogg','audio/webm':'webm','audio/mpeg':'mp3','audio/wav':'wav','audio/x-wav':'wav','video/mp4':'mp4','video/quicktime':'mov','video/x-m4v':'m4v','video/webm':'webm','video/x-matroska':'mkv','video/x-msvideo':'avi','video/3gpp':'3gp','video/3gpp2':'3g2','video/mpeg':'mpg','video/ogg':'ogv','video/mp2t':'ts','video/x-ms-wmv':'wmv','video/x-flv':'flv'};
-   const fileExt=ext||extMap[media_type]||(media_type.startsWith('video/')?'video':'bin');
+   const fileExt=(uploadFile.name.split('.').pop()||'').toLowerCase().replace(/[^a-z0-9]/g,'')||extMap[media_type]||(media_type.startsWith('video/')?'video':'bin');
    media_path=me.id+'/'+active+'/'+crypto.randomUUID()+'.'+fileExt;
-   const {error}=await db.storage.from('luvora-chat-media').upload(media_path,file,{contentType:media_type,cacheControl:'3600',upsert:false});if(error)throw error;
+   const {error}=await db.storage.from('luvora-chat-media').upload(media_path,uploadFile,{contentType:media_type,cacheControl:'3600',upsert:false});if(error)throw error;
   }
   const payload={sender_id:me.id,recipient_id:active,body:body||null,media_path,media_type,media_name,reply_to_id:replyTo?.id||null};
   const {error}=await db.from('direct_messages').insert(payload);if(error)throw error;
