@@ -225,6 +225,7 @@ function setup(){
  $('#messageInput').addEventListener('input',e=>{if(!typingActive){typingActive=true;sendTyping(true)}clearTimeout(typingStopTimer);typingStopTimer=setTimeout(()=>{typingActive=false;sendTyping(false)},1400);e.target.style.height='44px';e.target.style.height=Math.min(e.target.scrollHeight,120)+'px'});
  $('#messageInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage($('#messageInput').value)}});
  $('#attachmentInput').onchange=async e=>{const f=e.target.files?.[0];if(f)await sendMessage('',f);e.target.value=''};
+ $('#cameraInput').onchange=async e=>{const f=e.target.files?.[0];if(f)await sendMessage('',f);e.target.value=''};
  $('#peopleSearch').oninput=e=>searchPeople(e.target.value);
  $('#messageList').addEventListener('scroll',()=>{if($('#messageList').scrollTop<70)loadOlderMessages()});
  $('#cancelReply').onclick=()=>{replyTo=null;$('#replyBar').classList.add('hidden')};
