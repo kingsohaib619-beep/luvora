@@ -101,6 +101,7 @@ function makeProfileMoreMenu(username,{isSelf=false,onShare,onReport,onBlock,onU
 
 const username=new URLSearchParams(location.search).get('username')?.trim().replace(/^@/,'').toLowerCase();
 if(username){
+$('#publicProfileStatus').classList.remove('hidden');
 const cfg=window.LUVORA_CONFIG||{};
 const ready=cfg.SUPABASE_URL?.startsWith('https://')&&cfg.SUPABASE_ANON_KEY&&!cfg.SUPABASE_ANON_KEY.startsWith('YOUR_');
 const db=ready?window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY):null;
@@ -190,8 +191,9 @@ init().catch(err=>{
 });
 }else{
 const loadStatus=$('#publicProfileStatus');
-if(loadStatus){loadStatus.textContent='جارٍ تحميل بروفايلك...';loadStatus.classList.remove('hidden')}
+if(loadStatus){loadStatus.textContent='جارٍ تحميل بروفايلك...';loadStatus.classList.add('hidden')}
 $('#publicProfileCard')?.classList.add('hidden');
+$('#profileCard')?.classList.add('hidden');
 const cfg=window.LUVORA_CONFIG||{};
 const configured=cfg.SUPABASE_URL?.startsWith('https://')&&cfg.SUPABASE_ANON_KEY&&!cfg.SUPABASE_ANON_KEY.startsWith('YOUR_');
 const db=configured?window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY):null;
@@ -263,6 +265,7 @@ async function init(){
  currentProfile=p||{};
  if(!currentProfile.username){const base=(user.email?.split('@')[0]||'member').toLowerCase().replace(/[^a-z0-9_]/g,'').slice(0,12)||'member';currentProfile.username=base+'_'+user.id.replace(/-/g,'').slice(0,6);db.from('profiles').update({username:currentProfile.username}).eq('id',user.id).then(({error:ue})=>{if(ue)console.warn('Could not initialize profile username:',ue.message)}).catch(e=>console.warn('Could not initialize profile username:',e))}
  render();
+ $('#profileCard')?.classList.remove('hidden');
  // Reveal the profile as soon as its own data is ready; follow widgets load independently.
  const loadStatus=$('#publicProfileStatus');if(loadStatus)loadStatus.classList.add('hidden');
  if(window.LuvoraFollow&&currentProfile.username)window.LuvoraFollow.initOwn(db,currentProfile.username).catch(e=>console.warn('Follow widgets failed to load:',e));
@@ -365,6 +368,6 @@ $('#profileSignOutPage').onclick=async()=>{
  if(!confirm(en?'Are you sure you want to sign out?':'هل أنت متأكد أنك تريد تسجيل الخروج؟'))return;
  if(db)await db.auth.signOut();location.replace('index.html');
 };
-init().catch(err=>{const el=$('#publicProfileStatus');if(el){el.textContent='تعذر تحميل بروفايلك: '+(err?.message||'حدث خطأ غير متوقع.');el.classList.remove('hidden')}console.error('Luvora profile initialization failed:',err)});
+init().catch(err=>{const el=$('#publicProfileStatus');$('#profileCard')?.classList.add('hidden');if(el){el.textContent='تعذر تحميل بروفايلك: '+(err?.message||'حدث خطأ غير متوقع.');el.classList.remove('hidden')}console.error('Luvora profile initialization failed:',err)});
 }
 })();
