@@ -77,7 +77,7 @@
   const host=$('#luvStoriesList');if(!host)return;
   host.innerHTML=groups.map((g,i)=>{
    const own=g.user.id===user.id,has=g.stories.length>0;
-   return `<button type="button" class="luv-story-chip ${own?'is-own':''} ${has?'has-stories':'no-stories'}" data-story-group="${i}" aria-label="${esc(own?'أضف أو شاهد قصتك':('قصة '+displayName(g.user)))}">
+   return `<button type="button" class="luv-story-chip ${own?'is-own':''} ${has?'has-stories':'no-stories'}" data-story-user-id="${esc(g.user.id)}" data-story-group="${i}" aria-label="${esc(own?'أضف أو شاهد قصتك':('قصة '+displayName(g.user)))}">
     <span class="luv-story-ring"><img src="${esc(avatar(g.user))}" alt="" loading="lazy">${own&&!has?'<i>＋</i>':''}</span>
     <span class="luv-story-chip-name">${own?'قصتك':esc(displayName(g.user))}</span>
    </button>`;
