@@ -113,7 +113,7 @@ async function renderMessageRows(rows,{preserveScroll=false,scrollToBottom=false
   let content=m.deleted_at?'<i>تم حذف هذه الرسالة</i>':esc(m.body||'');
   if(m.reply_to_id){const parent=byId.get(m.reply_to_id);if(parent)content='<div class="reply-quote">'+esc(parent.body||'مرفق')+'</div>'+content}
   const url=urls.get(m.id);
-  if(url){if(m.media_type?.startsWith('image/'))content+='<img src="'+esc(url)+'" alt="صورة مرسلة" loading="lazy">';else if(m.media_type?.startsWith('audio/'))content+='<audio class="message-audio" controls preload="metadata" playsinline src="'+esc(url)+'"></audio>';else if(isVideoMessage(m))content+='<video controls playsinline preload="metadata" src="'+esc(url)+'"></video>';else content+='<a class="message-file" href="'+esc(url)+'" target="_blank" rel="noopener">📎 '+esc(m.media_name||'فتح الملف')+'</a>'}
+  if(url){if(m.media_type?.startsWith('image/'))content+='<img class="chat-viewable-image" data-viewer-image="1" data-message-id="'+m.id+'" src="'+esc(url)+'" alt="صورة مرسلة" loading="lazy" tabindex="0" role="button" aria-label="عرض الصورة بملء الشاشة">';else if(m.media_type?.startsWith('audio/'))content+='<audio class="message-audio" controls preload="metadata" playsinline src="'+esc(url)+'"></audio>';else if(isVideoMessage(m))content+='<video controls playsinline preload="metadata" src="'+esc(url)+'"></video>';else content+='<a class="message-file" href="'+esc(url)+'" target="_blank" rel="noopener">📎 '+esc(m.media_name||'فتح الملف')+'</a>'}
   const reactionList=reactions.get(m.id)||[];const reactionCounts=new Map();reactionList.forEach(r=>reactionCounts.set(r.emoji,(reactionCounts.get(r.emoji)||0)+1));const reactionHtml=[...reactionCounts].map(([e,n])=>'<button class="reaction-chip" data-react="'+esc(e)+'" data-message="'+m.id+'" aria-label="تفاعل '+esc(e)+'">'+esc(e)+' <span>'+n+'</span></button>').join('');
   const time=new Date(m.created_at).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
   const deliveryMark=mine?'<span class="message-delivery '+(m.read_at?'is-read':'is-sent')+'" aria-label="'+(m.read_at?'تمت قراءة الرسالة':'تم إرسال الرسالة')+'">'+(m.read_at?'✓✓':'✓')+'</span>':'';
@@ -219,7 +219,24 @@ function initVoiceRecorder(){
  panel.addEventListener('pointerup',finish);panel.addEventListener('pointercancel',()=>{voiceDragX=null;panel.classList.remove('cancel-near');$('.composer').classList.remove('voice-cancel-near')});
 }
 
+function initMediaViewer(){
+ if($('#chatMediaViewer'))return;
+ document.body.insertAdjacentHTML('beforeend',`<div id="chatMediaViewer" class="chat-media-viewer hidden" role="dialog" aria-modal="true" aria-label="عارض الصور" dir="ltr"><button class="media-viewer-close" type="button" aria-label="إغلاق">×</button><button class="media-viewer-nav media-viewer-prev" type="button" aria-label="الصورة السابقة">‹</button><figure class="media-viewer-stage"><img id="mediaViewerImage" alt="صورة من المحادثة"><figcaption id="mediaViewerCounter"></figcaption></figure><button class="media-viewer-nav media-viewer-next" type="button" aria-label="الصورة التالية">›</button><a id="mediaViewerDownload" class="media-viewer-download" download aria-label="تنزيل الصورة" title="تنزيل الصورة">↓</a></div>`);
+ const viewer=$('#chatMediaViewer'),image=$('#mediaViewerImage');
+ let items=[],index=0,lastFocus=null;
+ const paint=()=>{const item=items[index];if(!item)return;image.src=item.src;image.alt=item.alt||'صورة من المحادثة';$('#mediaViewerCounter').textContent=(index+1)+' / '+items.length;$('#mediaViewerDownload').href=item.src;$('#mediaViewerDownload').download='luvora-image-'+(index+1)+'.jpg';viewer.querySelector('.media-viewer-prev').disabled=items.length<2;viewer.querySelector('.media-viewer-next').disabled=items.length<2};
+ const close=()=>{viewer.classList.add('hidden');document.body.classList.remove('media-viewer-open');image.removeAttribute('src');if(lastFocus?.isConnected)lastFocus.focus()};
+ const open=(target)=>{items=[...$('#messageList').querySelectorAll('[data-viewer-image]')].map(el=>({src:el.currentSrc||el.src,alt:el.alt}));index=items.findIndex(x=>x.src===target.currentSrc||x.src===target.src);if(index<0)return;lastFocus=target;paint();viewer.classList.remove('hidden');document.body.classList.add('media-viewer-open');viewer.querySelector('.media-viewer-close').focus()};
+ viewer.querySelector('.media-viewer-close').onclick=close;
+ viewer.querySelector('.media-viewer-prev').onclick=()=>{index=(index-1+items.length)%items.length;paint()};
+ viewer.querySelector('.media-viewer-next').onclick=()=>{index=(index+1)%items.length;paint()};
+ viewer.addEventListener('click',e=>{if(e.target===viewer)close()});
+ document.addEventListener('keydown',e=>{if(viewer.classList.contains('hidden'))return;if(e.key==='Escape')close();if(e.key==='ArrowLeft'){index=(index+1)%items.length;paint()}if(e.key==='ArrowRight'){index=(index-1+items.length)%items.length;paint()}});
+ $('#messageList').addEventListener('click',e=>{const target=e.target.closest('[data-viewer-image]');if(target)open(target)});
+ $('#messageList').addEventListener('keydown',e=>{const target=e.target.closest('[data-viewer-image]');if(target&&(e.key==='Enter'||e.key===' ')){e.preventDefault();open(target)}});
+}
 function setup(){
+ initMediaViewer();
  initVoiceRecorder();
  $('#chatBackButton').onclick=()=>{location.href='inbox.html'};
  $('#sendButton').onclick=()=>sendMessage($('#messageInput').value);
