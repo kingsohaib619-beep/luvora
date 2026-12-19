@@ -213,7 +213,9 @@ body:has(#profilePage)>.top,body:has(#profilePage)>footer{display:none!important
  font:700 12px "Plus Jakarta Sans","Tajawal",sans-serif;cursor:pointer;
 }
 .profile-cover-change svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-#profilePage .profile-cover-change{display:inline-flex!important}
+#profilePage .profile-cover-change:not(.profile-cover-change-in-form){display:none!important}
+#profilePage .profile-cover-change-in-form{position:relative!important;inset:auto!important;z-index:1!important;display:inline-flex!important;width:max-content!important;max-width:100%!important;margin-top:10px!important;min-height:40px!important;padding:0 16px!important;color:#754c70!important;background:linear-gradient(135deg,#fff8fd,#f4e6fa)!important;border:1px solid rgba(196,151,204,.55)!important;box-shadow:0 5px 16px rgba(145,93,157,.12)!important;backdrop-filter:blur(12px)!important;-webkit-backdrop-filter:blur(12px)!important}
+#profilePage .profile-cover-change-in-form svg{stroke:currentColor!important}
 #publicProfileCard .profile-cover-change{display:none!important}
 #profilePage .profile-music-player{inset-inline-start:16px!important;inset-inline-end:auto!important}
 .luv-post-viewer{
