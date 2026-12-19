@@ -53,12 +53,14 @@ function reportProfile(db,username){
 }
 function addProfileCoverChangeButton(isOwn){
  const cover=document.querySelector(isOwn?'#profileCover':'#publicCover');
- if(!cover)return;
- cover.querySelector('.profile-cover-change')?.remove();
- if(!isOwn)return;
- const button=document.createElement('button');button.type='button';button.className='profile-cover-change';button.setAttribute('aria-label','تغيير صورة الغلاف');
+ const coverField=document.querySelector('#profileCoverFile')?.closest('label');
+ cover?.querySelector('.profile-cover-change')?.remove();
+ coverField?.querySelector('.profile-cover-change')?.remove();
+ if(!isOwn||!coverField)return;
+ const button=document.createElement('button');button.type='button';button.className='profile-cover-change profile-cover-change-in-form';button.setAttribute('aria-label','تغيير صورة الغلاف');
  button.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5h-4L8 7H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3.5"/></svg><span>تغيير الغلاف</span>';
- button.addEventListener('click',()=>document.querySelector('#profileCoverFile')?.click());cover.append(button);
+ button.addEventListener('click',()=>document.querySelector('#profileCoverFile')?.click());
+ coverField.append(button);
 }
 function makeProfileAction(label,className,onClick){
  const b=document.createElement('button');b.type='button';b.className='luv-profile-action '+(className||'');b.textContent=label;b.addEventListener('click',onClick);return b;
