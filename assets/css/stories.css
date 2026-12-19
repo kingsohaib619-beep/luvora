@@ -1,0 +1,60 @@
+/* Luvora Stories — compact horizontal strip, matching the dark rose/purple identity. */
+.luv-stories{width:min(100% - 32px,680px);margin:0 auto 22px;padding:14px 14px 12px;border:1px solid var(--line);border-radius:19px;background:linear-gradient(145deg,var(--panel),color-mix(in srgb,var(--panel) 92%,#a34b87 8%));direction:rtl;overflow:hidden}
+.luv-stories-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 2px 12px}
+.luv-stories-head strong{font-size:15px;color:var(--text)}
+.luv-stories-head span{font-size:11px;color:var(--muted)}
+.luv-stories-list{display:flex;align-items:flex-start;gap:13px;overflow-x:auto;overscroll-behavior-x:contain;padding:2px 1px 7px;scrollbar-width:none}
+.luv-stories-list::-webkit-scrollbar{display:none}
+.luv-story-chip{width:68px;flex:0 0 68px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:0;border:0;background:transparent;color:var(--muted);cursor:pointer;min-width:0}
+.luv-story-ring{width:62px;height:62px;display:grid;place-items:center;position:relative;padding:3px;border-radius:50%;background:linear-gradient(135deg,#b54ce2,#e58ab3,#7845bf);box-shadow:0 4px 15px #0003}
+.luv-story-chip.no-stories .luv-story-ring{background:#514452}
+.luv-story-ring img{width:100%;height:100%;object-fit:cover;border:3px solid var(--panel);border-radius:50%;background:#29212e}
+.luv-story-ring i{position:absolute;right:-2px;bottom:-1px;width:22px;height:22px;display:grid;place-items:center;border:2px solid var(--panel);border-radius:50%;background:#bd55d8;color:white;font:700 18px/1 Arial;font-style:normal}
+.luv-story-chip-name{display:block;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;font:600 11px Tajawal,sans-serif}
+.luv-story-add{border:0;background:transparent;color:var(--pink);font:700 12px Tajawal;cursor:pointer}
+.luv-story-empty{margin:8px 0;color:var(--muted);font-size:12px;text-align:center}
+.luv-story-login{border:1px solid var(--line);border-radius:12px;padding:9px 14px;background:#ffffff09;color:var(--pink);font:700 12px Tajawal;cursor:pointer}
+.luv-story-compose,.luv-story-viewer{padding:0;border:1px solid #ffffff20;border-radius:22px;background:#1b1621;color:#f8f2f6;box-shadow:0 24px 80px #0009;max-width:calc(100vw - 28px)}
+.luv-story-compose{width:min(440px,calc(100vw - 28px))}
+.luv-story-compose::backdrop,.luv-story-viewer::backdrop{background:#09070dcc;backdrop-filter:blur(8px)}
+.luv-story-compose form{display:grid;gap:15px;padding:22px;direction:rtl}
+.luv-story-compose-head{display:flex;justify-content:space-between;align-items:center}
+.luv-story-compose-head h3{margin:5px 0 0;font-size:21px}
+#luvStoryComposeClose{width:36px;height:36px;padding:0;font-size:22px}
+.luv-story-file-label{display:grid;place-items:center;gap:8px;min-height:100px;border:1px dashed #d78ca866;border-radius:16px;background:#d78ca80c;color:#edb8d0;font-weight:700;cursor:pointer}
+.luv-story-file-label input{width:1px;height:1px;opacity:0;position:absolute}
+.luv-story-file-name,.luv-story-compose-note,.luv-story-compose-status{margin:0;color:var(--muted);font-size:12px}
+.luv-story-caption-label{display:grid;gap:7px;font-size:13px;font-weight:700}
+#luvStoryCaption{width:100%;resize:vertical;border:1px solid var(--line);border-radius:13px;padding:12px;background:#100d15;color:var(--text);font:14px Tajawal;outline:none}
+#luvStoryCaption:focus{border-color:#c66ca5}
+.luv-story-submit{height:46px;border:0;border-radius:13px;background:linear-gradient(110deg,#b84fca,#d78ca8);color:#210f22;font:800 14px Tajawal;cursor:pointer}
+.luv-story-submit:disabled{opacity:.6;cursor:wait}
+.luv-story-viewer{width:min(440px,100vw);height:min(820px,100dvh);max-width:100vw;max-height:100dvh;border-radius:20px;overflow:hidden}
+.luv-story-viewer[open]{display:flex;align-items:stretch;justify-content:center}
+.luv-story-viewer-shell{width:100%;height:100%;min-height:0;display:flex;flex-direction:column;background:radial-gradient(ellipse at 50% 0%,#4c2948,#17131d 60%);position:relative;overflow:hidden}
+.luv-story-progress{display:flex;gap:4px;padding:12px 12px 4px;z-index:3}
+.luv-story-progress>span{height:3px;flex:1;overflow:hidden;border-radius:5px;background:#ffffff48}
+.luv-story-progress>span.done{background:#fff}
+.luv-story-progress>span i{display:block;width:0;height:100%;background:#fff}
+.luv-story-progress>span i.run{animation:luvStoryProgress linear forwards}
+@keyframes luvStoryProgress{to{width:100%}}
+.luv-story-viewer-head{display:flex;align-items:center;justify-content:space-between;padding:9px 14px;z-index:3}
+.luv-story-viewer-user{display:flex;align-items:center;gap:9px;min-width:0}
+.luv-story-viewer-user img{width:37px;height:37px;object-fit:cover;border-radius:50%;border:2px solid #d78ca8}
+.luv-story-viewer-user span{display:grid;gap:1px}
+.luv-story-viewer-user b{font-size:13px}
+.luv-story-viewer-user small{font-size:10px;color:#c9b6c7;direction:ltr;text-align:right}
+.luv-story-verified{display:grid;place-items:center;width:16px;height:16px;border-radius:50%;background:#58a9ef;color:white;font:800 10px Arial;font-style:normal}
+.luv-story-close{width:35px;height:35px;border:0;border-radius:50%;background:#ffffff18;color:white;font-size:24px;cursor:pointer}
+.luv-story-stage{position:relative;flex:1;min-height:0;display:grid;place-items:center;overflow:hidden}
+.luv-story-media{width:100%;height:100%;display:grid;place-items:center}
+.luv-story-media img,.luv-story-media video{width:100%;height:100%;max-height:100%;object-fit:contain}
+.luv-story-loading{color:#ead5e1;font-size:13px}
+.luv-story-prev,.luv-story-next{position:absolute;top:0;bottom:0;width:35%;z-index:2;border:0;background:transparent;cursor:pointer}
+.luv-story-prev{right:0}.luv-story-next{left:0}
+.luv-story-caption{position:absolute;right:18px;left:18px;bottom:18px;padding:12px 14px;border-radius:13px;background:#100d15a8;color:white;text-align:center;font-size:14px;z-index:2;text-shadow:0 1px 3px #000}
+.luv-story-viewer-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px 17px;min-height:58px;color:#e6c5d5;font-size:12px;z-index:3}
+.luv-story-heart{width:42px;height:42px;border:1px solid #d78ca866;border-radius:50%;background:#d78ca81a;color:#f1a5c5;font-size:23px;cursor:pointer}
+.luv-story-heart.sent{background:#d78ca8;color:#241521}
+@media(min-width:700px){.luv-story-viewer{height:min(820px,92dvh);border-radius:22px}}
+@media(max-width:480px){.luv-stories{padding:12px 11px}.luv-story-chip{width:62px;flex-basis:62px}.luv-story-ring{width:58px;height:58px}.luv-story-viewer{border-radius:0;width:100vw;height:100dvh;border:0}.luv-story-viewer-shell{border-radius:0}}
