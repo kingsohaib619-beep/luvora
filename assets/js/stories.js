@@ -67,9 +67,10 @@
  function storyGroups(rows,profiles){
   const map=new Map(profiles.map(p=>[p.id,p]));
   const byUser=new Map();
+  profiles.forEach(p=>{if(!byUser.has(p.id))byUser.set(p.id,{user:p,stories:[]})});
   rows.forEach(s=>{const p=map.get(s.user_id);if(!p)return;if(!byUser.has(s.user_id))byUser.set(s.user_id,{user:p,stories:[]});byUser.get(s.user_id).stories.push(s)});
   groups=[...byUser.values()].map(g=>({...g,stories:g.stories.sort((a,b)=>new Date(a.created_at)-new Date(b.created_at))}));
-  groups.sort((a,b)=>{if(a.user.id===user.id)return -1;if(b.user.id===user.id)return 1;return new Date(b.stories.at(-1).created_at)-new Date(a.stories.at(-1).created_at)});
+  groups.sort((a,b)=>{if(a.user.id===user.id)return -1;if(b.user.id===user.id)return 1;if(!!a.stories.length!==!!b.stories.length)return a.stories.length?-1:1;if(!a.stories.length)return 0;return new Date(b.stories.at(-1).created_at)-new Date(a.stories.at(-1).created_at)});
   const own=groups.find(g=>g.user.id===user.id);
   if(!own)groups.unshift({user:profile||{id:user.id,username:'me'},stories:[]});
  }
@@ -97,7 +98,8 @@
   profile=own||{id:user.id,username:'me'};
   if(error){host.innerHTML='<p class="luv-story-empty">تعذر تحميل القصص حالياً.</p>';console.error('Luvora stories load failed:',error);return}
   const rows=Array.isArray(stories)?stories:[];
-  const ids=[...new Set([user.id,...rows.map(s=>s.user_id)])];
+  const {data:followRows}=await db.from('follows').select('following_id').eq('follower_id',user.id).eq('status','accepted');
+  const ids=[...new Set([user.id,...rows.map(s=>s.user_id),...(followRows||[]).map(f=>f.following_id)])];
   let people=[];
   if(ids.length){const {data,error:profileError}=await db.from('public_profiles').select('id,username,display_name,avatar_url,verified,is_admin,is_private').in('id',ids);if(!profileError)people=Array.isArray(data)?data:[]}
   if(!people.some(p=>p.id===user.id))people.push({...profile,...{is_admin:false}});
