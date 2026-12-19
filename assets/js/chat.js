@@ -99,11 +99,11 @@ async function renderMessageRows(rows,{preserveScroll=false,scrollToBottom=false
  const fragment=document.createDocumentFragment();
  let previousDay='';
  for(const m of rows){
-  const messageDate=new Date(m.created_at),dayKey=messageDate.toLocaleDateString('en-CA');
+  const messageDate=new Date(m.created_at),dayKey=[messageDate.getFullYear(),String(messageDate.getMonth()+1).padStart(2,'0'),String(messageDate.getDate()).padStart(2,'0')].join('-');
   if(dayKey!==previousDay){
    const dayChip=document.createElement('div');dayChip.className='chat-day-divider';
    const today=new Date(),yesterday=new Date();yesterday.setDate(today.getDate()-1);
-   const labelText=dayKey===today.toLocaleDateString('en-CA')?'اليوم':dayKey===yesterday.toLocaleDateString('en-CA')?'أمس':messageDate.toLocaleDateString('ar',{day:'numeric',month:'long',year:'numeric'});
+   const keyOf=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');const labelText=dayKey===keyOf(today)?'اليوم':dayKey===keyOf(yesterday)?'أمس':messageDate.toLocaleDateString('ar',{day:'numeric',month:'long',year:'numeric'});
    dayChip.textContent=labelText;fragment.append(dayChip);previousDay=dayKey;
   }
   const mine=m.sender_id===me.id,sender=mine?myProfile:otherProfile,row=document.createElement('div');
