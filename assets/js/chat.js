@@ -6,7 +6,7 @@ let typingTimer=null, typingStopTimer=null, typingActive=false, otherOnline=fals
 const reactionChoices=['❤️','😂','😔','🤨','😍','😡'];
 const extraReactionChoices=['👍','👎','🥰','😘','😭','😢','😆','🤣','😊','😉','😎','🤔','🙄','😮','😱','🥳','👏','🙏','💯','🔥','✨','💔','🤍','💜','💖','🫶','🌹','🎉'];
 let reactionPressTimer=null;
-function presenceLabel(){const el=$('#activeUsername');if(!el||!activeProfile)return;el.textContent=otherOnline?'● متصل الآن':(lastSeenValue?'آخر ظهور '+new Date(lastSeenValue).toLocaleString('ar',{dateStyle:'short',timeStyle:'short'}):'غير متصل');el.classList.toggle('online-status',otherOnline)}
+function presenceLabel(){const el=$('#activeStatusText'),wrap=$('#activeStatus');if(!el||!activeProfile)return;el.textContent=otherOnline?'متصل الآن':(lastSeenValue?'آخر ظهور '+new Date(lastSeenValue).toLocaleString('ar',{dateStyle:'short',timeStyle:'short'}):'غير متصل');wrap?.classList.toggle('is-online',otherOnline)}
 async function updateLastSeen(){if(db&&me)await db.from('luvora_user_presence').upsert({user_id:me.id,last_seen_at:new Date().toISOString()},{onConflict:'user_id'})}
 function startPresence(){updateLastSeen();setInterval(()=>{updateLastSeen();if(active)loadLastSeen()},30000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){updateLastSeen();if(active)loadLastSeen()}})}
 async function loadLastSeen(){if(!active)return;const {data}=await db.from('luvora_user_presence').select('last_seen_at').eq('user_id',active).maybeSingle();lastSeenValue=data?.last_seen_at||null;otherOnline=!!lastSeenValue&&Date.now()-new Date(lastSeenValue).getTime()<5*60*1000;presenceLabel()}
