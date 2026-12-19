@@ -263,3 +263,9 @@ body:has(#profilePage)>.top,body:has(#profilePage)>footer{display:none!important
  #luvPostsGrid{gap:7px!important}
 }
 @media(prefers-reduced-motion:reduce){#luvPostsGrid .luv-post-tile img{transition:none!important}}
+
+
+/* Keep profile customization accessible from the own-profile More menu only. */
+#profilePage .profile-edit-trigger{display:none!important}
+#profilePage .luv-profile-more-item{display:flex;align-items:center;gap:10px;width:100%;text-align:start}
+#profilePage .luv-profile-more-item svg{width:19px;height:19px;flex:0 0 19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
