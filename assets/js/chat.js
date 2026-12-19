@@ -3,6 +3,7 @@ const $=s=>document.querySelector(s),cfg=window.LUVORA_CONFIG||{};
 const db=cfg.SUPABASE_URL&&cfg.SUPABASE_ANON_KEY?window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY):null;
 let me=null,meProfile=null,active=null,activeProfile=null,replyTo=null,recorder=null,recordChunks=[],channel=null,allProfiles=new Map(),busy=false,refreshTimer=null,renderVersion=0;const signedUrlCache=new Map();
 let typingTimer=null, typingStopTimer=null, typingActive=false, otherOnline=false, lastSeenValue=null;
+let pendingAttachment=null,pendingAttachmentUrl=null;
 const reactionChoices=['❤️','😂','😔','🤨','😍','😡'];
 const extraReactionChoices=['👍','👎','🥰','😘','😭','😢','😆','🤣','😊','😉','😎','🤔','🙄','😮','😱','🥳','👏','🙏','💯','🔥','✨','💔','🤍','💜','💖','🫶','🌹','🎉'];
 let reactionPressTimer=null;
@@ -156,6 +157,25 @@ async function renderMessageRows(rows,{preserveScroll=false,scrollToBottom=false
  });
  list.querySelectorAll('[data-delete]').forEach(b=>b.onclick=async()=>{if(!confirm('هل تريد حذف هذه الرسالة؟'))return;const {error}=await db.rpc('luvora_delete_message',{p_message_id:b.dataset.delete});if(error)status(error.message);else{signedUrlCache.clear();await loadMessages()}});
 }
+function clearPendingAttachment(){
+ if(pendingAttachmentUrl){URL.revokeObjectURL(pendingAttachmentUrl);pendingAttachmentUrl=null}
+ pendingAttachment=null;
+ const preview=$('#attachmentPreview');if(preview){preview.classList.add('hidden');preview.innerHTML=''}
+}
+function setPendingAttachment(file){
+ if(!file)return;
+ if(file.size>50*1024*1024){status('الحد الأقصى للمرفق 50 ميغابايت.');return}
+ clearPendingAttachment();pendingAttachment=file;
+ const preview=$('#attachmentPreview');if(!preview)return;
+ pendingAttachmentUrl=URL.createObjectURL(file);
+ const isImage=file.type.startsWith('image/'),isVideo=file.type.startsWith('video/')||/\\.(mp4|mov|qt|m4v|webm|mkv|avi|3gp|3g2|mpeg|mpg|ogv|ogg|ts|mts|m2ts|wmv|flv|asf|dv|vob)$/i.test(file.name),isAudio=file.type.startsWith('audio/');
+ const visual=isImage?'<img class="attachment-preview-thumb" src="'+esc(pendingAttachmentUrl)+'" alt="معاينة الصورة">':isVideo?'<video class="attachment-preview-thumb" src="'+esc(pendingAttachmentUrl)+'" muted playsinline preload="metadata"></video>':isAudio?'<span class="attachment-preview-icon">♫</span>':'<span class="attachment-preview-icon">📄</span>';
+ const size=file.size<1024*1024?(file.size/1024).toFixed(0)+' KB':(file.size/1024/1024).toFixed(1)+' MB';
+ preview.innerHTML='<div class="attachment-preview-media">'+visual+'</div><div class="attachment-preview-info"><strong>'+esc(file.name||'مرفق')+'</strong><small>'+esc(size)+' · '+esc(file.type||'ملف')+'</small></div><button class="attachment-preview-cancel" type="button" aria-label="إلغاء المرفق">×</button><button class="attachment-preview-send" type="button">إرسال</button>';
+ preview.classList.remove('hidden');
+ preview.querySelector('.attachment-preview-cancel').onclick=clearPendingAttachment;
+ preview.querySelector('.attachment-preview-send').onclick=()=>sendMessage($('#messageInput').value,pendingAttachment);
+}
 async function sendMessage(body,file=null){
  if(!active||busy)return;body=body.trim();if(!body&&!file)return;
  busy=true;$('#sendButton').disabled=true;status('جارٍ الإرسال...');
@@ -179,7 +199,7 @@ async function sendMessage(body,file=null){
   }
   const payload={sender_id:me.id,recipient_id:active,body:body||null,media_path,media_type,media_name,reply_to_id:replyTo?.id||null};
   const {error}=await db.from('direct_messages').insert(payload);if(error)throw error;
-  $('#messageInput').value='';typingActive=false;sendTyping(false);$('#messageInput').style.height='44px';replyTo=null;$('#replyBar').classList.add('hidden');await loadMessages();await loadConversations();status('');return true;
+  $('#messageInput').value='';typingActive=false;sendTyping(false);$('#messageInput').style.height='44px';replyTo=null;$('#replyBar').classList.add('hidden');if(file&&file===pendingAttachment)clearPendingAttachment();await loadMessages();await loadConversations();status('');return true;
  }catch(e){status('تعذر الإرسال: '+(e.message||'حدث خطأ'));return false}finally{busy=false;$('#sendButton').disabled=false}
 }
 
@@ -274,15 +294,16 @@ function initVideoViewer(){
  $('#messageList').addEventListener('click',e=>{const button=e.target.closest('.chat-video-open');if(button){const card=button.closest('[data-video-card]');if(card)open(card)}});
 }
 function setup(){
+ if(!$('#attachmentPreview'))$('.composer').insertAdjacentHTML('beforebegin','<div id="attachmentPreview" class="attachment-preview hidden" aria-live="polite"></div>');
  initMediaViewer();
  initVideoViewer();
  initVoiceRecorder();
  $('#chatBackButton').onclick=()=>{location.href='inbox.html'};
- $('#sendButton').onclick=()=>sendMessage($('#messageInput').value);
+ $('#sendButton').onclick=()=>sendMessage($('#messageInput').value,pendingAttachment);
  $('#messageInput').addEventListener('input',e=>{if(!typingActive){typingActive=true;sendTyping(true)}clearTimeout(typingStopTimer);typingStopTimer=setTimeout(()=>{typingActive=false;sendTyping(false)},1400);e.target.style.height='44px';e.target.style.height=Math.min(e.target.scrollHeight,120)+'px'});
- $('#messageInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage($('#messageInput').value)}});
- $('#attachmentInput').onchange=async e=>{const f=e.target.files?.[0];if(f)await sendMessage('',f);e.target.value=''};
- $('#cameraInput').onchange=async e=>{const f=e.target.files?.[0];if(f)await sendMessage('',f);e.target.value=''};
+ $('#messageInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage($('#messageInput').value,pendingAttachment)}});
+ $('#attachmentInput').onchange=e=>{const f=e.target.files?.[0];if(f)setPendingAttachment(f);e.target.value=''};
+ $('#cameraInput').onchange=e=>{const f=e.target.files?.[0];if(f)setPendingAttachment(f);e.target.value=''};
  $('#peopleSearch').oninput=e=>searchPeople(e.target.value);
  $('#messageList').addEventListener('scroll',()=>{if($('#messageList').scrollTop<70)loadOlderMessages()});
  $('#cancelReply').onclick=()=>{replyTo=null;$('#replyBar').classList.add('hidden')};
