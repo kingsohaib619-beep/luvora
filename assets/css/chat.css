@@ -337,3 +337,60 @@ body.chat-page #activeProfileLink .chat-verified-mark{margin-inline-start:1px!im
  body.chat-page #activeProfileLink #activeUsername{font-size:10px!important}
  body.chat-page #activeProfileLink .conversation-presence{font-size:10px!important}
 }
+
+
+/* Messenger-style pastel composer refinement */
+body.chat-page .composer{
+ gap:9px!important;
+ padding:12px 15px 10px!important;
+ align-items:center!important;
+ background:rgba(255,255,255,.86)!important;
+ border-top:1px solid rgba(196,169,216,.28)!important;
+}
+body.chat-page .composer textarea{
+ min-height:44px!important;
+ border-radius:23px!important;
+ padding:11px 17px!important;
+ line-height:1.35!important;
+ background:rgba(250,247,255,.96)!important;
+ border:1px solid #e8ddf1!important;
+ box-shadow:0 2px 9px rgba(139,104,163,.06)!important;
+}
+body.chat-page .composer-tools{gap:5px!important;align-items:center!important}
+body.chat-page .composer .tool-btn{
+ width:39px!important;height:39px!important;flex:0 0 39px!important;
+ border-radius:50%!important;font-size:18px!important;
+ color:#9874b2!important;
+ background:linear-gradient(145deg,#fff 0%,#f3eafd 100%)!important;
+ border:1px solid #e8dcf2!important;
+ box-shadow:0 3px 9px rgba(139,104,163,.08)!important;
+ transition:transform .16s ease,box-shadow .16s ease!important;
+}
+body.chat-page .composer .tool-btn:active,
+body.chat-page .composer .send-btn:active{transform:scale(.93)!important}
+body.chat-page .composer .send-btn{
+ width:43px!important;height:43px!important;flex:0 0 43px!important;
+ border-radius:50%!important;font-size:20px!important;
+ background:linear-gradient(145deg,#dca4d0,#a98be0)!important;
+ box-shadow:0 5px 14px rgba(166,122,198,.24)!important;
+}
+body.chat-page .composer .record-btn.recording{
+ color:#fff!important;background:linear-gradient(145deg,#fa7896,#df4774)!important;
+ border-color:#f7a4ba!important;animation:recordPulse 1s infinite!important;
+}
+body.chat-page .composer .camera-btn{font-size:17px!important}
+body.chat-page .composer .tool-btn:focus-visible,
+body.chat-page .composer .send-btn:focus-visible,
+body.chat-page .composer textarea:focus-visible{
+ outline:3px solid rgba(169,139,224,.35)!important;outline-offset:2px!important;
+}
+@media(max-width:760px){
+ body.chat-page .composer{
+  gap:6px!important;
+  padding:9px max(10px,env(safe-area-inset-right)) calc(9px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))!important;
+ }
+ body.chat-page .composer-tools{gap:3px!important}
+ body.chat-page .composer .tool-btn{width:35px!important;height:37px!important;flex-basis:35px!important}
+ body.chat-page .composer .send-btn{width:40px!important;height:40px!important;flex-basis:40px!important}
+ body.chat-page .composer textarea{height:44px!important;min-height:44px!important;padding:11px 13px!important}
+}
