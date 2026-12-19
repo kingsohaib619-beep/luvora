@@ -78,7 +78,7 @@
  }
  function observeStories(){
   const host=$('#luvStoriesList');if(!host)return;
-  new MutationObserver(()=>renderBubbles()).observe(host,{childList:true,subtree:true});
+  new MutationObserver(()=>renderBubbles()).observe(host,{childList:true,subtree:false});
   renderBubbles();
  }
  async function init(){
