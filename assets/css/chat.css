@@ -441,3 +441,19 @@ body.chat-page #messageList .reaction-picker .reaction-option:active{transform:s
  body.chat-page #messageList .message-actions{opacity:0!important;transition:opacity .15s ease!important}
  body.chat-page #messageList .message-row:hover .message-actions,body.chat-page #messageList .message-row:focus-within .message-actions{opacity:1!important}
 }
+
+
+/* Delivery/read indicators in the message metadata */
+body.chat-page #messageList .message-delivery{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ min-width:14px!important;margin-inline-start:-3px!important;
+ color:#a58eaf!important;font-size:11px!important;font-weight:800!important;
+ letter-spacing:-3px!important;line-height:1!important;direction:ltr!important;
+}
+body.chat-page #messageList .message-delivery.is-read{
+ color:#8f70c8!important;text-shadow:0 1px 7px rgba(169,139,224,.24)!important;
+}
+body.chat-page #messageList .message-row.mine .message-meta{gap:8px!important}
+@media(max-width:760px){
+ body.chat-page #messageList .message-delivery{font-size:11px!important}
+}
