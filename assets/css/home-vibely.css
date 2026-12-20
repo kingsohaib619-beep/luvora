@@ -87,7 +87,7 @@ body:has(.vibely-home-hero)>.user-search-row:has(#userSearchForm.vibely-search-o
 body:has(.vibely-home-hero) .luv-mobile-bottom-nav{display:none!important}
 .vibely-notice-dot{display:none!important}
 
-/* Notes need a real top inset because horizontal scrollers clip vertical overflow. */
+/* Story strip layout without the removed notes feature. */
 .luv-stories{overflow:visible!important}
-.luv-stories-list{box-sizing:border-box!important;padding-top:44px!important;margin-top:-42px!important;overflow-x:auto!important;overflow-y:hidden!important}
+.luv-stories-list{box-sizing:border-box!important;overflow-x:auto!important;overflow-y:hidden!important}
 .luv-story-chip{position:relative!important;margin-top:0!important;overflow:visible!important}
