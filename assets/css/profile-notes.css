@@ -121,3 +121,74 @@
   padding-top:44px!important;
   padding-inline:14px!important;
 }
+
+
+/* Luvora Notes marquee v2 — deterministic two-copy track for iOS Safari */
+.luv-note-bubble{
+  display:block!important;
+  width:90px!important;
+  max-width:90px!important;
+  min-width:48px!important;
+  padding:5px 8px!important;
+  overflow:hidden!important;
+  position:absolute!important;
+  isolation:isolate!important;
+  contain:paint!important;
+  clip-path:inset(0 round 999px)!important;
+}
+.luv-note-bubble > .luv-note-marquee{
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  gap:0!important;
+  width:max-content!important;
+  max-width:none!important;
+  min-width:0!important;
+  direction:ltr!important;
+  white-space:nowrap!important;
+  position:relative!important;
+  transform:translate3d(0,0,0);
+  -webkit-transform:translate3d(0,0,0);
+  will-change:transform;
+}
+.luv-note-bubble > .luv-note-marquee > .luv-note-marquee-item{
+  display:block!important;
+  flex:0 0 auto!important;
+  width:auto!important;
+  max-width:none!important;
+  padding:0 18px!important;
+  margin:0!important;
+  box-sizing:content-box!important;
+  white-space:nowrap!important;
+  direction:inherit!important;
+}
+.luv-note-bubble.is-scrolling > .luv-note-marquee{
+  animation:luvNoteMarqueeIOS var(--luv-note-dur,6s) linear infinite!important;
+  -webkit-animation:luvNoteMarqueeIOS var(--luv-note-dur,6s) linear infinite!important;
+}
+@keyframes luvNoteMarqueeIOS{
+  0%{transform:translate3d(-50%,0,0)}
+  100%{transform:translate3d(0,0,0)}
+}
+@-webkit-keyframes luvNoteMarqueeIOS{
+  0%{-webkit-transform:translate3d(-50%,0,0)}
+  100%{-webkit-transform:translate3d(0,0,0)}
+}
+.luv-note-bubble:not(.is-scrolling) > .luv-note-marquee{
+  display:block!important;
+  width:100%!important;
+  overflow:hidden!important;
+  text-align:center!important;
+}
+.luv-note-bubble:not(.is-scrolling) > .luv-note-marquee > .luv-note-marquee-item{
+  display:block!important;
+  width:100%!important;
+  padding:0!important;
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+}
+.luv-note-bubble:not(.is-scrolling) > .luv-note-marquee > .luv-note-marquee-item:nth-child(2){display:none!important}
+@media(prefers-reduced-motion:reduce){
+  .luv-note-bubble.is-scrolling > .luv-note-marquee{animation:none!important;-webkit-animation:none!important;transform:none!important}
+}
