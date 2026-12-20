@@ -38,7 +38,7 @@
    const isArabic=/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/.test(noteText);
    b.dir=isArabic?'rtl':'ltr';
    const track=document.createElement('span');track.className='luv-note-marquee';
-   const first=document.createElement('span'),second=document.createElement('span');first.className='luv-note-marquee-item';second.className='luv-note-marquee-item';first.textContent=noteText;second.textContent=noteText;track.append(first,second);b.append(track);
+   const first=document.createElement('span'),second=document.createElement('span');first.className='luv-note-marquee-item';second.className='luv-note-marquee-item';first.textContent=noteText;second.textContent=noteText;first.dir=b.dir;second.dir=b.dir;track.append(first,second);b.append(track);
    b.classList.add('is-scrolling');b.style.setProperty('--luv-note-duration',Math.max(5,Math.min(14,noteText.length*.42))+'s');
    b.onclick=e=>{e.stopPropagation();if(own)openEditor();else openViewer(id,note)};
    chip.append(b);
