@@ -39,7 +39,7 @@
    if(visitError)console.warn('Profile visit could not be recorded:',visitError.message);
    return;
   }
-  const settings=$('#luvMenuSettingsLink');
+  const settings=$('#luvMenuVisitorsLink');
   if(!settings)return;
   let panel=null,loaded=false,opening=false;
   settings.setAttribute('aria-expanded','false');
