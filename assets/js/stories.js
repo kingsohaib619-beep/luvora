@@ -91,15 +91,15 @@
   const {data:{user:u},error:authError}=await db.auth.getUser();
   if(authError||!u){host.innerHTML='<button type="button" class="luv-story-login" id="luvStoryLogin">سجّل الدخول لمشاهدة القصص</button>';$('#luvStoryLogin')?.addEventListener('click',()=>$('#accountBtn')?.click());return}
   user=u;
-  const [{data:own},{data:stories,error}] = await Promise.all([
+  const [ownResult,storiesResult,followResult]=await Promise.all([
    db.from('profiles').select('id,username,display_name,avatar_url,gender,verified,is_private').eq('id',user.id).maybeSingle(),
-   db.from('stories').select('id,user_id,media_path,media_type,caption,music_source,music_path,music_preview_url,music_title,music_artist,music_artwork_url,music_start_seconds,created_at,expires_at').gt('expires_at',new Date().toISOString()).order('created_at',{ascending:true})
+   db.from('stories').select('id,user_id,media_path,media_type,caption,music_source,music_path,music_preview_url,music_title,music_artist,music_artwork_url,music_start_seconds,created_at,expires_at').gt('expires_at',new Date().toISOString()).order('created_at',{ascending:false}).limit(200),
+   db.from('follows').select('following_id').eq('follower_id',user.id).eq('status','accepted')
   ]);
-  profile=own||{id:user.id,username:'me'};
-  if(error){host.innerHTML='<p class="luv-story-empty">تعذر تحميل القصص حالياً.</p>';console.error('Luvora stories load failed:',error);return}
-  const rows=Array.isArray(stories)?stories:[];
-  const {data:followRows}=await db.from('follows').select('following_id').eq('follower_id',user.id).eq('status','accepted');
-  const ids=[...new Set([user.id,...rows.map(s=>s.user_id),...(followRows||[]).map(f=>f.following_id)])];
+  profile=ownResult.data||{id:user.id,username:'me'};
+  if(storiesResult.error){host.innerHTML='<p class="luv-story-empty">تعذر تحميل القصص حالياً.</p>';console.error('Luvora stories load failed:',storiesResult.error);return}
+  const rows=Array.isArray(storiesResult.data)?storiesResult.data:[];
+  const ids=[...new Set([user.id,...rows.map(s=>s.user_id),...(followResult.data||[]).map(f=>f.following_id)])];
   let people=[];
   if(ids.length){const {data,error:profileError}=await db.from('public_profiles').select('id,username,display_name,avatar_url,verified,is_admin,is_private').in('id',ids);if(!profileError)people=Array.isArray(data)?data:[]}
   if(!people.some(p=>p.id===user.id))people.push({...profile,...{is_admin:false}});
