@@ -5,8 +5,8 @@ const ready=cfg.SUPABASE_URL?.startsWith('https://')&&cfg.SUPABASE_ANON_KEY&&!cf
 const db=ready&&window.supabase?window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY):null;
 let mode='login',pendingEmail='';
 const toast=m=>{const t=$('#toast');if(t){t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2800)}};
-const showAuth=()=>{if(!db){toast('إعداد الاتصال بقاعدة البيانات غير مكتمل.');return}$('#auth')?.classList.remove('hidden');$('#auth')?.scrollIntoView({behavior:'smooth',block:'start'})};
-$('#accountBtn')?.addEventListener('click',async()=>{if(!db){showAuth();return}const {data}=await db.auth.getUser();if(data.user)location.href='profile.html';else showAuth()});
+const showAuth=()=>{if(!db){location.href='login.html';return}$('#auth')?.classList.remove('hidden');$('#auth')?.scrollIntoView({behavior:'smooth',block:'start'})};
+$('#accountBtn')?.addEventListener('click',async()=>{if(!db){location.href='login.html';return}const {data}=await db.auth.getUser();if(data.user)location.href='profile.html';else location.href='login.html'});
 $('#luvMobileAccount')?.addEventListener('click',()=>$('#accountBtn')?.click());
 $('#closeAuth')?.addEventListener('click',()=>$('#auth')?.classList.add('hidden'));
 $('#toggleAuth')?.addEventListener('click',()=>{mode=mode==='login'?'signup':'login';$('#signupUsernameWrap')?.classList.toggle('hidden',mode!=='signup');$('#authTitle').textContent=mode==='login'?'حسابك في Luvora':'أنشئ حساب Luvora';$('#authSubmit').textContent=mode==='login'?'دخول':'إنشاء حساب';$('#toggleAuth').textContent=mode==='login'?'ليس لديك حساب؟ أنشئ حسابًا':'لديك حساب؟ سجّل الدخول';$('#resendConfirmation')?.classList.add('hidden')});
