@@ -1,20 +1,19 @@
-/* Luvora Notes — compact glass bubbles above story cards */
-.luv-story-chip{position:relative!important;padding-top:0!important;overflow:visible!important}
+/* Luvora Notes — visible glass bubbles inside the story scroller */
+.luv-story-chip{position:relative!important;margin-top:0!important;overflow:visible!important}
 .luv-story-ring{position:relative;z-index:1}
 .luv-note-bubble{
- position:absolute;z-index:6;top:-17px;left:50%;transform:translateX(-50%);
- display:block;box-sizing:border-box;width:fit-content;min-width:48px;
- max-width:min(74px,calc(100vw - 48px));height:27px;min-height:27px;
- padding:5px 10px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
+ position:absolute;z-index:5;top:-34px;left:50%;transform:translateX(-50%);
+ display:block;box-sizing:border-box;width:max-content;min-width:48px;max-width:90px;
+ height:27px;padding:5px 10px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
  overflow-wrap:normal;word-break:normal;text-align:center;direction:inherit;
  line-height:15px;border:1px solid rgba(255,255,255,.82);border-radius:999px;
- background:rgba(255,248,253,.78);backdrop-filter:blur(13px);-webkit-backdrop-filter:blur(13px);
- box-shadow:0 5px 15px rgba(93,61,91,.16);color:#59445d;
- font:600 11.5px/15px Tajawal,sans-serif;cursor:pointer;
+ background:rgba(255,255,255,.7);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+ box-shadow:0 5px 14px rgba(93,61,91,.16);color:#59445d;
+ font:600 11px/15px Tajawal,sans-serif;cursor:pointer;
 }
-.luv-note-bubble::after{content:"";position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:6px solid rgba(255,248,253,.88);filter:drop-shadow(0 2px 1px rgba(93,61,91,.08))}
-.luv-note-bubble.is-own.is-empty{width:27px;min-width:27px;max-width:27px;height:27px;min-height:27px;padding:5px 0;font-size:15px;line-height:15px}
-.luv-note-bubble.is-own.is-empty::after{bottom:-6px}
+.luv-note-bubble::before,.luv-note-bubble::after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.82);border:1px solid rgba(255,255,255,.75);box-shadow:0 2px 5px rgba(93,61,91,.10)}
+.luv-note-bubble::before{width:6px;height:6px;left:calc(50% - 2px);bottom:-8px}
+.luv-note-bubble::after{width:4px;height:4px;left:calc(50% + 5px);bottom:-14px}
 .luv-note-dialog{width:min(390px,calc(100vw - 30px));padding:0;border:1px solid rgba(255,255,255,.8);border-radius:25px;background:linear-gradient(145deg,#fff8fc,#f1e9ff);color:#49364f;box-shadow:0 24px 80px rgba(83,54,93,.25)}
 .luv-note-dialog::backdrop{background:rgba(54,39,62,.38);backdrop-filter:blur(9px)}
 .luv-note-dialog form{display:grid;gap:14px;padding:20px;direction:rtl}
