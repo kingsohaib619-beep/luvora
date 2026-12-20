@@ -37,8 +37,9 @@
    const noteText=note?((note.emoji||'')+' '+note.body):'＋';
    const isArabic=/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/.test(noteText);
    b.dir=isArabic?'rtl':'ltr';
-   const label=document.createElement('span');label.className='luv-note-marquee';label.textContent=noteText;b.append(label);
-   requestAnimationFrame(()=>{const overflow=label.scrollWidth-b.clientWidth;const freeSpace=b.clientWidth-label.scrollWidth;const distance=Math.max(18,overflow+2,freeSpace>0?Math.min(34,freeSpace):0);b.classList.add('is-scrolling');b.style.setProperty('--luv-note-distance',distance+'px');b.style.setProperty('--luv-note-duration',Math.max(3.5,Math.min(8,distance/10))+'s')});
+   const track=document.createElement('span');track.className='luv-note-marquee';
+   const first=document.createElement('span'),second=document.createElement('span');first.className='luv-note-marquee-item';second.className='luv-note-marquee-item';first.textContent=noteText;second.textContent=noteText;track.append(first,second);b.append(track);
+   b.classList.add('is-scrolling');b.style.setProperty('--luv-note-duration',Math.max(5,Math.min(14,noteText.length*.42))+'s');
    b.onclick=e=>{e.stopPropagation();if(own)openEditor();else openViewer(id,note)};
    chip.append(b);
   });
