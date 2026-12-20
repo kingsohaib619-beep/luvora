@@ -80,8 +80,44 @@
     <footer class="login-footer"><span>© 2026 Luvora</span><span data-ar="صُنعت لتبقى المشاعر قريبة." data-en="Made to keep feelings close.">صُنعت لتبقى المشاعر قريبة.</span></footer>
   </main>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="assets/js/config.js"></script>
-  <script src="assets/js/login.js?v=20261220-login1"></script>
+  <script>
+    (function () {
+      const status = document.getElementById('loginMessage');
+      function showLoadError() {
+        if (status) {
+          status.textContent = document.documentElement.lang === 'en'
+            ? 'The sign-in service could not load. Check your connection and refresh the page.'
+            : 'تعذر تحميل خدمة تسجيل الدخول. تحقق من الإنترنت ثم أعد تحديث الصفحة.';
+          status.className = 'login-message is-error';
+        }
+      }
+      function load(src) {
+        return new Promise((resolve, reject) => {
+          const script = document.createElement('script');
+          script.src = src;
+          script.onload = resolve;
+          script.onerror = () => reject(new Error('Failed to load ' + src));
+          document.head.appendChild(script);
+        });
+      }
+      (async function boot() {
+        try {
+          try {
+            await load('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2');
+          } catch (_) {
+            await load('https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js');
+          }
+          await load('assets/js/config.js?v=20261220-login2');
+          if (!window.supabase || typeof window.supabase.createClient !== 'function') {
+            throw new Error('Supabase SDK unavailable');
+          }
+          await load('assets/js/login.js?v=20261220-login2');
+        } catch (error) {
+          console.error('[Luvora login bootstrap]', error);
+          showLoadError();
+        }
+      })();
+    })();
+  </script>
 </body>
 </html>
