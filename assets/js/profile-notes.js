@@ -34,13 +34,12 @@
   const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const measure=()=>{
    if(!b.isConnected)return;
-   const textWidth=Math.max(0,first.scrollWidth-36);
-   const available=Math.max(0,b.clientWidth-22);
-   const shouldScroll=!reduced&&textWidth>available;
+   const oneCopyWidth=first.getBoundingClientRect().width;
+   const available=Math.max(0,b.clientWidth-16);
+   const shouldScroll=!reduced&&oneCopyWidth>available;
    b.classList.toggle('is-scrolling',shouldScroll);
    if(shouldScroll){
-    const oneCopyWidth=first.getBoundingClientRect().width;
-    b.style.setProperty('--luv-note-dur',Math.max(1,oneCopyWidth/30)+'s');
+    b.style.setProperty('--luv-note-dur',Math.max(3,oneCopyWidth/24)+'s');
    }else{
     b.style.removeProperty('--luv-note-dur');
    }
