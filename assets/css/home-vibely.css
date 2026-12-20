@@ -1,6 +1,6 @@
 /* VIBELY-INSPIRED HOME — Luvora */
 :root{--vibely-ink:#302536;--vibely-muted:#786b7a;--vibely-glass:rgba(255,255,255,.58);--vibely-border:rgba(255,255,255,.82);--vibely-shadow:0 16px 42px rgba(105,70,100,.13)}
-body:has(.vibely-home-hero){padding-top:12px!important;padding-bottom:120px!important}
+body:has(.vibely-home-hero){padding-top:12px!important;padding-bottom:calc(110px + env(safe-area-inset-bottom))!important}
 body:has(.vibely-home-hero)>.top{display:none!important}
 body:has(.vibely-home-hero)>.user-search-row{display:none!important}
 body:has(.vibely-home-hero)>.user-search-row:has(#userSearchForm.vibely-search-open){display:block!important;width:100%;padding:0 0 1px}
@@ -89,5 +89,5 @@ body:has(.vibely-home-hero) .luv-mobile-bottom-nav{display:none!important}
 
 /* Story strip layout without the removed notes feature. */
 .luv-stories{overflow:visible!important}
-.luv-stories-list{box-sizing:border-box!important;overflow-x:auto!important;overflow-y:hidden!important}
+.luv-stories-list{box-sizing:border-box!important;padding-top:44px!important;overflow-x:auto!important;overflow-y:hidden!important}
 .luv-story-chip{position:relative!important;margin-top:0!important;overflow:visible!important}
