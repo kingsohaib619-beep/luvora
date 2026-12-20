@@ -28,20 +28,47 @@
    document.body.append(viewer);viewer.querySelector('[data-close-viewer]').onclick=()=>viewer.close();
   }
  }
+ function measureNoteBubble(b){
+  const track=b.querySelector('.luv-note-marquee'),first=track?.querySelector('.luv-note-marquee-item');
+  if(!track||!first)return;
+  const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const measure=()=>{
+   if(!b.isConnected)return;
+   const textWidth=Math.max(0,first.scrollWidth-36);
+   const available=Math.max(0,b.clientWidth-22);
+   const shouldScroll=!reduced&&textWidth>available;
+   b.classList.toggle('is-scrolling',shouldScroll);
+   if(shouldScroll){
+    const oneCopyWidth=first.getBoundingClientRect().width;
+    b.style.setProperty('--luv-note-dur',Math.max(1,oneCopyWidth/30)+'s');
+   }else{
+    b.style.removeProperty('--luv-note-dur');
+   }
+  };
+  const afterFonts=()=>requestAnimationFrame(()=>requestAnimationFrame(measure));
+  if(document.fonts?.ready)document.fonts.ready.then(afterFonts).catch(afterFonts);else afterFonts();
+  if('ResizeObserver'in window){
+   const ro=new ResizeObserver(afterFonts);ro.observe(b);b._luvNoteResizeObserver=ro;
+  }
+ }
  function renderBubbles(){
   document.querySelectorAll('.luv-story-chip[data-story-user-id]').forEach(chip=>{
-   const id=chip.dataset.storyUserId,old=chip.querySelector('.luv-note-bubble');old?.remove();chip.style.setProperty('padding-top','0px','important');
+   const id=chip.dataset.storyUserId,old=chip.querySelector('.luv-note-bubble');
+   old?._luvNoteResizeObserver?.disconnect();old?.remove();chip.style.setProperty('padding-top','0px','important');
    const note=notes.get(id),own=id===me?.id;if(!note)return;
    const b=document.createElement('button');b.type='button';b.className='luv-note-bubble';
-   b.setAttribute('aria-label',note?'ملاحظة '+(profiles.get(id)?.display_name||profiles.get(id)?.username||'المستخدم'):(own?'إضافة ملاحظة':'ملاحظة'));
-   const noteText=note?((note.emoji||'')+' '+note.body):'＋';
-   const isArabic=/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/.test(noteText);
+   b.setAttribute('aria-label','ملاحظة '+(profiles.get(id)?.display_name||profiles.get(id)?.username||'المستخدم'));
+   const noteText=(note.emoji||'')+' '+note.body;
+   const isArabic=/[\\u0600-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF]/.test(noteText);
    b.dir=isArabic?'rtl':'ltr';
    const track=document.createElement('span');track.className='luv-note-marquee';
-   const first=document.createElement('span'),second=document.createElement('span');first.className='luv-note-marquee-item';second.className='luv-note-marquee-item';first.textContent=noteText;second.textContent=noteText;first.dir=b.dir;second.dir=b.dir;track.append(first,second);b.append(track);
-   b.classList.add('is-scrolling');b.style.setProperty('--luv-note-duration',Math.max(5,Math.min(14,noteText.length*.42))+'s');
+   for(let i=0;i<2;i++){
+    const item=document.createElement('span');item.className='luv-note-marquee-item';
+    item.textContent=noteText;item.dir=b.dir;track.append(item);
+   }
+   b.append(track);
    b.onclick=e=>{e.stopPropagation();if(own)openEditor();else openViewer(id,note)};
-   chip.append(b);
+   chip.append(b);measureNoteBubble(b);
   });
  }
  async function loadNotes(){
