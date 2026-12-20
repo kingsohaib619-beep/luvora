@@ -1,7 +1,7 @@
 (()=>{'use strict';
  const cfg=window.LUVORA_CONFIG||{};
  if(!window.supabase||!cfg.SUPABASE_URL||!cfg.SUPABASE_ANON_KEY)return;
- const db=window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY);
+ const db=(window.supabase&&cfg.SUPABASE_URL&&cfg.SUPABASE_ANON_KEY)?window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY):null;
  const $=s=>document.querySelector(s);
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const english=()=>{try{return localStorage.getItem('luvora-language')==='en'}catch{return false}};
@@ -27,6 +27,7 @@
  async function init(){
   // Bind immediately: do not wait for Supabase auth before making the Settings row responsive.
   if(location.pathname.endsWith('/profile.html')||location.pathname==='profile.html'){
+   if(!db)return;
    const {data:{user},error:authError}=await db.auth.getUser();
    if(authError||!user)return;
    const username=new URLSearchParams(location.search).get('username');
@@ -57,6 +58,7 @@
    if(show&&!loaded&&!opening){
     opening=true;
     panel.querySelector('#profileVisitorsList').innerHTML='<p class="profile-visitors-empty">جارٍ تحميل الزوار...</p>';
+    if(!db){panel.querySelector('#profileVisitorsList').innerHTML='<p class="profile-visitors-empty">تعذر الاتصال بالخدمة. أعد تحميل الصفحة.</p>';opening=false;return;}
     const {data:{user},error:authError}=await db.auth.getUser();
     if(authError||!user){
      panel.querySelector('#profileVisitorsList').innerHTML='<p class="profile-visitors-empty">يرجى تسجيل الدخول لعرض زوارك.</p>';
