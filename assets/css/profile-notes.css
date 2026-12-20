@@ -46,7 +46,7 @@
 @media(prefers-reduced-motion:no-preference){.luv-note-bubble{animation:luvNotePop .28s ease-out}@keyframes luvNotePop{from{opacity:0;transform:translate(-50%,5px) scale(.85)}to{opacity:1;transform:translate(-50%,0) scale(1)}}}
 
 /* Reliable iOS-friendly seamless marquee for story note bubbles. */
-.luv-note-bubble{display:block!important;width:90px!important;max-width:90px!important;min-width:48px!important;overflow:hidden!important;white-space:nowrap!important;text-overflow:clip!important}
+.luv-note-bubble{display:block!important;width:90px!important;max-width:90px!important;min-width:48px!important;overflow:visible!important;white-space:nowrap!important;text-overflow:clip!important}
 .luv-note-bubble .luv-note-marquee{
  display:flex!important;flex-direction:row!important;align-items:center!important;
  width:max-content!important;max-width:none!important;white-space:nowrap!important;
