@@ -11,9 +11,10 @@
  box-shadow:0 5px 14px rgba(93,61,91,.16);color:#59445d;
  font:600 11px/15px Tajawal,sans-serif;cursor:pointer;
 }
-.luv-note-bubble::before,.luv-note-bubble::after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.82);border:1px solid rgba(255,255,255,.75);box-shadow:0 2px 5px rgba(93,61,91,.10)}
-.luv-note-bubble::before{width:6px;height:6px;left:calc(50% - 2px);bottom:-8px}
-.luv-note-bubble::after{width:4px;height:4px;left:calc(50% + 5px);bottom:-14px}
+.luv-story-chip:has(.luv-note-bubble)::before,
+.luv-story-chip:has(.luv-note-bubble)::after{content:"";position:absolute;z-index:5;box-sizing:border-box;border-radius:50%;background:rgba(255,255,255,.82);border:1px solid rgba(255,255,255,.75);box-shadow:0 2px 5px rgba(93,61,91,.10);pointer-events:none}
+.luv-story-chip:has(.luv-note-bubble)::before{width:6px;height:6px;top:-6px;left:calc(50% - 3px)}
+.luv-story-chip:has(.luv-note-bubble)::after{width:4px;height:4px;top:2px;left:calc(50% + 5px)}
 .luv-note-dialog{width:min(390px,calc(100vw - 30px));padding:0;border:1px solid rgba(255,255,255,.8);border-radius:25px;background:linear-gradient(145deg,#fff8fc,#f1e9ff);color:#49364f;box-shadow:0 24px 80px rgba(83,54,93,.25)}
 .luv-note-dialog::backdrop{background:rgba(54,39,62,.38);backdrop-filter:blur(9px)}
 .luv-note-dialog form{display:grid;gap:14px;padding:20px;direction:rtl}
@@ -45,10 +46,16 @@
 @media(prefers-reduced-motion:no-preference){.luv-note-bubble{animation:luvNotePop .28s ease-out}@keyframes luvNotePop{from{opacity:0;transform:translate(-50%,5px) scale(.85)}to{opacity:1;transform:translate(-50%,0) scale(1)}}}
 
 /* Continuous marquee: the repeated note enters again as the previous copy exits. */
-.luv-note-bubble{overflow:hidden!important;text-overflow:clip!important;white-space:nowrap!important}
-.luv-note-bubble.is-scrolling{text-align:start}
-.luv-note-bubble .luv-note-marquee{display:inline-block;width:max-content;max-width:none;white-space:nowrap;direction:ltr;will-change:transform;animation:luvNoteLoop 10s linear infinite!important}
+.luv-note-bubble{overflow:hidden!important;isolation:isolate}
+.luv-note-bubble.is-scrolling{text-align:start;text-overflow:clip}
+.luv-note-bubble .luv-note-marquee{display:inline-block;width:max-content;max-width:none;white-space:nowrap;direction:ltr;will-change:transform}
 .luv-note-bubble .luv-note-marquee-item{display:inline-block;padding-inline:18px;white-space:nowrap;vertical-align:top}
 .luv-note-bubble .luv-note-marquee-item[dir="rtl"]{direction:rtl}
 .luv-note-bubble .luv-note-marquee-item[dir="ltr"]{direction:ltr}
+@media(prefers-reduced-motion:no-preference){
+ .luv-note-bubble .luv-note-marquee{animation:luvNoteLoop var(--luv-note-dur,10s) linear infinite}
+}
+@media(prefers-reduced-motion:reduce){
+ .luv-note-bubble .luv-note-marquee-item:nth-child(n+2){display:none}
+}
 @keyframes luvNoteLoop{from{transform:translateX(-50%)}to{transform:translateX(0)}}
