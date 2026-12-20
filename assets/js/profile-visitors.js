@@ -1,7 +1,7 @@
 (()=>{'use strict';
  const cfg=window.LUVORA_CONFIG||{};
- if(!window.supabase||!cfg.SUPABASE_URL||!cfg.SUPABASE_ANON_KEY)return;
- const db=(window.supabase&&cfg.SUPABASE_URL&&cfg.SUPABASE_ANON_KEY)?window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY):null;
+ let db=null;
+ const getDb=()=>{if(!db&&window.supabase&&cfg.SUPABASE_URL&&cfg.SUPABASE_ANON_KEY)db=window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY);return db;};
  const $=s=>document.querySelector(s);
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const english=()=>{try{return localStorage.getItem('luvora-language')==='en'}catch{return false}};
@@ -25,9 +25,10 @@
   panel.querySelector('[data-visitors-new]').textContent='Last 7 days';
  }
  async function init(){
+  getDb();
   // Bind immediately: do not wait for Supabase auth before making the Settings row responsive.
   if(location.pathname.endsWith('/profile.html')||location.pathname==='profile.html'){
-   if(!db)return;
+   if(!getDb())return;
    const {data:{user},error:authError}=await db.auth.getUser();
    if(authError||!user)return;
    const username=new URLSearchParams(location.search).get('username');
@@ -58,7 +59,7 @@
    if(show&&!loaded&&!opening){
     opening=true;
     panel.querySelector('#profileVisitorsList').innerHTML='<p class="profile-visitors-empty">جارٍ تحميل الزوار...</p>';
-    if(!db){panel.querySelector('#profileVisitorsList').innerHTML='<p class="profile-visitors-empty">تعذر الاتصال بالخدمة. أعد تحميل الصفحة.</p>';opening=false;return;}
+    if(!getDb()){panel.querySelector('#profileVisitorsList').innerHTML='<p class="profile-visitors-empty">تعذر الاتصال بالخدمة. أعد تحميل الصفحة.</p>';opening=false;return;}
     const {data:{user},error:authError}=await db.auth.getUser();
     if(authError||!user){
      panel.querySelector('#profileVisitorsList').innerHTML='<p class="profile-visitors-empty">يرجى تسجيل الدخول لعرض زوارك.</p>';
@@ -72,7 +73,7 @@
  }
  async function loadVisitors(panel){
   const list=panel.querySelector('#profileVisitorsList'),status=panel.querySelector('#profileVisitorsStatus');
-  const {data,error}=await db.rpc('get_profile_visitors',{p_limit:100});
+  const {data,error}=await getDb().rpc('get_profile_visitors',{p_limit:100});
   if(error){list.innerHTML='<p class="profile-visitors-empty">'+(english()?'Could not load visitors.':'تعذر تحميل الزوار حالياً.')+'</p>';status.textContent=error.message;return}
   const visitors=Array.isArray(data)?data:[];
   const recent=visitors.filter(v=>Date.now()-new Date(v.visited_at).getTime()<=7*86400000).length;
