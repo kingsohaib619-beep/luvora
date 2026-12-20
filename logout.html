@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#100d18">
+<title>تسجيل الخروج — Luvora</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:#100d18;color:#fff;font-family:system-ui,-apple-system,sans-serif}.panel{width:min(100%,390px);padding:32px 24px;text-align:center;border:1px solid #49345e;border-radius:24px;background:#1b1525;box-shadow:0 20px 60px #0006}.mark{width:58px;height:58px;margin:0 auto 18px;border-radius:19px;display:grid;place-items:center;background:linear-gradient(135deg,#a855f7,#6d28d9);font-size:27px;font-weight:800}.spinner{width:24px;height:24px;margin:20px auto;border:3px solid #ffffff30;border-top-color:#c084fc;border-radius:50%;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}p{color:#c9bfd4;line-height:1.8}a{display:inline-block;margin-top:16px;padding:12px 22px;border-radius:13px;background:#9333ea;color:white;text-decoration:none}a[hidden]{display:none}
+</style>
+</head>
+<body>
+<main class="panel"><div class="mark">L</div><h2>جارٍ تسجيل الخروج</h2><p id="logoutStatus">نُنهي جلستك بأمان…</p><div class="spinner" aria-hidden="true"></div><a id="loginFallback" href="/login.html" hidden>الانتقال إلى تسجيل الدخول</a></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/assets/js/config.js?v=20261220-logout1"></script>
+<script src="/assets/js/logout.js?v=20261220-logout1"></script>
+</body></html>
