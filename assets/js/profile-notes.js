@@ -35,7 +35,7 @@
    const b=document.createElement('button');b.type='button';b.className='luv-note-bubble';
    b.setAttribute('aria-label',note?'ملاحظة '+(profiles.get(id)?.display_name||profiles.get(id)?.username||'المستخدم'):(own?'إضافة ملاحظة':'ملاحظة'));
    const noteText=note?((note.emoji||'')+' '+note.body):'＋';
-   const isArabic=/[\\u0600-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF]/.test(noteText);
+   const isArabic=/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/.test(noteText);
    b.dir=isArabic?'rtl':'ltr';
    const label=document.createElement('span');label.className='luv-note-marquee';label.textContent=noteText;b.append(label);
    requestAnimationFrame(()=>{const overflow=label.scrollWidth-b.clientWidth;const freeSpace=b.clientWidth-label.scrollWidth;const distance=Math.max(18,overflow+2,freeSpace>0?Math.min(34,freeSpace):0);b.classList.add('is-scrolling');b.style.setProperty('--luv-note-distance',distance+'px');b.style.setProperty('--luv-note-duration',Math.max(3.5,Math.min(8,distance/10))+'s')});
