@@ -31,8 +31,8 @@
  function renderBubbles(){
   document.querySelectorAll('.luv-story-chip[data-story-user-id]').forEach(chip=>{
    const id=chip.dataset.storyUserId,old=chip.querySelector('.luv-note-bubble');old?.remove();chip.style.setProperty('padding-top','0px','important');
-   const note=notes.get(id),own=id===me?.id;if(!note&&!own)return;
-   const b=document.createElement('button');b.type='button';b.className='luv-note-bubble'+(own&&!note?' is-own is-empty':'');
+   const note=notes.get(id),own=id===me?.id;if(!note)return;
+   const b=document.createElement('button');b.type='button';b.className='luv-note-bubble';
    b.setAttribute('aria-label',note?'ملاحظة '+(profiles.get(id)?.display_name||profiles.get(id)?.username||'المستخدم'):(own?'إضافة ملاحظة':'ملاحظة'));
    b.textContent=note?((note.emoji||'')+' '+note.body):'＋';
    b.onclick=e=>{e.stopPropagation();if(own)openEditor();else openViewer(id,note)};
