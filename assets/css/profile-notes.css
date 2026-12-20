@@ -2,6 +2,7 @@
 .luv-story-chip{position:relative!important;margin-top:0!important;overflow:visible!important}
 .luv-story-ring{position:relative;z-index:1}
 .luv-note-bubble{
+ animation:none!important;
  position:absolute;z-index:5;top:-34px;left:50%;transform:translateX(-50%);
  display:block;box-sizing:border-box;width:max-content;min-width:48px;max-width:90px;
  height:27px;padding:5px 10px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
@@ -90,6 +91,7 @@
 .luv-note-bubble:not(.is-scrolling) .luv-note-marquee{
  width:100%;overflow:hidden;text-overflow:ellipsis;text-align:center;
 }
+.luv-note-bubble:not(.is-scrolling) .luv-note-marquee-item:nth-child(2){display:none}
 .luv-note-bubble:not(.is-scrolling) .luv-note-marquee-item{
  display:block;width:100%;box-sizing:border-box;padding-inline:0;
  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
