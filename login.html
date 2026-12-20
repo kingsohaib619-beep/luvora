@@ -95,23 +95,38 @@
         return new Promise((resolve, reject) => {
           const script = document.createElement('script');
           script.src = src;
-          script.onload = resolve;
+          script.async = true;
+          script.onload = () => resolve();
           script.onerror = () => reject(new Error('Failed to load ' + src));
           document.head.appendChild(script);
         });
       }
+      async function loadSupabaseSdk() {
+        const sources = [
+          'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',
+          'https://unpkg.com/@supabase/supabase-js@2'
+        ];
+        let lastError;
+        for (const src of sources) {
+          try {
+            await load(src);
+            if (window.supabase && typeof window.supabase.createClient === 'function') return;
+            lastError = new Error('Supabase SDK loaded without its browser global: ' + src);
+          } catch (error) {
+            lastError = error;
+          }
+        }
+        throw lastError || new Error('Supabase SDK unavailable');
+      }
       (async function boot() {
         try {
-          try {
-            await load('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2');
-          } catch (_) {
-            await load('https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js');
+          await loadSupabaseSdk();
+          await load('assets/js/config.js?v=20261220-login3');
+          if (!window.LUVORA_CONFIG || !window.LUVORA_CONFIG.SUPABASE_URL ||
+              !window.LUVORA_CONFIG.SUPABASE_ANON_KEY) {
+            throw new Error('Supabase project configuration is missing');
           }
-          await load('assets/js/config.js?v=20261220-login2');
-          if (!window.supabase || typeof window.supabase.createClient !== 'function') {
-            throw new Error('Supabase SDK unavailable');
-          }
-          await load('assets/js/login.js?v=20261220-login2');
+          await load('assets/js/login.js?v=20261220-login3');
         } catch (error) {
           console.error('[Luvora login bootstrap]', error);
           showLoadError();
