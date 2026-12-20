@@ -50,7 +50,10 @@
   if('ResizeObserver'in window){
    const ro=new ResizeObserver(afterFonts);ro.observe(b);b._luvNoteResizeObserver=ro;
   }
+  b._luvNoteResize=afterFonts;
+
  }
+ window.addEventListener('resize',()=>document.querySelectorAll('.luv-note-bubble').forEach(b=>b._luvNoteResize?.()),{passive:true});
  function renderBubbles(){
   document.querySelectorAll('.luv-story-chip[data-story-user-id]').forEach(chip=>{
    const id=chip.dataset.storyUserId,old=chip.querySelector('.luv-note-bubble');
