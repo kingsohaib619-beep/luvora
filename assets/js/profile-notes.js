@@ -62,7 +62,7 @@
    const b=document.createElement('button');b.type='button';b.className='luv-note-bubble';
    b.setAttribute('aria-label','ملاحظة '+(profiles.get(id)?.display_name||profiles.get(id)?.username||'المستخدم'));
    const noteText=(note.emoji||'')+' '+note.body;
-   const isArabic=/[\\u0600-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF]/.test(noteText);
+   const isArabic=/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/.test(noteText);
    b.dir=isArabic?'rtl':'ltr';
    const track=document.createElement('span');track.className='luv-note-marquee';
    for(let i=0;i<2;i++){
