@@ -47,8 +47,8 @@
 /* Continuous marquee: the repeated note enters again as the previous copy exits. */
 .luv-note-bubble{overflow:hidden!important;text-overflow:clip!important;white-space:nowrap!important}
 .luv-note-bubble.is-scrolling{text-align:start}
-.luv-note-bubble .luv-note-marquee{display:flex;flex-direction:row;align-items:center;width:max-content;max-width:none;white-space:nowrap;direction:ltr;will-change:transform;animation:luvNoteLoop var(--luv-note-duration,10s) linear infinite!important}
-.luv-note-bubble .luv-note-marquee-item{display:block;flex:0 0 auto;padding-inline:18px;white-space:nowrap}
+.luv-note-bubble .luv-note-marquee{display:inline-block;width:max-content;max-width:none;white-space:nowrap;direction:ltr;will-change:transform;animation:luvNoteLoop 10s linear infinite!important}
+.luv-note-bubble .luv-note-marquee-item{display:inline-block;padding-inline:18px;white-space:nowrap;vertical-align:top}
 .luv-note-bubble .luv-note-marquee-item[dir="rtl"]{direction:rtl}
 .luv-note-bubble .luv-note-marquee-item[dir="ltr"]{direction:ltr}
 @keyframes luvNoteLoop{from{transform:translateX(-50%)}to{transform:translateX(0)}}
