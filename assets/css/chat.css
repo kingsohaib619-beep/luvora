@@ -634,7 +634,7 @@ body.chat-page .composer.voice-recording-active .voice-recording-bar{
  box-sizing:border-box!important;display:flex!important;width:100%!important;min-height:76px!important;
  margin:0!important;padding:11px 12px!important;gap:10px!important;direction:rtl!important;
  border:1px solid rgba(255,255,255,.4)!important;border-radius:28px!important;
- background:linear-gradient(120deg,var(--voice-pink) 0%,var(--voice-lilac) 100%)!important;
+ background:linear-gradient(rgba(255,255,255,.18),rgba(255,255,255,.18)),linear-gradient(120deg,var(--voice-pink) 0%,var(--voice-lilac) 100%)!important;
  -webkit-backdrop-filter:blur(20px)!important;backdrop-filter:blur(20px)!important;
  box-shadow:0 10px 40px rgba(165,139,217,.35)!important;
  transform:translate3d(0,14px,0);opacity:0;animation:luvoraVoiceFloatIn .25s ease-out forwards!important;
