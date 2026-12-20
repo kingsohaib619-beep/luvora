@@ -1,0 +1,69 @@
+@import url('https://fonts.googleapis.com/css2?family=Allura&family=DM+Sans:wght@400;500;600;700;800&family=Tajawal:wght@400;500;600;700;800&display=swap');
+:root{color-scheme:light;--login-ink:#2b0d40;--login-muted:#78518c;--login-purple:#7b1fd6;--login-pink:#f050a6;--login-glass:rgba(255,255,255,.48);--login-border:rgba(255,255,255,.78)}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;width:100%}
+body.luv-login-page{min-height:100svh;overflow-x:hidden;color:var(--login-ink);font-family:"DM Sans",Tajawal,-apple-system,BlinkMacSystemFont,sans-serif;background:radial-gradient(ellipse at 2% 3%,rgba(255,255,255,.78),transparent 27%),radial-gradient(ellipse at 14% 42%,rgba(255,119,183,.64),transparent 45%),radial-gradient(ellipse at 100% 12%,rgba(174,119,220,.65),transparent 42%),radial-gradient(ellipse at 75% 100%,rgba(242,134,207,.68),transparent 48%),linear-gradient(135deg,#f4b5d9 0%,#e78ac6 48%,#c7a2e8 100%);padding:clamp(18px,4vh,42px) 20px 24px;position:relative;isolation:isolate}
+body.luv-login-page:before,body.luv-login-page:after{content:"";position:fixed;z-index:-1;pointer-events:none;border:1px solid rgba(255,255,255,.34);border-radius:50%;transform:rotate(-13deg)}
+body.luv-login-page:before{width:125vw;height:42vh;top:23vh;left:-40vw;background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,0));}
+body.luv-login-page:after{width:120vw;height:45vh;right:-62vw;bottom:-27vh;background:linear-gradient(145deg,rgba(255,255,255,.08),rgba(255,255,255,0))}
+.login-shell{width:min(100%,540px);min-height:calc(100svh - 60px);margin:0 auto;display:flex;flex-direction:column;position:relative}
+.login-language{position:absolute;z-index:2;top:0;inset-inline-end:0;min-width:142px;height:48px;padding:0 15px;display:flex;align-items:center;justify-content:center;gap:9px;border:1px solid rgba(255,255,255,.64);border-radius:999px;background:rgba(255,255,255,.48);box-shadow:0 8px 26px rgba(110,60,125,.08);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);color:#35134a}
+.login-language svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.login-language select{appearance:none;border:0!important;outline:0!important;background:transparent!important;box-shadow:none!important;color:inherit!important;font:700 14px Tajawal, sans-serif;min-width:68px;padding:0!important;cursor:pointer}
+.login-language option{color:#2b0d40;background:#fff}
+.login-language .login-chevron{width:14px;height:14px;margin-inline-start:-7px}
+.login-brand{padding:clamp(92px,15vh,150px) 0 clamp(40px,7vh,74px);text-align:center;color:#fff;position:relative}
+.login-logo{display:inline-block;position:relative;color:#fff;text-decoration:none;font:400 clamp(88px,19vw,124px)/.82 Allura,cursive;letter-spacing:-3px;text-shadow:0 5px 24px rgba(113,57,125,.1)}
+.login-spark{position:absolute;top:-.05em;inset-inline-end:-.42em;font:400 .36em/1 "DM Sans",sans-serif;color:#fff3fb}
+.login-brand p{margin:18px 0 0;color:rgba(255,255,255,.94);font:400 clamp(17px,4.2vw,22px)/1.3 "DM Sans",sans-serif;letter-spacing:.1px}
+.login-card{width:100%;padding:clamp(27px,5vw,42px) clamp(22px,5vw,38px) 24px;border:1.4px solid rgba(255,255,255,.78);border-radius:42px;background:linear-gradient(135deg,rgba(255,255,255,.52),rgba(255,255,255,.34));box-shadow:0 22px 62px rgba(110,57,117,.15),inset 0 1px 0 rgba(255,255,255,.72);backdrop-filter:blur(32px) saturate(145%);-webkit-backdrop-filter:blur(32px) saturate(145%);position:relative}
+.login-heading{text-align:center;margin:0 0 28px}
+.login-heading h1{font:800 clamp(29px,7vw,40px)/1.2 "DM Sans",Tajawal,sans-serif;letter-spacing:-1.2px;margin:0 0 12px;color:#2c0d43}
+.login-heading p{font:500 clamp(16px,4.2vw,21px)/1.45 "DM Sans",Tajawal,sans-serif;color:#704782;margin:0}
+#loginForm{display:grid;gap:16px}
+.login-field{height:72px;width:100%;display:flex;align-items:center;gap:20px;padding:0 20px;border:1.5px solid rgba(255,255,255,.84);border-radius:999px;background:rgba(255,255,255,.48);box-shadow:inset 0 1px 0 rgba(255,255,255,.64);color:#321047}
+.login-field>svg{width:27px;height:27px;flex:0 0 27px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.login-field input{width:100%;height:100%;min-width:0;border:0!important;outline:0!important;background:transparent!important;box-shadow:none!important;border-radius:0!important;color:#321047!important;font:500 19px "DM Sans",Tajawal,sans-serif;padding:0!important}
+.login-field input::placeholder{color:#8c649a!important;opacity:1}
+.login-field:focus-within{border-color:#fff;box-shadow:0 0 0 3px rgba(169,92,208,.12),inset 0 1px 0 #fff}
+.password-toggle{border:0;background:transparent;color:#321047;padding:5px;display:grid;place-items:center;cursor:pointer;flex:0 0 34px}
+.password-toggle svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.password-toggle .eye-slash{display:block}
+.password-toggle.is-visible .eye-slash{display:none}
+.login-options{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 5px 3px;font-size:15px}
+.remember-option{display:flex;align-items:center;gap:11px;cursor:pointer;color:#351047;font-weight:600}
+.remember-option input{position:absolute;opacity:0;pointer-events:none}
+.custom-check{width:34px;height:34px;border-radius:50%;border:2px solid rgba(170,102,174,.62);background:rgba(255,255,255,.78);display:grid;place-items:center;box-shadow:0 2px 6px rgba(83,39,94,.05)}
+.remember-option input:checked+.custom-check{background:linear-gradient(135deg,#f050a6,#8f6fdb);border-color:#fff}
+.remember-option input:checked+.custom-check:after{content:"✓";color:white;font-size:19px;font-weight:800}
+.login-link{border:0;background:none;padding:6px 0;color:#781bd0;font:700 15px "DM Sans",Tajawal,sans-serif;cursor:pointer;white-space:nowrap}
+.login-submit{width:100%;min-height:72px;margin-top:4px;border-radius:999px;border:1.5px solid rgba(255,255,255,.78);background:linear-gradient(100deg,#f050a4 0%,#d94dbb 48%,#8f6fdf 100%);box-shadow:0 12px 26px rgba(191,57,169,.23),inset 0 1px 0 rgba(255,255,255,.46);color:#fff;display:flex;align-items:center;justify-content:center;gap:13px;font:800 23px "DM Sans",Tajawal,sans-serif;cursor:pointer;transition:transform .2s,filter .2s}
+.login-submit:active,.provider-button:active{transform:scale(.985)}
+.login-submit:disabled{opacity:.7;cursor:wait}
+.submit-arrow{width:43px;height:43px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.16);font:400 29px/1 "DM Sans",sans-serif}
+.login-divider{display:flex;align-items:center;gap:18px;margin:25px 0 19px;color:#5b3470;font:600 15px "DM Sans",Tajawal,sans-serif;white-space:nowrap}
+.login-divider:before,.login-divider:after{content:"";height:1.5px;flex:1;background:rgba(129,72,143,.3)}
+.login-providers{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.provider-button{min-width:0;min-height:66px;padding:9px 13px;display:flex;align-items:center;justify-content:center;gap:10px;border:1px solid rgba(255,255,255,.76);border-radius:999px;background:rgba(255,255,255,.54);color:#301044;box-shadow:inset 0 1px 0 rgba(255,255,255,.6);font:700 clamp(12px,3vw,15px) "DM Sans",Tajawal,sans-serif;cursor:pointer;white-space:nowrap}
+.provider-button svg{width:30px;height:30px;flex:0 0 30px}
+.apple-mark{fill:#29103c}
+.login-signup{width:calc(100% - 24px);min-height:78px;margin:20px auto 0;padding:14px 18px;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;border:1.4px solid rgba(255,255,255,.74);border-radius:999px;background:rgba(255,255,255,.42);box-shadow:0 10px 30px rgba(108,56,121,.1),inset 0 1px 0 rgba(255,255,255,.62);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);color:#56306d;font-size:15px}
+.login-signup button{border:0;background:none;color:#8418c9;text-decoration:underline;text-underline-offset:4px;font:800 16px "DM Sans",Tajawal,sans-serif;cursor:pointer}
+.signup-chevron{font:400 30px/1 "DM Sans",sans-serif;color:#871bc9}
+.login-message{min-height:0;margin:10px 4px 0;text-align:center;color:#52236a;font:600 13px/1.6 Tajawal,"DM Sans",sans-serif}
+.login-message:empty{display:none}
+.login-message.is-error{color:#9b174d}
+.login-message.is-success{color:#3e6e51}
+.resend-confirm{display:block;margin:5px auto 0;padding:9px 15px;border:1px solid rgba(132,24,201,.22);border-radius:999px;background:rgba(255,255,255,.5);color:#781bd0;font:700 13px Tajawal,sans-serif}
+.hidden{display:none!important}
+.login-footer{margin-top:auto;padding:25px 0 2px;display:flex;justify-content:center;gap:12px;flex-wrap:wrap;color:rgba(255,255,255,.84);font:500 11px Tajawal,"DM Sans",sans-serif}
+html[dir="ltr"] .login-options{direction:ltr}
+html[dir="ltr"] .login-field{direction:ltr}
+html[dir="ltr"] .login-signup{direction:ltr}
+html[dir="ltr"] .login-footer{direction:ltr}
+html[dir="rtl"] .login-field input{text-align:right}
+html[dir="ltr"] .login-field input{text-align:left}
+@media(min-width:760px){body.luv-login-page{padding-top:32px;padding-bottom:34px}.login-shell{width:min(100%,520px)}.login-brand{padding-top:110px;padding-bottom:54px}}
+@media(max-width:430px){body.luv-login-page{padding:16px 16px 20px}.login-shell{min-height:calc(100svh - 36px)}.login-language{height:43px;min-width:126px}.login-brand{padding-top:88px;padding-bottom:35px}.login-logo{font-size:94px}.login-brand p{font-size:17px;margin-top:14px}.login-card{padding:25px 20px 20px;border-radius:35px}.login-heading{margin-bottom:23px}.login-field{height:62px;padding:0 17px;gap:15px}.login-field input{font-size:16px}.login-options{font-size:13px}.custom-check{width:30px;height:30px}.login-link{font-size:13px}.login-submit{min-height:64px;font-size:20px}.submit-arrow{width:38px;height:38px}.login-divider{margin:22px 0 16px;font-size:13px;gap:11px}.login-providers{gap:8px}.provider-button{min-height:58px;padding:8px 9px;gap:7px;font-size:11px}.provider-button svg{width:25px;height:25px;flex-basis:25px}.login-signup{min-height:68px;margin-top:16px;font-size:13px;gap:7px}.login-signup button{font-size:14px}.login-footer{padding-top:18px}}
+@media(max-width:360px){.login-providers{grid-template-columns:1fr}.provider-button{font-size:13px}.login-brand{padding-top:80px}.login-logo{font-size:84px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important}}
