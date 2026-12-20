@@ -102,3 +102,22 @@
   overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important
  }
 }
+
+
+/* Safari iOS: enforce clipping for animated note text */
+.luv-note-bubble{
+  overflow:hidden!important;
+  contain:paint;
+  clip-path:inset(0 round 999px);
+  -webkit-mask-image:-webkit-radial-gradient(#fff,#000);
+}
+.luv-note-bubble .luv-note-marquee{
+  position:relative!important;
+  top:auto!important;
+  left:auto!important;
+  inset:auto!important;
+}
+:has(>.luv-story-chip){
+  padding-top:44px!important;
+  padding-inline:14px!important;
+}
