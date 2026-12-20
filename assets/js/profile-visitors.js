@@ -27,16 +27,30 @@
  async function init(){
   const {data:{user},error:authError}=await db.auth.getUser();
   if(authError||!user)return;
-  const username=new URLSearchParams(location.search).get('username');
-  if(username){
+  // Profile visits are recorded on other users' profile pages; the visitor list lives in Settings.
+  if(location.pathname.endsWith('/profile.html')||location.pathname==='profile.html'){
+   const username=new URLSearchParams(location.search).get('username');
+   if(!username)return;
    const {data:target,error}=await db.from('public_profiles').select('id').ilike('username',username).maybeSingle();
-   if(error||!target?.id)return;
-   if(target.id===user.id){const panel=addPanel($('#publicProfileCard'));translate(panel);await loadVisitors(panel);return}
+   if(error||!target?.id||target.id===user.id)return;
    const {error:visitError}=await db.rpc('record_profile_visit',{p_profile_id:target.id});
    if(visitError)console.warn('Profile visit could not be recorded:',visitError.message);
    return;
   }
-  const panel=addPanel();translate(panel);await loadVisitors(panel);
+  const settings=$('#luvMenuSettingsLink');
+  if(!settings)return;
+  let panel=null,loaded=false;
+  settings.addEventListener('click',async e=>{
+   e.preventDefault();
+   if(!panel){
+    panel=addPanel(settings);
+    panel.classList.add('settings-visitors-panel');
+    panel.hidden=true;
+    translate(panel);
+   }
+   panel.hidden=!panel.hidden;
+   if(!panel.hidden&&!loaded){loaded=true;await loadVisitors(panel)}
+  });
  }
  async function loadVisitors(panel){
   const list=panel.querySelector('#profileVisitorsList'),status=panel.querySelector('#profileVisitorsStatus');
