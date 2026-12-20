@@ -2,8 +2,6 @@
 .luv-story-chip{position:relative!important;padding-top:0!important;overflow:visible!important}
 .luv-story-ring{z-index:1}
 .luv-note-bubble{position:absolute;z-index:5;top:0;left:50%;transform:translateX(-50%);display:block;box-sizing:border-box;width:max-content;min-width:54px;max-width:min(245px,calc(100vw - 48px));height:auto;min-height:34px;padding:8px 13px;overflow:visible;white-space:normal;overflow-wrap:anywhere;word-break:normal;text-align:center;line-height:1.5;border:1px solid rgba(255,255,255,.95);border-radius:15px 15px 15px 5px;background:linear-gradient(115deg,#f5b6d1,#d8c1f4);box-shadow:0 5px 14px rgba(139,91,145,.2);color:#563b61;font:800 12px Tajawal,sans-serif;cursor:pointer}
-.luv-story-chip:has(.luv-note-bubble) .luv-story-ring{margin-top:calc(var(--luv-note-space, 42px))}
-.luv-story-chip:has(.luv-note-bubble) .luv-note-bubble{--luv-note-space:42px}
 .luv-note-bubble.is-own{min-width:27px;width:27px;min-height:27px;height:27px;padding:0;font-size:15px;white-space:nowrap}
 .luv-note-bubble.is-own{min-width:27px;width:27px;padding:0;font-size:15px}
 .luv-note-dialog{width:min(390px,calc(100vw - 30px));padding:0;border:1px solid rgba(255,255,255,.8);border-radius:25px;background:linear-gradient(145deg,#fff8fc,#f1e9ff);color:#49364f;box-shadow:0 24px 80px rgba(83,54,93,.25)}
