@@ -38,7 +38,7 @@
    const isArabic=/[\\u0600-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF]/.test(noteText);
    b.dir=isArabic?'rtl':'ltr';
    const label=document.createElement('span');label.className='luv-note-marquee';label.textContent=noteText;b.append(label);
-   requestAnimationFrame(()=>{const distance=Math.max(0,label.scrollWidth-b.clientWidth+2);if(distance>2){b.classList.add('is-scrolling');b.style.setProperty('--luv-note-distance',distance+'px');b.style.setProperty('--luv-note-duration',Math.max(4,Math.min(12,distance/12))+'s')}});
+   requestAnimationFrame(()=>{const overflow=label.scrollWidth-b.clientWidth;const freeSpace=b.clientWidth-label.scrollWidth;const distance=Math.max(18,overflow+2,freeSpace>0?Math.min(34,freeSpace):0);b.classList.add('is-scrolling');b.style.setProperty('--luv-note-distance',distance+'px');b.style.setProperty('--luv-note-duration',Math.max(3.5,Math.min(8,distance/10))+'s')});
    b.onclick=e=>{e.stopPropagation();if(own)openEditor();else openViewer(id,note)};
    chip.append(b);
   });
