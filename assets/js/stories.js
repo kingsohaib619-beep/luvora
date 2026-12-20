@@ -4,7 +4,7 @@
  const cfg=window.LUVORA_CONFIG||{},$=s=>document.querySelector(s);
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const fallback='assets/avatar-default-male.svg';
- let db,user,profile,groups=[],activeGroup=0,activeStory=0,advanceTimer=null,dialog,composeDialog,selectedMusic=null,musicPreview=null,activeStoryAudio=null;
+ let db,user,profile,groups=[],activeGroup=0,activeStory=0,advanceTimer=null,dialog,composeDialog,selectedMusic=null,musicPreview=null,activeStoryAudio=null,storyRefreshTimer=null,storiesLoading=false,storiesReloadQueued=false;
  const toast=m=>{const n=$('#toast');if(n){n.textContent=m;n.classList.add('show');clearTimeout(n._luvStoryTimer);n._luvStoryTimer=setTimeout(()=>n.classList.remove('show'),2800)}};
  const avatar=p=>p?.avatar_url||fallback;
  const displayName=p=>p?.display_name||p?.username||'عضو Luvora';
@@ -86,24 +86,30 @@
   host.querySelectorAll('[data-story-group]').forEach(b=>b.onclick=()=>{const i=Number(b.dataset.storyGroup);if(groups[i]?.stories.length)openViewer(i,0);else openComposer()});
  }
  async function loadStories(){
-  const host=$('#luvStoriesList');if(!host)return;
-  if(!db){host.innerHTML='<p class="luv-story-empty">سجّل الدخول لمشاهدة القصص.</p>';return}
-  const {data:{user:u},error:authError}=await db.auth.getUser();
-  if(authError||!u){host.innerHTML='<button type="button" class="luv-story-login" id="luvStoryLogin">سجّل الدخول لمشاهدة القصص</button>';$('#luvStoryLogin')?.addEventListener('click',()=>$('#accountBtn')?.click());return}
-  user=u;
-  const [ownResult,storiesResult,followResult]=await Promise.all([
-   db.from('profiles').select('id,username,display_name,avatar_url,gender,verified,is_private').eq('id',user.id).maybeSingle(),
-   db.from('stories').select('id,user_id,media_path,media_type,caption,music_source,music_path,music_preview_url,music_title,music_artist,music_artwork_url,music_start_seconds,created_at,expires_at').gt('expires_at',new Date().toISOString()).order('created_at',{ascending:false}).limit(200),
-   db.from('follows').select('following_id').eq('follower_id',user.id).eq('status','accepted')
-  ]);
-  profile=ownResult.data||{id:user.id,username:'me'};
-  if(storiesResult.error){host.innerHTML='<p class="luv-story-empty">تعذر تحميل القصص حالياً.</p>';console.error('Luvora stories load failed:',storiesResult.error);return}
-  const rows=Array.isArray(storiesResult.data)?storiesResult.data:[];
-  const ids=[...new Set([user.id,...rows.map(s=>s.user_id),...(followResult.data||[]).map(f=>f.following_id)])];
-  let people=[];
-  if(ids.length){const {data,error:profileError}=await db.from('public_profiles').select('id,username,display_name,avatar_url,verified,is_admin,is_private').in('id',ids);if(!profileError)people=Array.isArray(data)?data:[]}
-  if(!people.some(p=>p.id===user.id))people.push({...profile,...{is_admin:false}});
-  storyGroups(rows,people);renderBar();
+  if(storiesLoading){storiesReloadQueued=true;return}
+  storiesLoading=true;
+  try{
+   const host=$('#luvStoriesList');if(!host)return;
+   if(!db){host.innerHTML='<p class="luv-story-empty">سجّل الدخول لمشاهدة القصص.</p>';return}
+   const {data:{session},error:authError}=await db.auth.getSession();
+   const u=session?.user;
+   if(authError||!u){host.innerHTML='<button type="button" class="luv-story-login" id="luvStoryLogin">سجّل الدخول لمشاهدة القصص</button>';$('#luvStoryLogin')?.addEventListener('click',()=>$('#accountBtn')?.click());return}
+   user=u;
+   const {data:feed,error}=await db.rpc('get_story_feed');
+   if(error){host.innerHTML='<p class="luv-story-empty">تعذر تحميل القصص حالياً.</p>';console.error('Luvora stories feed failed:',error);return}
+   profile=feed?.profile||{id:user.id,username:'me'};
+   const rows=Array.isArray(feed?.stories)?feed.stories:[];
+   const people=Array.isArray(feed?.people)?feed.people:[];
+   if(!people.some(p=>p.id===user.id))people.push({...profile,is_admin:false});
+   storyGroups(rows,people);renderBar();
+  }finally{
+   storiesLoading=false;
+   if(storiesReloadQueued){storiesReloadQueued=false;scheduleStoriesRefresh()}
+  }
+ }
+ function scheduleStoriesRefresh(){
+  clearTimeout(storyRefreshTimer);
+  storyRefreshTimer=setTimeout(()=>loadStories().catch(e=>console.error('Luvora stories refresh failed:',e)),500);
  }
  function openComposer(){if(!user){$('#accountBtn')?.click();return}const d=ensureCompose();$('#luvStoryForm').reset();clearMusic();switchMusicTab('library');$('#luvStoryMusicSearch').value='';$('#luvStoryMusicResults').innerHTML='<small>ابحث عن أغنيتك المفضلة.</small>';$('#luvStoryFileName').textContent='لم يتم اختيار ملف بعد';$('#luvStoryComposeStatus').textContent='';d.showModal()}
 
@@ -224,7 +230,7 @@
   $('#luvStoryAdd').onclick=openComposer;
   await loadStories();
   document.addEventListener('visibilitychange',()=>{if(document.hidden)clearTimer()});
-  const channel=db.channel('luvora-stories-feed').on('postgres_changes',{event:'*',schema:'public',table:'stories'},()=>loadStories()).subscribe();
+  const channel=db.channel('luvora-stories-feed').on('postgres_changes',{event:'*',schema:'public',table:'stories'},scheduleStoriesRefresh).subscribe();
  }
  init().catch(e=>{console.error('Luvora stories initialization failed:',e);const host=$('#luvStoriesList');if(host)host.innerHTML='<p class="luv-story-empty">حدث خطأ أثناء تحميل القصص.</p>'});
 })();
