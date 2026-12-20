@@ -46,55 +46,48 @@
 #luvNoteReply{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:43px;border-radius:14px;background:linear-gradient(110deg,#e9aeca,#cbb8ef);color:#4c3455;text-decoration:none;font:800 12px Tajawal}
 @media(prefers-reduced-motion:no-preference){.luv-note-bubble{animation:luvNotePop .28s ease-out}@keyframes luvNotePop{from{opacity:0;transform:translate(-50%,5px) scale(.85)}to{opacity:1;transform:translate(-50%,0) scale(1)}}}
 
-/* Reliable iOS-friendly seamless marquee for story note bubbles. */
-.luv-note-bubble{display:block!important;width:90px!important;max-width:90px!important;min-width:48px!important;overflow:visible!important;white-space:nowrap!important;text-overflow:clip!important}
-.luv-note-bubble .luv-note-marquee{
- display:flex!important;flex-direction:row!important;align-items:center!important;
- width:max-content!important;max-width:none!important;white-space:nowrap!important;
- direction:ltr!important;will-change:transform;
- -webkit-animation:luvNoteSeamless 10s linear infinite!important;
- animation:luvNoteSeamless 10s linear infinite!important;
-}
-.luv-note-bubble .luv-note-marquee-item{
- display:block!important;flex:0 0 auto!important;width:max-content!important;
- padding:0 18px!important;white-space:nowrap!important;
-}
-.luv-note-bubble .luv-note-marquee-item[dir="rtl"]{direction:rtl!important}
-.luv-note-bubble .luv-note-marquee-item[dir="ltr"]{direction:ltr!important}
-@-webkit-keyframes luvNoteSeamless{from{-webkit-transform:translate3d(-50%,0,0)}to{-webkit-transform:translate3d(0,0,0)}}
-@keyframes luvNoteSeamless{from{transform:translate3d(-50%,0,0)}to{transform:translate3d(0,0,0)}}
 
-
-/* Luvora Notes — clipped marquee viewport inside each story note bubble */
+/* Story-note marquee: the bubble itself is the clipping viewport. */
 .luv-note-bubble{
- position:absolute;z-index:5;top:-34px;left:50%;transform:translateX(-50%);
- display:flex;align-items:center;justify-content:center;box-sizing:border-box;
- width:max-content;min-width:48px;max-width:90px;height:27px;
- padding:5px 10px;overflow:hidden;isolation:isolate;white-space:nowrap;
- text-overflow:clip;overflow-wrap:normal;word-break:normal;text-align:center;direction:inherit;
- line-height:15px;border:1px solid rgba(255,255,255,.82);border-radius:999px;
- background:rgba(255,255,255,.7);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
- box-shadow:0 5px 14px rgba(93,61,91,.16);color:#59445d;
- font:600 11px/15px Tajawal,sans-serif;cursor:pointer;
+ animation:none!important;
+ overflow:hidden!important;
+ isolation:isolate;
 }
 .luv-note-bubble .luv-note-marquee{
- display:inline-block;width:max-content;max-width:none;white-space:nowrap;
- direction:ltr;flex:0 0 auto;will-change:transform;
+ display:inline-block!important;
+ width:max-content!important;
+ max-width:none!important;
+ white-space:nowrap!important;
+ direction:ltr!important;
+ flex:0 0 auto;
+ will-change:transform;
 }
 .luv-note-bubble.is-scrolling .luv-note-marquee{
- animation:luvNoteSeamless var(--luv-note-dur,8s) linear infinite;
+ animation:luvNoteSeamless var(--luv-note-dur,8s) linear infinite!important;
 }
 .luv-note-bubble .luv-note-marquee-item{
- display:inline-block;width:max-content;padding-inline:18px;
- white-space:nowrap;vertical-align:top;
+ display:inline-block!important;
+ width:max-content!important;
+ padding-inline:18px!important;
+ white-space:nowrap!important;
+ vertical-align:top;
 }
 .luv-note-bubble:not(.is-scrolling) .luv-note-marquee{
- width:100%;overflow:hidden;text-overflow:ellipsis;text-align:center;
+ display:block!important;
+ width:100%!important;
+ overflow:hidden!important;
+ text-align:center!important;
+ text-overflow:clip;
 }
-.luv-note-bubble:not(.is-scrolling) .luv-note-marquee-item:nth-child(2){display:none}
-.luv-note-bubble:not(.is-scrolling) .luv-note-marquee-item{
- display:block;width:100%;box-sizing:border-box;padding-inline:0;
- overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+.luv-note-bubble:not(.is-scrolling) .luv-note-marquee-item:nth-child(2){display:none!important}
+.luv-note-bubble:not(.is-scrolling) .luv-note-marquee-item:first-child{
+ display:block!important;
+ width:100%!important;
+ box-sizing:border-box;
+ padding-inline:0!important;
+ overflow:hidden!important;
+ text-overflow:ellipsis!important;
+ white-space:nowrap!important;
 }
 @keyframes luvNoteSeamless{
  from{transform:translateX(-50%)}
@@ -103,9 +96,9 @@
 @media(prefers-reduced-motion:reduce){
  .luv-note-bubble.is-scrolling .luv-note-marquee{animation:none!important;transform:none!important}
  .luv-note-bubble .luv-note-marquee-item:nth-child(2){display:none!important}
- .luv-note-bubble .luv-note-marquee{display:block;width:100%;overflow:hidden;text-align:center}
+ .luv-note-bubble .luv-note-marquee{display:block!important;width:100%!important;overflow:hidden!important;text-align:center!important}
  .luv-note-bubble .luv-note-marquee-item:first-child{
-  display:block;width:100%;box-sizing:border-box;padding-inline:0;
-  overflow:hidden;text-overflow:ellipsis;white-space:nowrap
+  display:block!important;width:100%!important;box-sizing:border-box;padding-inline:0!important;
+  overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important
  }
 }
