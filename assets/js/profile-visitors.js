@@ -25,10 +25,10 @@
   panel.querySelector('[data-visitors-new]').textContent='Last 7 days';
  }
  async function init(){
-  const {data:{user},error:authError}=await db.auth.getUser();
-  if(authError||!user)return;
-  // Profile visits are recorded on other users' profile pages; the visitor list lives in Settings.
+  // Bind immediately: do not wait for Supabase auth before making the Settings row responsive.
   if(location.pathname.endsWith('/profile.html')||location.pathname==='profile.html'){
+   const {data:{user},error:authError}=await db.auth.getUser();
+   if(authError||!user)return;
    const username=new URLSearchParams(location.search).get('username');
    if(!username)return;
    const {data:target,error}=await db.from('public_profiles').select('id').ilike('username',username).maybeSingle();
@@ -39,17 +39,33 @@
   }
   const settings=$('#luvMenuSettingsLink');
   if(!settings)return;
-  let panel=null,loaded=false;
+  let panel=null,loaded=false,opening=false;
+  settings.setAttribute('aria-expanded','false');
   settings.addEventListener('click',async e=>{
-   e.preventDefault();
+   e.preventDefault();e.stopPropagation();
    if(!panel){
     panel=addPanel(settings);
     panel.classList.add('settings-visitors-panel');
-    panel.hidden=true;
+    panel.hidden=false;
+    panel.style.display='none';
+    panel.style.marginTop='8px';
     translate(panel);
    }
-   panel.hidden=!panel.hidden;
-   if(!panel.hidden&&!loaded){loaded=true;await loadVisitors(panel)}
+   const show=panel.style.display==='none';
+   panel.style.display=show?'block':'none';
+   settings.setAttribute('aria-expanded',show?'true':'false');
+   if(show&&!loaded&&!opening){
+    opening=true;
+    panel.querySelector('#profileVisitorsList').innerHTML='<p class="profile-visitors-empty">جارٍ تحميل الزوار...</p>';
+    const {data:{user},error:authError}=await db.auth.getUser();
+    if(authError||!user){
+     panel.querySelector('#profileVisitorsList').innerHTML='<p class="profile-visitors-empty">يرجى تسجيل الدخول لعرض زوارك.</p>';
+    }else{
+     loaded=true;
+     await loadVisitors(panel);
+    }
+    opening=false;
+   }
   });
  }
  async function loadVisitors(panel){
