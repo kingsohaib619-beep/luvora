@@ -23,5 +23,5 @@
  });
  // Temporary destinations stay usable until real pages are connected.
  sheet.querySelectorAll('[data-menu-link]').forEach(link=>link.addEventListener('click',e=>{e.preventDefault();const target=link.dataset.menuLink;if(target&&target!=='#')location.href=target;else{const label=link.textContent.trim();if(window.showToast)window.showToast(label+' — قريباً');else console.info(label+' — قريباً')}close()}));
- $('luvMenuLogout')?.addEventListener('click',async()=>{try{const cfg=window.LUVORA_CONFIG;if(window.supabase&&cfg?.SUPABASE_URL&&cfg?.SUPABASE_ANON_KEY){const db=window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY);await db.auth.signOut()}location.href='index.html'}catch(err){console.error('Sign out failed',err);alert('تعذر تسجيل الخروج، حاول مرة أخرى.')}});
+ $('luvMenuLogout')?.addEventListener('click',async()=>{const btn=$('luvMenuLogout');if(btn)btn.disabled=true;try{const cfg=window.LUVORA_CONFIG;if(!window.supabase||!cfg?.SUPABASE_URL||!cfg?.SUPABASE_ANON_KEY)throw new Error('خدمة تسجيل الدخول غير متاحة حالياً');const db=window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY);const {error}=await db.auth.signOut();if(error)throw error;location.replace('/login.html')}catch(err){console.error('Sign out failed',err);alert('تعذر تسجيل الخروج، حاول مرة أخرى.');if(btn)btn.disabled=false}});
 })();
