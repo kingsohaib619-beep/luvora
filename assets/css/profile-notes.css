@@ -48,8 +48,8 @@
 .luv-note-bubble{ text-overflow:clip; }
 .luv-note-bubble .luv-note-marquee{display:inline-block;max-width:none;white-space:nowrap;will-change:transform}
 .luv-note-bubble.is-scrolling{ text-align:start; }
-.luv-note-bubble.is-scrolling[dir="rtl"] .luv-note-marquee{animation:luvNoteMarqueeRTL var(--luv-note-duration,5s) linear infinite alternate}
-.luv-note-bubble.is-scrolling[dir="ltr"] .luv-note-marquee{animation:luvNoteMarqueeLTR var(--luv-note-duration,5s) linear infinite alternate}
+.luv-note-bubble.is-scrolling[dir="rtl"] .luv-note-marquee{animation:luvNoteMarqueeRTL var(--luv-note-duration,5s) linear infinite alternate!important}
+.luv-note-bubble.is-scrolling[dir="ltr"] .luv-note-marquee{animation:luvNoteMarqueeLTR var(--luv-note-duration,5s) linear infinite alternate!important}
 @keyframes luvNoteMarqueeRTL{from{transform:translateX(0)}to{transform:translateX(calc(-1 * var(--luv-note-distance,0px)))}}
 @keyframes luvNoteMarqueeLTR{from{transform:translateX(calc(-1 * var(--luv-note-distance,0px)))}to{transform:translateX(0)}}
-@media(prefers-reduced-motion:reduce){.luv-note-bubble .luv-note-marquee{animation:none!important}}
+
