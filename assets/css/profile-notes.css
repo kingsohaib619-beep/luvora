@@ -1,7 +1,8 @@
 /* Luvora Notes — pastel note bubbles above story avatars */
-.luv-story-chip{position:relative;padding-top:23px!important}
+.luv-story-chip{position:relative;padding-top:58px!important}
 .luv-story-ring{z-index:1}
-.luv-note-bubble{position:absolute;z-index:3;top:0;left:50%;transform:translateX(-50%);max-width:92px;min-width:36px;height:25px;padding:0 9px;display:flex;align-items:center;justify-content:center;gap:3px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;border:1px solid rgba(255,255,255,.88);border-radius:12px 12px 12px 4px;background:linear-gradient(115deg,#f5b6d1,#d8c1f4);box-shadow:0 5px 14px rgba(139,91,145,.2);color:#563b61;font:800 10px Tajawal,sans-serif;cursor:pointer}
+.luv-note-bubble{position:absolute;z-index:3;top:0;left:50%;transform:translateX(-50%);width:max-content;max-width:min(190px,calc(100vw - 105px));min-width:48px;min-height:30px;height:auto;padding:6px 11px;display:flex;align-items:center;justify-content:center;gap:3px;overflow:visible;white-space:normal;overflow-wrap:anywhere;word-break:normal;text-align:center;line-height:1.4;border:1px solid rgba(255,255,255,.92);border-radius:13px 13px 13px 4px;background:linear-gradient(115deg,#f5b6d1,#d8c1f4);box-shadow:0 5px 14px rgba(139,91,145,.2);color:#563b61;font:800 11px Tajawal,sans-serif;cursor:pointer}
+.luv-note-bubble.is-own{min-width:27px;width:27px;min-height:27px;height:27px;padding:0;font-size:15px;white-space:nowrap}
 .luv-note-bubble.is-own{min-width:27px;width:27px;padding:0;font-size:15px}
 .luv-note-dialog{width:min(390px,calc(100vw - 30px));padding:0;border:1px solid rgba(255,255,255,.8);border-radius:25px;background:linear-gradient(145deg,#fff8fc,#f1e9ff);color:#49364f;box-shadow:0 24px 80px rgba(83,54,93,.25)}
 .luv-note-dialog::backdrop{background:rgba(54,39,62,.38);backdrop-filter:blur(9px)}
