@@ -44,12 +44,11 @@
 #luvNoteReply{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:43px;border-radius:14px;background:linear-gradient(110deg,#e9aeca,#cbb8ef);color:#4c3455;text-decoration:none;font:800 12px Tajawal}
 @media(prefers-reduced-motion:no-preference){.luv-note-bubble{animation:luvNotePop .28s ease-out}@keyframes luvNotePop{from{opacity:0;transform:translate(-50%,5px) scale(.85)}to{opacity:1;transform:translate(-50%,0) scale(1)}}}
 
-/* Seamless, always-on looping marquee for every note bubble. */
+/* Keep a second copy ready so the note reappears immediately after each pass. */
 .luv-note-bubble{overflow:hidden!important;text-overflow:clip!important;white-space:nowrap!important}
 .luv-note-bubble.is-scrolling{text-align:start}
-.luv-note-bubble .luv-note-marquee{display:flex;align-items:center;width:max-content;max-width:none;white-space:nowrap;will-change:transform}
-.luv-note-bubble .luv-note-marquee-item{display:block;flex:0 0 auto;padding-inline:18px}
-.luv-note-bubble.is-scrolling[dir="rtl"] .luv-note-marquee{animation:luvNoteLoopRTL var(--luv-note-duration,7s) linear infinite!important}
-.luv-note-bubble.is-scrolling[dir="ltr"] .luv-note-marquee{animation:luvNoteLoopLTR var(--luv-note-duration,7s) linear infinite!important}
-@keyframes luvNoteLoopRTL{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-@keyframes luvNoteLoopLTR{from{transform:translateX(-50%)}to{transform:translateX(0)}}
+.luv-note-bubble .luv-note-marquee{display:flex;flex-direction:row;align-items:center;gap:0;width:max-content;max-width:none;white-space:nowrap;direction:ltr;will-change:transform;animation:luvNoteLoop var(--luv-note-duration,7s) linear infinite!important}
+.luv-note-bubble .luv-note-marquee-item{display:block;flex:0 0 auto;padding-inline:18px;white-space:nowrap}
+.luv-note-bubble .luv-note-marquee-item[dir="rtl"]{direction:rtl}
+.luv-note-bubble .luv-note-marquee-item[dir="ltr"]{direction:ltr}
+@keyframes luvNoteLoop{from{transform:translateX(0)}to{transform:translateX(-50%)}}
