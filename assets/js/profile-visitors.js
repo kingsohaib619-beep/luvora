@@ -11,11 +11,11 @@
   if(mins<1)return 'الآن';if(mins<60)return 'منذ '+mins+' دقيقة';const h=Math.floor(mins/60);if(h<24)return 'منذ '+h+' ساعة';return 'منذ '+Math.floor(h/24)+' يوم';
  };
  const initials=p=>(p.display_name||p.username||'L').trim().slice(0,1).toUpperCase();
- function addPanel(){
+ function addPanel(anchor){
   if($('#profileVisitorsPanel'))return $('#profileVisitorsPanel');
   const panel=document.createElement('section');panel.id='profileVisitorsPanel';panel.className='profile-visitors-panel profile-card';
   panel.innerHTML='<div class="profile-visitors-head"><div><span class="eyebrow">YOUR PROFILE ACTIVITY</span><h2 data-visitors-title>زوار ملفي الشخصي</h2><p data-visitors-subtitle>الأشخاص الذين زاروا ملفك مؤخراً</p></div><span class="profile-visitors-eye" aria-hidden="true">◉</span></div><div class="profile-visitors-stats"><div><strong id="profileVisitorsTotal">0</strong><span data-visitors-total>إجمالي الزوار</span></div><div><strong id="profileVisitorsNew">0</strong><span data-visitors-new>آخر 7 أيام</span></div></div><div id="profileVisitorsList" class="profile-visitors-list"><p class="profile-visitors-empty">جارٍ تحميل الزوار...</p></div><p id="profileVisitorsStatus" class="profile-visitors-status" role="status"></p>';
-  $('#profileCard')?.after(panel);return panel;
+  (anchor||$('#profileCard'))?.after(panel);return panel;
  }
  function translate(panel){
   if(!english())return;
@@ -30,19 +30,22 @@
   const username=new URLSearchParams(location.search).get('username');
   if(username){
    const {data:target,error}=await db.from('public_profiles').select('id').ilike('username',username).maybeSingle();
-   if(error||!target?.id||target.id===user.id)return;
+   if(error||!target?.id)return;
+   if(target.id===user.id){const panel=addPanel($('#publicProfileCard'));translate(panel);await loadVisitors(panel);return}
    const {error:visitError}=await db.rpc('record_profile_visit',{p_profile_id:target.id});
    if(visitError)console.warn('Profile visit could not be recorded:',visitError.message);
    return;
   }
-  const panel=addPanel();translate(panel);
-  const list=$('#profileVisitorsList'),status=$('#profileVisitorsStatus');
+  const panel=addPanel();translate(panel);await loadVisitors(panel);
+ }
+ async function loadVisitors(panel){
+  const list=panel.querySelector('#profileVisitorsList'),status=panel.querySelector('#profileVisitorsStatus');
   const {data,error}=await db.rpc('get_profile_visitors',{p_limit:100});
   if(error){list.innerHTML='<p class="profile-visitors-empty">'+(english()?'Could not load visitors.':'تعذر تحميل الزوار حالياً.')+'</p>';status.textContent=error.message;return}
   const visitors=Array.isArray(data)?data:[];
   const recent=visitors.filter(v=>Date.now()-new Date(v.visited_at).getTime()<=7*86400000).length;
-  $('#profileVisitorsTotal').textContent=String(visitors.length);
-  $('#profileVisitorsNew').textContent=String(recent);
+  panel.querySelector('#profileVisitorsTotal').textContent=String(visitors.length);
+  panel.querySelector('#profileVisitorsNew').textContent=String(recent);
   if(!visitors.length){list.innerHTML='<p class="profile-visitors-empty">'+(english()?'No profile visitors yet. When someone visits your profile, they will appear here.':'لا يوجد زوار حتى الآن. عندما يزورك أحد ستظهر معلوماته هنا.')+'</p>';return}
   list.innerHTML=visitors.map(v=>{
    const name=esc(v.display_name||v.username||'Luvora member'),handle=esc(v.username||'');
