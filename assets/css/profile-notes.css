@@ -44,12 +44,12 @@
 #luvNoteReply{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:43px;border-radius:14px;background:linear-gradient(110deg,#e9aeca,#cbb8ef);color:#4c3455;text-decoration:none;font:800 12px Tajawal}
 @media(prefers-reduced-motion:no-preference){.luv-note-bubble{animation:luvNotePop .28s ease-out}@keyframes luvNotePop{from{opacity:0;transform:translate(-50%,5px) scale(.85)}to{opacity:1;transform:translate(-50%,0) scale(1)}}}
 
-/* Direction-aware scrolling text inside compact note bubbles. */
-.luv-note-bubble{ text-overflow:clip; }
-.luv-note-bubble .luv-note-marquee{display:inline-block;max-width:none;white-space:nowrap;will-change:transform}
-.luv-note-bubble.is-scrolling{ text-align:start; }
-.luv-note-bubble.is-scrolling[dir="rtl"] .luv-note-marquee{animation:luvNoteMarqueeRTL var(--luv-note-duration,5s) linear infinite alternate!important}
-.luv-note-bubble.is-scrolling[dir="ltr"] .luv-note-marquee{animation:luvNoteMarqueeLTR var(--luv-note-duration,5s) linear infinite alternate!important}
-@keyframes luvNoteMarqueeRTL{from{transform:translateX(0)}to{transform:translateX(calc(-1 * var(--luv-note-distance,0px)))}}
-@keyframes luvNoteMarqueeLTR{from{transform:translateX(calc(-1 * var(--luv-note-distance,0px)))}to{transform:translateX(0)}}
-
+/* Seamless, always-on looping marquee for every note bubble. */
+.luv-note-bubble{overflow:hidden!important;text-overflow:clip!important;white-space:nowrap!important}
+.luv-note-bubble.is-scrolling{text-align:start}
+.luv-note-bubble .luv-note-marquee{display:flex;align-items:center;width:max-content;max-width:none;white-space:nowrap;will-change:transform}
+.luv-note-bubble .luv-note-marquee-item{display:block;flex:0 0 auto;padding-inline:18px}
+.luv-note-bubble.is-scrolling[dir="rtl"] .luv-note-marquee{animation:luvNoteLoopRTL var(--luv-note-duration,7s) linear infinite!important}
+.luv-note-bubble.is-scrolling[dir="ltr"] .luv-note-marquee{animation:luvNoteLoopLTR var(--luv-note-duration,7s) linear infinite!important}
+@keyframes luvNoteLoopRTL{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes luvNoteLoopLTR{from{transform:translateX(-50%)}to{transform:translateX(0)}}
