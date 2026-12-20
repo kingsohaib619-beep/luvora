@@ -46,6 +46,7 @@
 @media(prefers-reduced-motion:no-preference){.luv-note-bubble{animation:luvNotePop .28s ease-out}@keyframes luvNotePop{from{opacity:0;transform:translate(-50%,5px) scale(.85)}to{opacity:1;transform:translate(-50%,0) scale(1)}}}
 
 /* Continuous marquee: the repeated note enters again as the previous copy exits. */
+marquee.style.setProperty('--luv-note-dur', (marquee.scrollWidth / 2 / 30) + 's');
 .luv-note-bubble{overflow:hidden!important;isolation:isolate}
 .luv-note-bubble.is-scrolling{text-align:start;text-overflow:clip}
 .luv-note-bubble .luv-note-marquee{display:inline-block;width:max-content;max-width:none;white-space:nowrap;direction:ltr;will-change:transform}
