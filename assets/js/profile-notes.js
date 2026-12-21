@@ -59,7 +59,7 @@
    old?._luvNoteResizeObserver?.disconnect();old?.remove();chip.style.setProperty('padding-top','0px','important');
    const note=notes.get(id),own=id===me?.id;if(!note)return;
    const b=document.createElement('button');b.type='button';b.className='luv-note-bubble';
-   b.setAttribute('aria-label','ملاحظة '+(profiles.get(id)?.display_name||profiles.get(id)?.username||'المستخدم'));
+   const noteProfile=profiles.get(id)||{};b.setAttribute('aria-label','ملاحظة '+(noteProfile.display_name||noteProfile.username||'المستخدم'));
    const noteText=(note.emoji||'')+' '+note.body;
    const isArabic=/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/.test(noteText);
    b.dir=isArabic?'rtl':'ltr';
