@@ -12,13 +12,13 @@
  sheet.addEventListener('touchmove',e=>{if(!dragging)return;currentY=e.touches[0].clientY;const delta=currentY-startY;if(delta>0&&sheet.scrollTop===0){sheet.style.transition='none';sheet.style.transform='translateY('+delta+'px)'}}, {passive:true});
  sheet.addEventListener('touchend',()=>{if(!dragging)return;dragging=false;sheet.style.transition='';if(currentY-startY>105)close();else sheet.style.transform=''});
  // Keep menu identity in sync with the signed-in profile.
- const setIdentity=(name,avatar)=>{const nameNode=$('luvMenuName'),avatarNode=$('luvMenuAvatar');if(nameNode)nameNode.textContent=name||'Soheyb';if(avatarNode){if(avatar){const img=document.createElement('img');img.src=avatar;img.alt='';avatarNode.replaceChildren(img)}else avatarNode.textContent=(name||'Soheyb').trim().charAt(0).toUpperCase()}};
+ const setIdentity=(name,avatar,profile)=>{const nameNode=$('luvMenuName'),avatarNode=$('luvMenuAvatar');if(nameNode)nameNode.innerHTML=window.LuvoraBadges?window.LuvoraBadges.name(name,profile):name||'Soheyb';if(avatarNode){if(avatar){const img=document.createElement('img');img.src=avatar;img.alt='';avatarNode.replaceChildren(img)}else avatarNode.textContent=(name||'Soheyb').trim().charAt(0).toUpperCase()}};
  document.addEventListener('DOMContentLoaded',async()=>{
   setIdentity('Soheyb','');
   const cfg=window.LUVORA_CONFIG;if(!cfg?.SUPABASE_URL||!cfg?.SUPABASE_ANON_KEY||!window.supabase)return;
   try{const db=window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY);const {data:{user}}=await db.auth.getUser();if(!user)return;
-   const {data:p}=await db.from('profiles').select('username,display_name,avatar_url').eq('id',user.id).maybeSingle();
-   if(p)setIdentity(p.display_name||p.username||'Soheyb',p.avatar_url||'');
+   const {data:p}=await db.from('public_profiles').select('id,username,display_name,avatar_url,verified,is_admin').eq('id',user.id).maybeSingle();
+   if(p)setIdentity(p.display_name||p.username||'Soheyb',p.avatar_url||'',p);
   }catch(err){console.warn('Menu profile unavailable',err)}
  });
  // Temporary destinations stay usable until real pages are connected.
