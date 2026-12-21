@@ -42,14 +42,7 @@
  const authorPublic=publicPeople.get(post?.author_id)||{};
  const authorName=owner.display_name||owner.username||original.author_name||original.author_username||'عضو Luvora';
  const authorAvatar=owner.avatar_url||original.author_avatar||'';
- const renderVerifiedBadge=user=>{
-   if(!user)return '';
-   const isAdmin=user.role==='admin'||user.isAdmin===true||user.is_admin===true;
-   const isVerified=user.isVerified===true||user.verified===true;
-   if(isAdmin)return '<span class="luv-verified-badge luv-verified-admin" title="المدير" aria-label="المدير"><svg viewBox="0 0 20 20" aria-hidden="true"><defs><linearGradient id="luvGoldBadge" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd54f"/><stop offset="1" stop-color="#d4a017"/></linearGradient></defs><circle cx="10" cy="10" r="9" fill="url(#luvGoldBadge)"/><path d="m5.6 10.2 2.8 2.7 6-6" fill="none" stroke="#382300" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
-   if(isVerified)return '<span class="luv-verified-badge luv-verified-user" title="حساب موثق" aria-label="حساب موثق"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#3b82f6"/><path d="m5.6 10.2 2.8 2.7 6-6" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
-   return '';
- };
+ const renderVerifiedBadge=user=>window.LuvoraBadges?.badge(user)||'';
  const relativeTime=value=>{if(!value)return 'منشور';const seconds=Math.max(0,Math.floor((Date.now()-new Date(value).getTime())/1000));if(seconds<60)return 'الآن';if(seconds<3600)return 'قبل '+Math.floor(seconds/60)+' د';if(seconds<86400)return 'قبل '+Math.floor(seconds/3600)+' س';if(seconds<30*86400)return 'قبل '+Math.floor(seconds/86400)+' ي';return new Intl.DateTimeFormat('ar',{day:'numeric',month:'short'}).format(new Date(value))};
  const avatar=(url,name)=>url?'<img src="'+esc(url)+'" alt="" loading="lazy" data-luvora-image-fallback="next"><span class="luv-avatar-fallback" hidden>'+esc((name||'م').trim().charAt(0)||'م')+'</span>':'<span class="luv-avatar-fallback">'+esc((name||'م').trim().charAt(0)||'م')+'</span>';
  const reactionCounts={};(reactions||[]).forEach(x=>reactionCounts[x.emoji]=(reactionCounts[x.emoji]||0)+1);
