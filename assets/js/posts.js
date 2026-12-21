@@ -33,7 +33,7 @@
  const {data:commentReactions}=rows.length
   ?await db.from('post_comment_reactions').select('id,comment_id,user_id,reaction_type').in('comment_id',rows.map(x=>x.id))
   :{data:[]};
- const ids=[...new Set([post?.author_id,...rows.map(x=>x.user_id)].filter(Boolean))];
+ const ids=[...new Set([post?.author_id,original?.author_id,...rows.map(x=>x.user_id)].filter(Boolean))];
  const people=new Map();
  if(ids.length){const {data}=await db.from('public_profiles').select('id,username,display_name,avatar_url,verified,is_admin').in('id',ids);(data||[]).forEach(x=>people.set(x.id,x))}
  const owner=people.get(post?.author_id)||{};
