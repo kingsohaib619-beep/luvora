@@ -81,7 +81,7 @@
    if(error)throw error;
    notes=new Map((data||[]).map(n=>[n.user_id,n]));
    const ids=[...new Set([user.id,...notes.keys()])];
-   if(ids.length){const {data:people}=await db.from('public_profiles').select('id,username,display_name,avatar_url').in('id',ids);profiles=new Map((people||[]).map(p=>[p.id,p]))}
+   if(ids.length){const {data:people}=await db.from('public_profiles').select('id,username,display_name,avatar_url,verified,is_admin').in('id',ids);profiles=new Map((people||[]).map(p=>[p.id,p]))}
    renderBubbles();
   }catch(err){console.warn('Luvora Notes unavailable:',err)}finally{refreshing=false}
  }
@@ -107,7 +107,7 @@
  }
  function openViewer(id,note){
   ensureDialogs();const p=profiles.get(id)||{};$('#luvNoteViewEmoji').textContent=note.emoji||'💬';$('#luvNoteViewText').textContent=note.body;
-  $('#luvNoteViewAuthor').textContent=(p.display_name||p.username||'عضو Luvora')+' · ملاحظة لمدة 24 ساعة';
+  $('#luvNoteViewAuthor').innerHTML=(window.LuvoraBadges?window.LuvoraBadges.name(p.display_name||p.username||'عضو Luvora',p):esc(p.display_name||p.username||'عضو Luvora'))+' · ملاحظة لمدة 24 ساعة';
   $('#luvNoteReply').href='chat.html?userId='+encodeURIComponent(id);viewer.showModal();
  }
  function observeStories(){
