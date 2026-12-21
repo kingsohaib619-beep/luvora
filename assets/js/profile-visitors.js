@@ -82,7 +82,7 @@
   if(!visitors.length){list.innerHTML='<p class="profile-visitors-empty">'+(english()?'No profile visitors yet. When someone visits your profile, they will appear here.':'لا يوجد زوار حتى الآن. عندما يزورك أحد ستظهر معلوماته هنا.')+'</p>';return}
   const visitorIds=visitors.map(v=>v.id).filter(Boolean);if(visitorIds.length){const {data:verifiedVisitors}=await getDb().from('public_profiles').select('id,username,display_name,verified,is_admin').in('id',visitorIds);const fresh=new Map((verifiedVisitors||[]).map(p=>[p.id,p]));visitors=visitors.map(v=>({...v,...(fresh.get(v.id)||{verified:false,is_admin:false})}));}
   list.innerHTML=visitors.map(v=>{
-   const name=esc(v.display_name||v.username||'Luvora member'),handle=esc(v.username||'');
+   const name=v.display_name||v.username||'Luvora member',handle=esc(v.username||'');
    const avatar=v.avatar_url?'<img src="'+esc(v.avatar_url)+'" alt="" loading="lazy">':'<span>'+esc(initials(v))+'</span>';
    const badge=window.LuvoraBadges?.badge(v)||'';
    return '<a class="profile-visitor-row" href="profile.html?username='+encodeURIComponent(v.username||'')+'"><span class="profile-visitor-avatar">'+avatar+'</span><span class="profile-visitor-info"><strong>'+name+badge+'</strong><small>@'+handle+'</small></span><time>'+esc(ago(v.visited_at))+'</time><span class="profile-visitor-arrow">‹</span></a>';
