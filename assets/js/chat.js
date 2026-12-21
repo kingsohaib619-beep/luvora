@@ -337,6 +337,8 @@ function setup(){
  $('#cancelReply').onclick=()=>{replyTo=null;$('#replyBar').classList.add('hidden')};
  $('#stickerPicker').innerHTML='<div class="sticker-picker-head"><strong>ملصقات GIPHY</strong><span>ابحث واختر ملصقاً لإرساله</span></div><label class="sticker-search"><span>⌕</span><input id="stickerSearchInput" type="search" placeholder="ابحث عن ملصق..." autocomplete="off"></label><div id="stickerGrid" class="sticker-grid"><div class="sticker-loading">جارٍ تحميل الملصقات...</div></div><div class="sticker-attribution">Powered by GIPHY</div>';
  const stickerPanel=$('#stickerPicker'),stickerGrip=$('.sticker-picker-head');
+  // Keep the floating picker outside the composer so ancestor clipping/stacking cannot hide it.
+  if(stickerPanel.parentElement!==document.body)document.body.appendChild(stickerPanel);
  const stickerPositionKey='luvora-sticker-picker-position-v1';
  const clampSticker=(v,min,max)=>Math.min(Math.max(v,min),max);
  const applyStickerPosition=(left,top)=>{const maxLeft=Math.max(8,innerWidth-stickerPanel.offsetWidth-8),maxTop=Math.max(8,innerHeight-stickerPanel.offsetHeight-8);left=clampSticker(left,8,maxLeft);top=clampSticker(top,8,maxTop);stickerPanel.style.left=left+'px';stickerPanel.style.top=top+'px';stickerPanel.style.right='auto';stickerPanel.style.bottom='auto';return{left,top}};
