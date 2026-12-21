@@ -716,3 +716,11 @@ body.chat-page .sticker-picker{overscroll-behavior:contain;touch-action:pan-y;}
 body.chat-page .sticker-grid{flex:1 1 auto;min-height:0;max-height:calc(55dvh - 112px);overflow-y:auto!important;overflow-x:hidden!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;}
 body.chat-page .sticker-choice{touch-action:pan-y; -webkit-tap-highlight-color:transparent;}
 @media(max-width:760px){body.chat-page .sticker-grid{max-height:calc(52dvh - 112px);min-height:90px;}}
+
+
+/* Floating, draggable sticker window — matches Luvora's movable navigation */
+body.chat-page .sticker-picker{position:fixed!important;z-index:10050!important;left:auto;right:14px;top:auto;bottom:calc(92px + env(safe-area-inset-bottom));width:min(360px,calc(100vw - 24px));max-height:min(470px,68dvh);overflow:hidden;}
+body.chat-page .sticker-picker-head{padding:4px 5px 9px;border-bottom:1px solid #ffffff16;user-select:none;-webkit-user-select:none;cursor:grab;touch-action:none;}
+body.chat-page .sticker-picker-head:active{cursor:grabbing;}
+body.chat-page .sticker-grid{max-height:calc(68dvh - 150px)!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch!important;touch-action:pan-y!important;}
+@media(max-width:760px){body.chat-page .sticker-picker{left:12px;right:12px;bottom:calc(86px + env(safe-area-inset-bottom));width:auto;max-height:68dvh;}}
