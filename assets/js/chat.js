@@ -336,6 +336,19 @@ function setup(){
  $('#messageList').addEventListener('scroll',()=>{if($('#messageList').scrollTop<70)loadOlderMessages()});
  $('#cancelReply').onclick=()=>{replyTo=null;$('#replyBar').classList.add('hidden')};
  $('#stickerPicker').innerHTML='<div class="sticker-picker-head"><strong>ملصقات GIPHY</strong><span>ابحث واختر ملصقاً لإرساله</span></div><label class="sticker-search"><span>⌕</span><input id="stickerSearchInput" type="search" placeholder="ابحث عن ملصق..." autocomplete="off"></label><div id="stickerGrid" class="sticker-grid"><div class="sticker-loading">جارٍ تحميل الملصقات...</div></div><div class="sticker-attribution">Powered by GIPHY</div>';
+ const stickerPanel=$('#stickerPicker'),stickerGrip=$('.sticker-picker-head');
+ const stickerPositionKey='luvora-sticker-picker-position-v1';
+ const clampSticker=(v,min,max)=>Math.min(Math.max(v,min),max);
+ const applyStickerPosition=(left,top)=>{const maxLeft=Math.max(8,innerWidth-stickerPanel.offsetWidth-8),maxTop=Math.max(8,innerHeight-stickerPanel.offsetHeight-8);left=clampSticker(left,8,maxLeft);top=clampSticker(top,8,maxTop);stickerPanel.style.left=left+'px';stickerPanel.style.top=top+'px';stickerPanel.style.right='auto';stickerPanel.style.bottom='auto';return{left,top}};
+ let savedStickerPos=null;try{savedStickerPos=JSON.parse(localStorage.getItem(stickerPositionKey)||'null')}catch{}
+ if(savedStickerPos&&Number.isFinite(savedStickerPos.left)&&Number.isFinite(savedStickerPos.top)){requestAnimationFrame(()=>applyStickerPosition(savedStickerPos.left,savedStickerPos.top))}
+ let stickerDrag=null;
+ stickerGrip.style.cursor='grab';stickerGrip.style.touchAction='none';
+ stickerGrip.addEventListener('pointerdown',e=>{if(e.button!==undefined&&e.button!==0)return;e.preventDefault();const rect=stickerPanel.getBoundingClientRect();stickerDrag={id:e.pointerId,x:e.clientX,y:e.clientY,left:rect.left,top:rect.top,moved:false};stickerGrip.setPointerCapture?.(e.pointerId);stickerGrip.style.cursor='grabbing'});
+ stickerGrip.addEventListener('pointermove',e=>{if(!stickerDrag||e.pointerId!==stickerDrag.id)return;const dx=e.clientX-stickerDrag.x,dy=e.clientY-stickerDrag.y;if(Math.abs(dx)+Math.abs(dy)>3)stickerDrag.moved=true;if(stickerDrag.moved)applyStickerPosition(stickerDrag.left+dx,stickerDrag.top+dy)});
+ const finishStickerDrag=e=>{if(!stickerDrag||e.pointerId!==stickerDrag.id)return;if(stickerDrag.moved){const rect=stickerPanel.getBoundingClientRect(),pos=applyStickerPosition(rect.left,rect.top);try{localStorage.setItem(stickerPositionKey,JSON.stringify(pos))}catch{}}stickerDrag=null;stickerGrip.style.cursor='grab'};
+ stickerGrip.addEventListener('pointerup',finishStickerDrag);stickerGrip.addEventListener('pointercancel',finishStickerDrag);
+ window.addEventListener('resize',()=>{if(stickerPanel.style.left&&stickerPanel.style.top){const rect=stickerPanel.getBoundingClientRect();applyStickerPosition(rect.left,rect.top)}});
  $('#stickerSearchInput').addEventListener('input',e=>{clearTimeout(stickerSearchTimer);stickerSearchTimer=setTimeout(()=>loadOnlineStickers(e.target.value.trim()),350)});
  $('#emojiToggle').onclick=()=>{const panel=$('#stickerPicker');panel.classList.toggle('hidden');$('#emojiToggle').setAttribute('aria-expanded',String(!panel.classList.contains('hidden')));if(!panel.classList.contains('hidden')&&!$('#stickerGrid').dataset.loaded){$('#stickerGrid').dataset.loaded='1';loadOnlineStickers()}};
  $('#recordButton').onclick=()=>{if(recorder?.state==='recording')stopVoiceRecording();else if(voiceFile)return;else startVoiceRecording()};
