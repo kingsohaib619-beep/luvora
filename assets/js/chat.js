@@ -20,9 +20,15 @@ let stickerSearchTimer=null,stickerRequest=0;
 function stickerBody(url){return STICKER_PREFIX+encodeURIComponent(url)+']'}
 function stickerUrl(body){
  if(typeof body!=='string'||!body.startsWith(STICKER_PREFIX)||!body.endsWith(']'))return null;
- try{const url=new URL(decodeURIComponent(body.slice(STICKER_PREFIX.length,-1)));return url.protocol==='https:'&&/(^|\\.)giphy\\.com$/i.test(url.hostname)?url.href:null}catch(_){return null}
+ try{const url=new URL(decodeURIComponent(body.slice(STICKER_PREFIX.length,-1)));return url.protocol==='https:'&&/(^|\.)giphy\.com$/i.test(url.hostname)?url.href:null}catch(_){return null}
 }
-async function sendSticker(url){if(!active||busy||!stickerUrl(stickerBody(url)))return;$('#stickerPicker').classList.add('hidden');$('#emojiToggle').setAttribute('aria-expanded','false');await sendMessage(stickerBody(url))}
+async function sendSticker(url){
+ if(!active){status('افتح محادثة أولاً لإرسال الملصق.');return}
+ if(busy){status('انتظر حتى يكتمل إرسال الرسالة الحالية.');return}
+ const body=stickerBody(url);if(!stickerUrl(body)){status('رابط الملصق غير صالح. اختر ملصقاً آخر.');return}
+ const sent=await sendMessage(body);
+ if(sent){$('#stickerPicker').classList.add('hidden');$('#emojiToggle').setAttribute('aria-expanded','false')}
+}
 async function loadOnlineStickers(query=''){
  const grid=$('#stickerGrid'),request=++stickerRequest;
  if(!grid)return;grid.innerHTML='<div class="sticker-loading">جارٍ تحميل الملصقات...</div>';
