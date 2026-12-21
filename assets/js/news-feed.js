@@ -291,7 +291,7 @@
  }
  function inlineAvatar(person){
   const name=person?.display_name||person?.username||'مستخدم';
-  return '<span class="luv-inline-comment-avatar">'+(person?.avatar_url?'<img src="'+esc(person.avatar_url)+'" alt="" width="36" height="36" loading="lazy" data-luvora-image-fallback="next"><span hidden>'+esc(name.charAt(0))+'</span>':'<span>'+esc(name.charAt(0))+'</span>')+'</span>';
+  return (window.LuvoraUserAvatar?.markup(person,'<span class="luv-inline-comment-avatar">'+(person?.avatar_url?'<img src="'+esc(person.avatar_url)+'" alt="" width="36" height="36" loading="lazy" data-luvora-image-fallback="next"><span hidden>'+esc(name.charAt(0))+'</span>':'<span>'+esc(name.charAt(0))+'</span>')+'</span>','luv-inline-comment-avatar-button')||'<span class="luv-inline-comment-avatar">'+(person?.avatar_url?'<img src="'+esc(person.avatar_url)+'" alt="" width="36" height="36" loading="lazy" data-luvora-image-fallback="next"><span hidden>'+esc(name.charAt(0))+'</span>':'<span>'+esc(name.charAt(0))+'</span>')+'</span>';
  }
  function renderInlineComment(comment,children,people,reactions,depth=0){
   const person=people.get(comment.user_id)||{},name=person.display_name||person.username||'مستخدم';
