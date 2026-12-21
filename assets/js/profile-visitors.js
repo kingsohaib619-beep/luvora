@@ -85,7 +85,7 @@
    const name=v.display_name||v.username||'Luvora member',handle=esc(v.username||'');
    const avatar=v.avatar_url?'<img src="'+esc(v.avatar_url)+'" alt="" loading="lazy">':'<span>'+esc(initials(v))+'</span>';
    const badge=window.LuvoraBadges?.badge(v)||'';
-   return '<a class="profile-visitor-row" href="profile.html?username='+encodeURIComponent(v.username||'')+'"><span class="profile-visitor-avatar">'+avatar+'</span><span class="profile-visitor-info"><strong>'+name+badge+'</strong><small>@'+handle+'</small></span><time>'+esc(ago(v.visited_at))+'</time><span class="profile-visitor-arrow">‹</span></a>';
+   return '<a class="profile-visitor-row" href="profile.html?username='+encodeURIComponent(v.username||'')+'"><span class="profile-visitor-avatar">'+avatar+'</span><span class="profile-visitor-info"><strong>'+(window.LuvoraBadges?window.LuvoraBadges.name(name,v):esc(name))+'</strong><small>@'+handle+'</small></span><time>'+esc(ago(v.visited_at))+'</time><span class="profile-visitor-arrow">‹</span></a>';
   }).join('');
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>init().catch(e=>console.warn('Profile visitors unavailable:',e)));
