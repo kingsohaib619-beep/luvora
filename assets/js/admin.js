@@ -23,6 +23,7 @@ function renderPagination(){
  const pages=Math.max(1,Math.ceil(totalUsers/pageSize));
  box.innerHTML='<button type="button" data-user-page="'+Math.max(0,page-1)+'" '+(page===0?'disabled':'')+'>السابق</button><span>صفحة '+(page+1)+' من '+pages+' · '+totalUsers.toLocaleString('ar-DZ')+' مستخدم</span><button type="button" data-user-page="'+Math.min(pages-1,page+1)+'" '+(page>=pages-1?'disabled':'')+'>التالي</button>';
 }
+let adminBadgeProfiles=new Map();
 function renderUserRows(rows){
  $('usersTable').innerHTML=rows.length?rows.map(x=>{
   const banned=activeBan(x.banned_until);
