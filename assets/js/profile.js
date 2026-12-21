@@ -103,8 +103,8 @@ function makeProfileMoreMenu(username,{isSelf=false,onShare,onCustomize,onReport
  return wrap;
 }
 
-const username=new URLSearchParams(location.search).get('username')?.trim().replace(/^@/,'').toLowerCase();
-if(username){
+const profileParams=new URLSearchParams(location.search),requestedUserId=profileParams.get('userId'),username=profileParams.get('username')?.trim().replace(/^@/,'').toLowerCase();
+if(username||requestedUserId){
 $('#publicProfileStatus').classList.remove('hidden');
 const cfg=window.LUVORA_CONFIG||{};
 const ready=cfg.SUPABASE_URL?.startsWith('https://')&&cfg.SUPABASE_ANON_KEY&&!cfg.SUPABASE_ANON_KEY.startsWith('YOUR_');
@@ -119,8 +119,8 @@ async function init(){
  const username=new URLSearchParams(location.search).get('username')?.trim().replace(/^@/,'').toLowerCase();
  if(!username||!/^[a-z0-9_]{3,20}$/.test(username)){status('اسم المستخدم غير صحيح.');return}
  // Read from the restricted view so public profile pages never expose email or role.
- const {data:p,error}=await db.from('public_profiles').select('id,username,display_name,bio,avatar_url,gender,cover_url,verified,is_admin,profile_music_url,profile_music_title,is_private').eq('username',String(username).toLowerCase()).maybeSingle();
- if(error||!p){status(error?'تعذر تحميل الملف الشخصي. تأكد من تشغيل تحديث قاعدة البيانات.':'لم نعثر على مستخدم بهذا الاسم. تأكد من كتابة Username بصورة صحيحة.');return}
+ const {data:p,error}=await db.from('public_profiles').select('id,username,display_name,bio,avatar_url,gender,cover_url,verified,is_admin,profile_music_url,profile_music_title,is_private').eq(requestedUserId?'id':'username',requestedUserId||String(username).toLowerCase()).maybeSingle();
+ if(error||!p){status(error?'تعذر تحميل الملف الشخصي.':'هذا الحساب محذوف أو غير متاح حالياً.');return}
  // Render the profile first. Safety metadata is optional and must never block profile loading.
  $('#publicProfileStatus').classList.add('hidden');$('#publicProfileCard').classList.remove('hidden');addProfileCoverChangeButton(false);
  try{
