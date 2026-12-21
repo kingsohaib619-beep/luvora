@@ -379,7 +379,19 @@ $('#profileForm').onsubmit=async e=>{
 $('#profileSignOutPage').onclick=async()=>{
  const en=localStorage.getItem('luvora-language')==='en';
  if(!confirm(en?'Are you sure you want to sign out?':'هل أنت متأكد أنك تريد تسجيل الخروج؟'))return;
- if(db)await db.auth.signOut();location.replace('index.html');
+ const button=$('#profileSignOutPage');
+ if(button){button.disabled=true;button.setAttribute('aria-busy','true')}
+ try{
+  if(!db)throw new Error(en?'Authentication service is unavailable.':'خدمة تسجيل الدخول غير متاحة حالياً.');
+  const {error}=await db.auth.signOut();
+  if(error)throw error;
+  // Always land on the dedicated sign-in screen after a successful logout.
+  location.replace('/login.html?loggedout=1');
+ }catch(error){
+  console.error('Luvora profile sign-out failed:',error);
+  if(button){button.disabled=false;button.removeAttribute('aria-busy')}
+  alert(en?'Could not sign out. Please try again.':'تعذر تسجيل الخروج. حاول مرة أخرى.');
+ }
 };
 init().catch(err=>{const el=$('#publicProfileStatus');$('#profileCard')?.classList.add('hidden');if(el){el.textContent='تعذر تحميل بروفايلك: '+(err?.message||'حدث خطأ غير متوقع.');el.classList.remove('hidden')}console.error('Luvora profile initialization failed:',err)});
 }
