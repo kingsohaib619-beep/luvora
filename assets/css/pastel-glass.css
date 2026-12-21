@@ -96,3 +96,76 @@ td,th{border-color:rgba(128,95,126,.13)!important}
 .lv-nav-drag-handle{position:absolute!important;top:-11px!important;left:50%!important;transform:translateX(-50%)!important;width:38px!important;height:7px!important;border-radius:99px!important;background:rgba(255,255,255,.92)!important;border:1px solid rgba(48,37,54,.18)!important;box-shadow:0 2px 8px rgba(48,37,54,.16)!important;cursor:grab!important;touch-action:none!important;z-index:2!important}
 .lv-nav-drag-handle:active,.lv-nav-drag-handle.is-dragging{cursor:grabbing!important;background:#f4b6c8!important}
 .lv-nav-drag-handle:focus-visible{outline:3px solid #9e5e86!important;outline-offset:3px!important}
+
+
+/* LUVORA GLOBAL PASTEL GLASS HARMONIZATION — legacy component cleanup */
+:root{
+ --bg:#ead6e6;--panel:rgba(255,255,255,.56);--card:rgba(255,255,255,.56);
+ --text:var(--lv-ink);--muted:var(--lv-muted);--line:rgba(255,255,255,.72);
+ --pink:var(--lv-accent);--purple:var(--lv-accent-deep);
+ --primary:var(--lv-accent);--surface:rgba(255,255,255,.5);
+}
+body,body *{scrollbar-color:rgba(158,94,134,.35) transparent}
+button,.btn,.text-btn,.pill,.activity-tab,.profile-tab,.profile-tabs button,
+.toolbar-icon,.tool-btn,.luv-menu-item,.luv-menu-settings,.luv-menu-logout,
+.luv-story-add,.luv-feed-publish,.luv-news-refresh,.profile-music-toggle,
+#profileSignOutPage,#profileHomeLink{
+ border-radius:var(--lv-pill);
+}
+button:not(.lv-nav-item),.btn,.text-btn,.ghost,.soft-btn,.pill,
+.luv-menu-item,.luv-menu-settings,.luv-menu-logout{
+ transition:background .24s ease,color .24s ease,border-color .24s ease,
+ transform .24s cubic-bezier(.2,.8,.2,1),box-shadow .24s ease!important;
+}
+.btn:not(.secondary),.luv-feed-publish,.login-submit{
+ background:linear-gradient(120deg,#bd8bb5 0%,#d99bb8 52%,#e9a9bd 100%)!important;
+ color:#fff!important;border:1px solid rgba(255,255,255,.82)!important;
+ box-shadow:0 10px 24px rgba(158,94,134,.2)!important;
+}
+.btn.secondary,.ghost,.text-btn,.pill,.activity-tab:not(.active),
+.profile-tab:not(.active),.profile-tabs button:not(.active){
+ background:rgba(255,255,255,.48)!important;color:var(--lv-ink)!important;
+ border:1px solid rgba(255,255,255,.76)!important;
+}
+input:not([type=checkbox]):not([type=radio]):not([type=file]),
+textarea,select{
+ background:rgba(255,255,255,.62)!important;color:var(--lv-ink)!important;
+ border:1px solid rgba(255,255,255,.82)!important;border-radius:20px!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.65)!important;
+}
+input::placeholder,textarea::placeholder{color:#887b89!important;opacity:1}
+label,.form-card label,.auth-card label,.profile-form-grid label,.links-fields label{color:var(--lv-ink)!important}
+.panel,.section,.auth-card,.form-card,.profile-card,.activity-panel,.inbox-panel,
+.chat-sidebar,.chat-main,.data-section,.users-search-wrap,.table-wrap,
+.luv-menu-sheet,.settings-panel,.settings-visitors-panel{
+ background:rgba(255,255,255,.55)!important;color:var(--lv-ink)!important;
+ border:1px solid rgba(255,255,255,.76)!important;border-radius:30px!important;
+ box-shadow:var(--lv-shadow)!important;backdrop-filter:blur(24px) saturate(130%)!important;
+ -webkit-backdrop-filter:blur(24px) saturate(130%)!important;
+}
+.luv-menu-overlay{background:rgba(65,43,67,.22)!important;backdrop-filter:blur(5px)}
+.luv-menu-head,.luv-menu-profile,.luv-menu-group{border-color:rgba(128,95,126,.15)!important}
+.luv-menu-item,.luv-menu-settings{color:var(--lv-ink)!important}
+.luv-menu-item:hover,.luv-menu-settings:hover{background:rgba(244,182,200,.32)!important}
+.luv-menu-logout{background:rgba(190,90,120,.12)!important;color:#914d69!important;border:1px solid rgba(190,90,120,.2)!important}
+.toast{background:rgba(255,255,255,.9)!important;color:var(--lv-ink)!important;border:1px solid #fff!important;border-radius:var(--lv-pill)!important;box-shadow:var(--lv-shadow)!important;backdrop-filter:blur(20px)}
+.profile-visitors-panel,.settings-visitors-panel{
+ color:var(--lv-ink)!important;background:rgba(255,255,255,.54)!important;
+ border:1px solid rgba(255,255,255,.78)!important;border-radius:28px!important;
+ box-shadow:var(--lv-shadow)!important;backdrop-filter:blur(24px)!important;
+}
+.profile-visitors-head h2,.profile-visitor-info strong{color:var(--lv-ink)!important}
+.profile-visitors-head p,.profile-visitors-stats span,.profile-visitor-info small,
+.profile-visitor-row time,.profile-visitors-empty,.profile-visitors-status{color:var(--lv-muted)!important}
+.profile-visitors-eye{background:linear-gradient(135deg,rgba(217,195,219,.8),rgba(244,182,200,.72))!important;color:#704e70!important;border:1px solid rgba(255,255,255,.8)!important;border-radius:16px!important}
+.profile-visitors-stats>div,.settings-visitors-panel .profile-visitors-stats>div{
+ background:rgba(255,255,255,.55)!important;border:1px solid rgba(255,255,255,.82)!important;border-radius:20px!important;
+}
+.profile-visitors-stats strong{color:var(--lv-accent-deep)!important}
+.profile-visitor-row{border-color:rgba(128,95,126,.14)!important}
+.profile-visitor-avatar,.settings-visitors-panel .profile-visitor-avatar{background:linear-gradient(135deg,#b98db8,#e9aabd)!important;color:#fff!important}
+.profile-visitor-arrow{color:var(--lv-accent-deep)!important}
+@media(max-width:760px){
+ .settings-visitors-panel,.profile-visitors-panel{padding:15px!important;border-radius:24px!important}
+}
+@media(prefers-reduced-motion:reduce){button,*{scroll-behavior:auto!important}}
