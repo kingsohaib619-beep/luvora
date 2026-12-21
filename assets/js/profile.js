@@ -127,7 +127,7 @@ async function init(){
  const username=new URLSearchParams(location.search).get('username')?.trim().replace(/^@/,'').toLowerCase();
  if(!username||!/^[a-z0-9_]{3,20}$/.test(username)){status('اسم المستخدم غير صحيح.');return}
  // Read from the restricted view so public profile pages never expose email or role.
- const {data:p,error}=await db.from('public_profiles').select('username,display_name,bio,avatar_url,gender,cover_url,verified,is_admin,profile_music_url,profile_music_title,is_private').eq('username',String(username).toLowerCase()).maybeSingle();
+ const {data:p,error}=await db.from('public_profiles').select('id,username,display_name,bio,avatar_url,gender,cover_url,verified,is_admin,profile_music_url,profile_music_title,is_private').eq('username',String(username).toLowerCase()).maybeSingle();
  if(error||!p){status(error?'تعذر تحميل الملف الشخصي. تأكد من تشغيل تحديث قاعدة البيانات.':'لم نعثر على مستخدم بهذا الاسم. تأكد من كتابة Username بصورة صحيحة.');return}
  // Render the profile first. Safety metadata is optional and must never block profile loading.
  $('#publicProfileStatus').classList.add('hidden');$('#publicProfileCard').classList.remove('hidden');addProfileCoverChangeButton(false);
@@ -139,7 +139,7 @@ async function init(){
   if(!safetyResult.error)safety=safetyResult.data;
   if(safety?.blocked_me){$('#publicProfileCard').classList.add('hidden');status('لا يمكنك عرض هذا الملف الشخصي.');return}
  }catch(safetyCheckError){console.warn('Profile safety check unavailable; continuing profile display:',safetyCheckError)}
- $('#publicName').textContent=p.display_name||'عضو Luvora';
+ $('#publicName').innerHTML=window.LuvoraBadges?window.LuvoraBadges.name(p.display_name||'عضو Luvora',p):p.display_name||'عضو Luvora';
  setProfileNameDirection($('#publicName'),$('#publicName').closest('.profile-name-group'));
  renderProfileVerifiedBadge($('#publicVerifiedBadge'),p);
  $('#publicUsername').textContent='@'+p.username;
@@ -242,7 +242,7 @@ function render(){
  const p=currentProfile||{},isAdmin=p.role==='admin',cover=$('#profileCover'),coverImage=$('#profileCoverImage');
  if(p.cover_url){coverImage.src=p.cover_url;coverImage.classList.remove('hidden')}else{coverImage.removeAttribute('src');coverImage.classList.add('hidden')}
  cover.classList.toggle('has-cover',!!p.cover_url);
- $('#profileDisplayName').textContent=p.display_name||user?.user_metadata?.display_name||user?.email?.split('@')[0]||'عضو Luvora';
+ $('#profileDisplayName').innerHTML=window.LuvoraBadges?window.LuvoraBadges.name(p.display_name||p.username||'عضو Luvora',p):p.display_name||p.username||'عضو Luvora';
  setProfileNameDirection($('#profileDisplayName'),$('#profileDisplayName').closest('.profile-name-group'));
  renderProfileVerifiedBadge($('#profileVerifiedBadge'),{...p,is_admin:isAdmin});
  $('#profileEmail').textContent=user?.email||'';
