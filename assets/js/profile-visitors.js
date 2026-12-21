@@ -83,7 +83,7 @@
   list.innerHTML=visitors.map(v=>{
    const name=esc(v.display_name||v.username||'Luvora member'),handle=esc(v.username||'');
    const avatar=v.avatar_url?'<img src="'+esc(v.avatar_url)+'" alt="" loading="lazy">':'<span>'+esc(initials(v))+'</span>';
-   const badge=v.is_admin?'<i class="visitor-admin" title="مدير">✓</i>':v.verified?'<i class="visitor-verified" title="موثّق">✓</i>':'';
+   const badge=window.LuvoraBadges?.badge(v)||'';
    return '<a class="profile-visitor-row" href="profile.html?username='+encodeURIComponent(v.username||'')+'"><span class="profile-visitor-avatar">'+avatar+'</span><span class="profile-visitor-info"><strong>'+name+badge+'</strong><small>@'+handle+'</small></span><time>'+esc(ago(v.visited_at))+'</time><span class="profile-visitor-arrow">‹</span></a>';
   }).join('');
  }
