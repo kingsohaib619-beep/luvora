@@ -177,7 +177,7 @@
   if(activeStory>=group.stories.length){if(activeGroup<groups.length-1){activeGroup++;activeStory=0;return showCurrentStory()}return closeViewer()}
   if(activeStory<0){if(activeGroup>0){activeGroup--;activeStory=groups[activeGroup].stories.length-1;return showCurrentStory()}activeStory=0}
   stopStoryAudio();document.querySelector('.luv-story-playing-music')?.remove();const s=group.stories[activeStory],p=group.user,media=$('#luvStoryMedia'),isOwn=p.id===user.id;
-  $('#luvStoryViewerUser').innerHTML='<img src="'+esc(avatar(p))+'" alt=""><span><b>'+esc(displayName(p))+'</b><small>@'+esc(p.username||'member')+'</small></span>'+(p.is_admin?'<i class="luv-story-verified is-admin" title="المدير">✓</i>':(p.verified?'<i class="luv-story-verified">✓</i>':''));
+  $('#luvStoryViewerUser').innerHTML='<img src="'+esc(avatar(p))+'" alt=""><span><b>'+(window.LuvoraBadges?window.LuvoraBadges.name(displayName(p),p):esc(displayName(p)))+'</b><small>@'+esc(p.username||'member')+'</small></span>';
   $('#luvStoryViewerCaption').textContent=s.caption||'';
   $('#luvStoryProgress').innerHTML=group.stories.map((_,i)=>'<span class="'+(i<activeStory?'done':i===activeStory?'current':'')+'"><i></i></span>').join('');
   $('#luvStoryOwnerMeta').textContent=isOwn?'قصتك · 24 ساعة':new Date(s.created_at).toLocaleTimeString('ar',{hour:'2-digit',minute:'2-digit'});
