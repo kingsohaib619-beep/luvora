@@ -13,7 +13,7 @@
    const name=p.display_name||p.username||'Luvora';
    const nameEl=$('#vibelyHomeName'),avatar=$('#vibelyHomeAvatar');
    if(nameEl)nameEl.innerHTML=window.LuvoraBadges?window.LuvoraBadges.name(name,p):name;
-   if(avatar&&p.avatar_url){const img=document.createElement('img');img.src=p.avatar_url;img.alt='';avatar.replaceChildren(img)}
+   if(avatar){avatar.dataset.luvoraUserId=p.id;avatar.setAttribute('role','button');avatar.tabIndex=0}if(avatar&&p.avatar_url){const img=document.createElement('img');img.src=p.avatar_url;img.alt='';avatar.replaceChildren(img)}
    else if(avatar)avatar.textContent=(name.trim()[0]||'L').toUpperCase();
   }catch(error){console.warn('Home profile chip unavailable',error)}
  });
