@@ -709,3 +709,10 @@ body.chat-page .sticker-attribution{text-align:center;color:#a99bad;font-size:9p
 body.chat-page #messageList .sent-sticker-image{display:block;width:auto!important;max-width:min(190px,48vw)!important;height:auto!important;max-height:190px!important;object-fit:contain;border-radius:10px;background:transparent}
 body.chat-page #messageList .message-bubble:has(.sent-sticker-image){padding:3px 6px!important;background:transparent!important;border:0!important;box-shadow:none!important}
 @media(max-width:760px){body.chat-page .sticker-picker{right:8px;bottom:64px;width:min(330px,calc(100vw - 20px));max-height:52dvh}}
+
+
+/* Sticker picker: reliable touch scrolling on iPhone */
+body.chat-page .sticker-picker{overscroll-behavior:contain;touch-action:pan-y;}
+body.chat-page .sticker-grid{flex:1 1 auto;min-height:0;max-height:calc(55dvh - 112px);overflow-y:auto!important;overflow-x:hidden!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;}
+body.chat-page .sticker-choice{touch-action:pan-y; -webkit-tap-highlight-color:transparent;}
+@media(max-width:760px){body.chat-page .sticker-grid{max-height:calc(52dvh - 112px);min-height:90px;}}
