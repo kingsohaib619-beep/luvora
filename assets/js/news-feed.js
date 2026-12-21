@@ -52,7 +52,7 @@
   const fallback='<span class="luv-feed-avatar-fallback">'+esc(name.trim().charAt(0)||'م')+'</span>';
   return '<span class="luv-feed-avatar">'+(person?.avatar_url?'<img src="'+esc(person.avatar_url)+'" alt="" width="48" height="48" loading="lazy" data-luvora-image-fallback="next">'+fallback.replace('<span class="luv-feed-avatar-fallback">','<span class="luv-feed-avatar-fallback" hidden>'):fallback)+'</span>';
  };
- const verified=p=>p?.is_admin?'<span class="luv-feed-verified admin" title="إدارة">✓</span>':p?.verified?'<span class="luv-feed-verified" title="حساب موثق">✓</span>':'';
+ const verified=p=>window.LuvoraBadges?.badge(p)||'';
  const profileUrl=username=>'profile.html?username='+encodeURIComponent(username||'');
  const postUrl=p=>{const u=new URL(profileUrl(p.author?.username),location.href);u.searchParams.set('post',p.id);return u.href};
  function mediaMarkup(p){
