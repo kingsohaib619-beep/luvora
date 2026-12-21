@@ -12,7 +12,7 @@
  sheet.addEventListener('touchmove',e=>{if(!dragging)return;currentY=e.touches[0].clientY;const delta=currentY-startY;if(delta>0&&sheet.scrollTop===0){sheet.style.transition='none';sheet.style.transform='translateY('+delta+'px)'}}, {passive:true});
  sheet.addEventListener('touchend',()=>{if(!dragging)return;dragging=false;sheet.style.transition='';if(currentY-startY>105)close();else sheet.style.transform=''});
  // Keep menu identity in sync with the signed-in profile.
- const setIdentity=(name,avatar,profile)=>{const nameNode=$('luvMenuName'),avatarNode=$('luvMenuAvatar');if(nameNode)nameNode.innerHTML=window.LuvoraBadges?window.LuvoraBadges.name(name,profile):name||'Soheyb';if(avatarNode){if(avatar){const img=document.createElement('img');img.src=avatar;img.alt='';avatarNode.replaceChildren(img)}else avatarNode.textContent=(name||'Soheyb').trim().charAt(0).toUpperCase()}};
+ const setIdentity=(name,avatar,profile)=>{const nameNode=$('luvMenuName'),avatarNode=$('luvMenuAvatar');if(nameNode)nameNode.innerHTML=window.LuvoraBadges?window.LuvoraBadges.name(name,profile):name||'Soheyb';if(avatarNode){if(profile?.id){avatarNode.dataset.luvoraUserId=profile.id;avatarNode.setAttribute('role','button');avatarNode.tabIndex=0}if(avatar){const img=document.createElement('img');img.src=avatar;img.alt='';avatarNode.replaceChildren(img)}else avatarNode.textContent=(name||'Soheyb').trim().charAt(0).toUpperCase()}};
  document.addEventListener('DOMContentLoaded',async()=>{
   setIdentity('Soheyb','');
   const cfg=window.LUVORA_CONFIG;if(!cfg?.SUPABASE_URL||!cfg?.SUPABASE_ANON_KEY||!window.supabase)return;
