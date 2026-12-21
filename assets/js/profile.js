@@ -231,7 +231,7 @@ function renderAvatar(url,gender){
  else{img.removeAttribute('src');img.classList.add('hidden');fallback.src=gender==='female'?'assets/avatar-default-female.svg':'assets/avatar-default-male.svg';fallback.classList.toggle('hidden',!gender);symbol.classList.toggle('hidden',!!gender)}
 }
 function render(){
- const p=currentProfile||{},isAdmin=p.role==='admin',cover=$('#profileCover'),coverImage=$('#profileCoverImage');
+ const p=currentProfile||{},isAdmin=p.is_admin===true,cover=$('#profileCover'),coverImage=$('#profileCoverImage');
  if(p.cover_url){coverImage.src=p.cover_url;coverImage.classList.remove('hidden')}else{coverImage.removeAttribute('src');coverImage.classList.add('hidden')}
  cover.classList.toggle('has-cover',!!p.cover_url);
  $('#profileDisplayName').textContent=p.display_name||p.username||'عضو Luvora';
