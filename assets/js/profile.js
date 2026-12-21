@@ -13,17 +13,9 @@ function setProfileNameDirection(nameElement,groupElement){
 
 function renderProfileVerifiedBadge(element,profile){
  if(!element)return;
- const isAdmin=profile?.role==='admin'||profile?.isAdmin===true||profile?.is_admin===true;
- const isVerified=profile?.isVerified===true||profile?.verified===true;
- const visible=isAdmin||isVerified;
- element.hidden=!visible;
- element.classList.toggle('is-admin',isAdmin);
- if(!visible){element.replaceChildren();element.removeAttribute('title');element.removeAttribute('aria-label');return}
- const label=isAdmin?'مدير Luvora':'حساب موثّق';
- element.title=label;element.setAttribute('aria-label',label);
- element.innerHTML=isAdmin
-  ?'<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="9" fill="#d4a017"/><path d="m5.6 10.2 2.8 2.7 6-6" fill="none" stroke="#382300" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'
-  :'<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="9" fill="#3b82f6"/><path d="m5.6 10.2 2.8 2.7 6-6" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+ const html=window.LuvoraBadges?.badge(profile)||'';
+ element.hidden=!html;
+ element.innerHTML=html;
 }
 
 
@@ -272,7 +264,7 @@ async function init(){
  if(sessionError)throw sessionError;
  user=sessionData.session?.user||null;
  if(!user){location.replace('index.html');return}
- const {data:p,error:pe}=await db.from('profiles').select('id,display_name,bio,avatar_url,gender,cover_url,username,verified,is_admin,profile_music_url,profile_music_title,is_private,hide_presence').eq('id',user.id).maybeSingle();
+ const {data:p,error:pe}=await db.from('public_profiles').select('id,display_name,bio,avatar_url,gender,cover_url,username,verified,is_admin,profile_music_url,profile_music_title,is_private,hide_presence').eq('id',user.id).maybeSingle();
  if(pe){status('تعذر تحميل الملف الشخصي: '+pe.message);return}
  currentProfile=p||{};
  if(!currentProfile.username){const base=(user.email?.split('@')[0]||'member').toLowerCase().replace(/[^a-z0-9_]/g,'').slice(0,12)||'member';currentProfile.username=base+'_'+user.id.replace(/-/g,'').slice(0,6);db.from('profiles').update({username:currentProfile.username}).eq('id',user.id).then(({error:ue})=>{if(ue)console.warn('Could not initialize profile username:',ue.message)}).catch(e=>console.warn('Could not initialize profile username:',e))}
