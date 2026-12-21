@@ -38,7 +38,7 @@
  if(ids.length){const {data}=await db.from('public_profiles').select('id,username,display_name,avatar_url,verified,is_admin').in('id',ids);(data||[]).forEach(x=>people.set(x.id,x))}
  const owner=people.get(post?.author_id)||{};
  const publicPeople=new Map();
- if(ids.length){const {data}=await db.from('public_profiles').select('id,verified').in('id',ids);(data||[]).forEach(x=>publicPeople.set(x.id,x))}
+ if(ids.length){const {data}=await db.from('public_profiles').select('id,verified,is_admin').in('id',ids);(data||[]).forEach(x=>publicPeople.set(x.id,x))}
  const authorPublic=publicPeople.get(post?.author_id)||{};
  const authorName=owner.display_name||owner.username||original.author_name||original.author_username||'عضو Luvora';
  const authorAvatar=owner.avatar_url||original.author_avatar||'';
@@ -237,7 +237,7 @@
  async function openSharedPost(sharedPostId){
   const {data:post,error}=await db.from('posts').select('id,author_id,post_type,content,media_url,media_type,created_at,original_post_id').eq('id',sharedPostId).maybeSingle();
   if(error||!post){const grid=$('#luvPostsGrid');if(grid)grid.innerHTML='<p class="luv-post-loading">تعذر العثور على المنشور أو ليست لديك صلاحية لعرضه.</p>';return}
-  const {data:author}=await db.from('public_profiles').select('username,display_name,avatar_url').eq('id',post.author_id).maybeSingle();
+  const {data:author}=await db.from('public_profiles').select('id,username,display_name,avatar_url,verified,is_admin').eq('id',post.author_id).maybeSingle();
   const sharedPost={...post,author_username:author?.username||state.username,author_name:author?.display_name||author?.username||'عضو Luvora',author_avatar:author?.avatar_url||''};
   await openPost(sharedPost);
  }
