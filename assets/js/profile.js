@@ -185,7 +185,7 @@ async function init(){
  }
  if(p.avatar_url){$('#publicAvatar').src=p.avatar_url;$('#publicAvatar').dataset.luvoraUserId=p.id;$('#publicAvatar').classList.remove('hidden')}
  else if(p.gender){$('#publicAvatarDefault').src=p.gender==='female'?'assets/avatar-default-female.svg':'assets/avatar-default-male.svg';$('#publicAvatarDefault').dataset.luvoraUserId=p.id;$('#publicAvatarDefault').classList.remove('hidden')}
- else $('#publicAvatarFallback').classList.remove('hidden');
+ else{$('#publicAvatarFallback').dataset.luvoraUserId=p.id;$('#publicAvatarFallback').setAttribute('role','button');$('#publicAvatarFallback').tabIndex=0;$('#publicAvatarFallback').classList.remove('hidden')}
 }
 $('#profileCard').classList.add('hidden');document.querySelector('.section-head')?.classList.add('hidden');$('#profileSignOutPage')?.classList.add('hidden');$('#myProfileLink')?.classList.remove('hidden');
 init().catch(err=>{
@@ -238,7 +238,7 @@ function render(){
  $('#profileEmail').textContent=user?.email||'';
  $('#profileUsername').textContent='@'+(p.username||'');
  $('#profileBio').textContent=p.bio||'أضف نبذة قصيرة تعرّف بك.';
- renderAvatar(p.avatar_url,p.gender);$('#profileAvatar').dataset.luvoraUserId=p.id;$('#profileAvatarDefault').dataset.luvoraUserId=p.id;
+ renderAvatar(p.avatar_url,p.gender);$('#profileAvatar').dataset.luvoraUserId=p.id;$('#profileAvatarDefault').dataset.luvoraUserId=p.id;$('#profileAvatarFallback').dataset.luvoraUserId=p.id;$('#profileAvatarFallback').setAttribute('role','button');$('#profileAvatarFallback').tabIndex=0;
  const f=$('#profileForm');
  f.elements.display_name.value=p.display_name||'';
  f.elements.username.value=p.username||'';
