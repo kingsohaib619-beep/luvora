@@ -300,7 +300,7 @@
   const count=type=>(reactions||[]).filter(r=>r.comment_id===comment.id&&r.reaction_type===type).length;
   return '<div class="luv-inline-thread" data-inline-thread="'+esc(comment.id)+'" style="--inline-depth:'+Math.min(depth,4)+'">'+
    '<article class="luv-inline-comment">'+inlineAvatar(person)+'<div class="luv-inline-comment-main">'+
-   '<div class="luv-inline-comment-meta"><b>'+esc(name)+'</b><time>'+esc(formatTime(comment.created_at))+'</time></div>'+
+   '<div class="luv-inline-comment-meta"><b>'+(window.LuvoraBadges?window.LuvoraBadges.name(name,person):esc(name))+'</b><time>'+esc(formatTime(comment.created_at))+'</time></div>'+
    '<p>'+esc(comment.body)+'</p>'+
    '<div class="luv-inline-comment-actions">'+
    '<button type="button" data-inline-react="like" data-comment-id="'+esc(comment.id)+'" class="'+(mine==='like'?'active':'')+'" aria-pressed="'+(mine==='like')+'">إعجاب <span>'+formatCount(count('like'))+'</span></button>'+
