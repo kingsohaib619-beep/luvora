@@ -19,9 +19,9 @@ body:has(.vibely-home-hero)>.user-search-row:has(#userSearchForm.vibely-search-o
 .vibely-round-action svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .vibely-notice-dot{position:absolute;top:11px;right:12px;width:7px;height:7px;border:1.5px solid white;border-radius:50%;background:#dc7b9f}
 .vibely-headline{padding:0 3px 2px}
-.vibely-kicker{font:700 9px Inter,sans-serif;letter-spacing:2.2px;color:#9b718f}
-.vibely-headline h1{margin:11px 0 8px;color:#fff;font-size:clamp(35px,8vw,48px);font-weight:500;line-height:1.12;letter-spacing:-1.7px;text-shadow:0 2px 14px rgba(111,72,103,.12)}
-.vibely-headline h1 em{font-style:italic;font-weight:800;color:#fff}
+.vibely-kicker{font:700 9px Inter,sans-serif;letter-spacing:2.2px;color:#564a59}
+.vibely-headline h1{margin:11px 0 8px;color:#302536;font-size:clamp(35px,8vw,48px);font-weight:500;line-height:1.12;letter-spacing:-1.7px;text-shadow:0 2px 14px rgba(111,72,103,.12)}
+.vibely-headline h1 em{font-style:italic;font-weight:800;color:#302536}
 .vibely-headline p{margin:0;color:rgba(73,55,75,.75);font-size:13px;line-height:1.7}
 #userSearchForm{display:none}
 #userSearchForm.vibely-search-open{display:flex!important;width:min(100% - 28px,720px);margin:0 auto 16px;padding:8px 10px;border:1px solid white;border-radius:999px;background:rgba(255,255,255,.72)!important;box-shadow:var(--vibely-shadow);backdrop-filter:blur(24px)}
