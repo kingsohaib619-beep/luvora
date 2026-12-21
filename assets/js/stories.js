@@ -99,7 +99,7 @@
    if(error){host.innerHTML='<p class="luv-story-empty">تعذر تحميل القصص حالياً.</p>';console.error('Luvora stories feed failed:',error);return}
    profile=feed?.profile||{id:user.id,username:'me'};
    const rows=Array.isArray(feed?.stories)?feed.stories:[];
-   const people=Array.isArray(feed?.people)?feed.people:[];
+   const people=Array.isArray(feed?.people)?feed.people:[];const peopleIds=[...new Set(people.map(p=>p.id).filter(Boolean))];if(peopleIds.length){const {data:verifiedPeople}=await db.from('public_profiles').select('id,username,display_name,avatar_url,verified,is_admin').in('id',peopleIds);const fresh=new Map((verifiedPeople||[]).map(p=>[p.id,p]));people.forEach(p=>Object.assign(p,fresh.get(p.id)||{verified:false,is_admin:false}));}
    if(!people.some(p=>p.id===user.id))people.push({...profile,is_admin:false});
    storyGroups(rows,people);renderBar();
   }finally{
