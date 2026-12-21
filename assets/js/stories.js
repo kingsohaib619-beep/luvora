@@ -80,7 +80,7 @@
    const own=g.user.id===user.id,has=g.stories.length>0;
    return `<button type="button" class="luv-story-chip ${own?'is-own':''} ${has?'has-stories':'no-stories'}" data-story-user-id="${esc(g.user.id)}" data-story-group="${i}" aria-label="${esc(own?'أضف أو شاهد قصتك':('قصة '+displayName(g.user)))}">
     <span class="luv-story-ring"><img src="${esc(avatar(g.user))}" alt="" loading="lazy">${own&&!has?'<i>＋</i>':''}</span>
-    <span class="luv-story-chip-name">${own?'قصتك':esc(displayName(g.user))}</span>
+    <span class="luv-story-chip-name">${own?'قصتك':(window.LuvoraBadges?window.LuvoraBadges.name(displayName(g.user),g.user):esc(displayName(g.user)))}</span>
    </button>`;
   }).join('');
   host.querySelectorAll('[data-story-group]').forEach(b=>b.onclick=()=>{const i=Number(b.dataset.storyGroup);if(groups[i]?.stories.length)openViewer(i,0);else openComposer()});
