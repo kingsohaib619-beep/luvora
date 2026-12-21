@@ -131,7 +131,7 @@ async function init(){
   if(!safetyResult.error)safety=safetyResult.data;
   if(safety?.blocked_me){$('#publicProfileCard').classList.add('hidden');status('لا يمكنك عرض هذا الملف الشخصي.');return}
  }catch(safetyCheckError){console.warn('Profile safety check unavailable; continuing profile display:',safetyCheckError)}
- $('#publicName').textContent=p.display_name||'عضو Luvora';
+ $('#publicName').innerHTML=window.LuvoraBadges?window.LuvoraBadges.name(p.display_name||p.username||'عضو Luvora',p):esc(p.display_name||p.username||'عضو Luvora');
  setProfileNameDirection($('#publicName'),$('#publicName').closest('.profile-name-group'));
  renderProfileVerifiedBadge($('#publicVerifiedBadge'),p);
  $('#publicUsername').textContent='@'+p.username;
@@ -234,7 +234,7 @@ function render(){
  const p=currentProfile||{},isAdmin=p.is_admin===true,cover=$('#profileCover'),coverImage=$('#profileCoverImage');
  if(p.cover_url){coverImage.src=p.cover_url;coverImage.classList.remove('hidden')}else{coverImage.removeAttribute('src');coverImage.classList.add('hidden')}
  cover.classList.toggle('has-cover',!!p.cover_url);
- $('#profileDisplayName').textContent=p.display_name||p.username||'عضو Luvora';
+ $('#profileDisplayName').innerHTML=window.LuvoraBadges?window.LuvoraBadges.name(p.display_name||p.username||'عضو Luvora',p):esc(p.display_name||p.username||'عضو Luvora');
  setProfileNameDirection($('#profileDisplayName'),$('#profileDisplayName').closest('.profile-name-group'));
  renderProfileVerifiedBadge($('#profileVerifiedBadge'),{...p,is_admin:isAdmin});
  $('#profileEmail').textContent=user?.email||'';
