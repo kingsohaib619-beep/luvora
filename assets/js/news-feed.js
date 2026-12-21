@@ -73,7 +73,7 @@
   const canLike=!!currentUser&&!own;
   return '<article class="luv-feed-card" data-feed-card="'+esc(p.id)+'">'+
    '<header class="luv-feed-card-head">'+avatar(author)+
-    '<div class="luv-feed-author-info"><a href="'+esc(profileUrl(author.username))+'" class="luv-feed-author-name">'+esc(name)+'</a>'+verified(author)+'<time datetime="'+esc(p.created_at||'')+'">'+esc(formatTime(p.created_at))+'</time></div>'+
+    '<div class="luv-feed-author-info"><a href="'+esc(profileUrl(author.username))+'" class="luv-feed-author-name">'+(window.LuvoraBadges?window.LuvoraBadges.name(name,author):esc(name))+'</a>'+'<time datetime="'+esc(p.created_at||'')+'">'+esc(formatTime(p.created_at))+'</time></div>'+
     '<button type="button" class="luv-feed-more" data-feed-more="'+esc(p.id)+'" aria-label="خيارات المنشور" title="خيارات المنشور" '+'>'+svg.more+'</button>'+
    '</header>'+
    (text?'<div class="luv-feed-copy"><p class="'+(long?'is-collapsed':'')+'" data-feed-copy>'+esc(text)+'</p>'+(long?'<button type="button" class="luv-feed-see-more" data-see-more>عرض المزيد</button>':'')+'</div>':'')+
@@ -229,7 +229,7 @@
    const {data:auth,error:authError}=await db.auth.getUser();
    if(authError)throw authError;currentUser=auth?.user||null;
    if(!currentUser){currentProfile=null;renderComposerProfile(null);render([],'سجّل الدخول لعرض منشورات مجتمع Luvora والتفاعل معها.');return}
-   const {data:myProfile,error:profileError}=await db.from('public_profiles').select('id,username,display_name,avatar_url').eq('id',currentUser.id).maybeSingle();
+   const {data:myProfile,error:profileError}=await db.from('public_profiles').select('id,username,display_name,avatar_url,verified,is_admin').eq('id',currentUser.id).maybeSingle();
    if(profileError)throw profileError;
    currentProfile=myProfile||null;renderComposerProfile(currentProfile);
    feedOffset=0;feedHasMore=true;loadingMore=false;
@@ -319,7 +319,7 @@
   const rows=comments||[],ids=rows.map(c=>c.id),users=[...new Set(rows.map(c=>c.user_id))];
   const [reactionResult,profileResult]=await Promise.all([
    ids.length?db.from('post_comment_reactions').select('id,comment_id,user_id,reaction_type').in('comment_id',ids):Promise.resolve({data:[],error:null}),
-   users.length?db.from('public_profiles').select('id,username,display_name,avatar_url').in('id',users):Promise.resolve({data:[],error:null})
+   users.length?db.from('public_profiles').select('id,username,display_name,avatar_url,verified,is_admin').in('id',users):Promise.resolve({data:[],error:null})
   ]);
   if(reactionResult.error||profileResult.error){section.innerHTML='<p class="luv-inline-comments-error">تعذر تحميل التفاعلات.</p>';return}
   const reactions=reactionResult.data||[],people=new Map((profileResult.data||[]).map(p=>[p.id,p]));
