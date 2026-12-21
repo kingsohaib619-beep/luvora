@@ -1052,3 +1052,44 @@ html[dir="rtl"] #profilePage .profile-display-name-line{
   opacity:0!important;
   pointer-events:none!important;
 }
+
+
+/* Luvora polls — integrated into the existing post card */
+.luv-poll-card{
+ direction:rtl;display:grid;gap:12px;margin:14px 0 16px;padding:16px;
+ border:1px solid #9b55ce55;border-radius:17px;
+ background:linear-gradient(145deg,#241a30,#191521 78%);
+ color:#f7efff;box-shadow:inset 0 1px #ffffff08;
+ font-family:Tajawal,sans-serif;
+}
+.luv-poll-heading{display:flex;align-items:center;gap:8px;color:#d9a8ff;font-size:12px;font-weight:800}
+.luv-poll-heading span{display:grid;place-items:center;width:27px;height:27px;border:1px solid #a855f755;border-radius:9px;background:#a855f71c;font-size:17px}
+.luv-poll-card h3{margin:0;color:#fff;font:800 16px/1.65 Tajawal,sans-serif;overflow-wrap:anywhere}
+.luv-poll-options{display:grid;gap:8px}
+.luv-poll-option{
+ position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px 10px;
+ width:100%;min-height:44px;padding:10px 12px;text-align:right;
+ border:1px solid #ffffff20;border-radius:12px;background:#ffffff08;color:#f5eafa;
+ font:600 13px/1.5 Tajawal,sans-serif;cursor:pointer;overflow:hidden;
+}
+.luv-poll-option:hover:not(:disabled){border-color:#b875e8;background:#a855f71c}
+.luv-poll-option.selected{border-color:#c084fc;background:#8b45bf24}
+.luv-poll-option:disabled{cursor:default;opacity:1}
+.luv-poll-option-label{grid-column:1;grid-row:1;overflow-wrap:anywhere}
+.luv-poll-option-meta{grid-column:2;grid-row:1;color:#d7b5f2;font-size:11px;white-space:nowrap}
+.luv-poll-option-bar{grid-column:1/-1;display:block;height:5px;border-radius:9px;background:#ffffff12;overflow:hidden}
+.luv-poll-option-bar i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#8b43c7,#d59ae9);transition:width .25s ease}
+.luv-poll-check{position:absolute;inset-inline-start:10px;top:8px;color:#e7c2ff;font-weight:900}
+.luv-poll-card footer{color:#a99ab5;font-size:11px}
+.luv-poll-toggle{display:flex!important;align-items:center;gap:9px;flex-direction:row!important;padding:10px 12px;border:1px solid #a855f744;border-radius:12px;background:#a855f714;color:#e8d4f7;cursor:pointer}
+.luv-poll-toggle input{width:17px;height:17px;accent-color:#a855f7}
+.luv-poll-compose-fields{display:grid;gap:12px;padding:13px;border:1px solid #ffffff18;border-radius:13px;background:#ffffff06}
+.luv-poll-compose-fields[hidden]{display:none!important}
+.luv-poll-compose-fields label{display:grid;gap:7px}
+.luv-poll-compose-fields input,.luv-poll-compose-fields textarea{width:100%;box-sizing:border-box;border:1px solid #ffffff24;border-radius:10px;background:#100d17;color:#fff;padding:11px;font:13px/1.6 Tajawal,sans-serif}
+.luv-poll-compose-fields small{color:#aa99b6;font-size:11px;font-weight:400}
+.luv-post-poll-tile{height:100%;min-height:145px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:16px;text-align:center;background:linear-gradient(145deg,#30213e,#17131f);color:#e9c7ff}
+.luv-post-poll-tile span{font-size:29px}
+.luv-post-poll-tile b{font-size:13px}
+.luv-post-poll-tile small{max-width:100%;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:600px){.luv-poll-card{padding:13px;border-radius:15px}.luv-poll-card h3{font-size:15px}.luv-poll-option{font-size:12px;padding:9px 10px}}
