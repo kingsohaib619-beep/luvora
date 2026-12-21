@@ -1,6 +1,42 @@
 /* Shared verified/admin badge presentation */
 .luv-name-wrap{display:inline-flex;align-items:center;gap:.32em;min-width:0;max-width:100%;vertical-align:middle;direction:inherit}
-.luv-name-text{display:inline-block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.luv-name-text{display:inline-block;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .luv-verified-badge{display:inline-flex;align-items:center;justify-content:center;flex:0 0 1em;width:1em;height:1em;vertical-align:middle;line-height:1}
 .luv-verified-badge svg{display:block;width:100%;height:100%;overflow:visible}
 .luv-verified-admin{filter:drop-shadow(0 1px 1px rgba(120,75,0,.18))}
+
+/* Name slots in cards/lists must not clip the badge beside the ellipsized name. */
+.luv-feed-author-name,
+.inbox-person-top strong,
+.conversation-meta strong,
+.conversation-person strong,
+.saved-post-meta>span,
+.activity-item strong,
+.follow-user-row b,
+.profile-visitor-info strong,
+.luv-comment-meta b,
+.luv-viewer-author-name b,
+.luv-story-chip-name,
+.luv-menu-user strong,
+#topActiveName {
+ display:inline-flex;
+ align-items:center;
+ min-width:0;
+ max-width:100%;
+ overflow:visible!important;
+ white-space:normal;
+ vertical-align:middle;
+}
+.luv-feed-author-name .luv-name-wrap,
+.inbox-person-top strong .luv-name-wrap,
+.conversation-meta strong .luv-name-wrap,
+.conversation-person strong .luv-name-wrap,
+.saved-post-meta>span .luv-name-wrap,
+.activity-item strong .luv-name-wrap,
+.follow-user-row b .luv-name-wrap,
+.profile-visitor-info strong .luv-name-wrap,
+.luv-comment-meta b .luv-name-wrap,
+.luv-viewer-author-name b .luv-name-wrap,
+.luv-story-chip-name .luv-name-wrap,
+.luv-menu-user strong .luv-name-wrap,
+#topActiveName .luv-name-wrap{min-width:0;max-width:100%}
