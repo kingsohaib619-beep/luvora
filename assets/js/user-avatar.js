@@ -2,7 +2,7 @@
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const url=id=>'profile.html?userId='+encodeURIComponent(id);
 window.LuvoraUserAvatar={
- markup(user,content,className=''){const id=user?.id||'';return '<span class="luv-user-avatar '+esc(className)+'" data-luvora-user-id="'+esc(id)+'" role="button" tabindex="'+(id?'0':'-1')+'" aria-label="فتح الملف الشخصي">'+content+'</span>'},
+ markup(user,content,className=''){const id=user?.id||'';if(!id)return content;return '<span class="luv-user-avatar '+esc(className)+'" data-luvora-user-id="'+esc(id)+'" role="button" tabindex="0" aria-label="فتح الملف الشخصي">'+content+'</span>'},
  link(user,content,className=''){return this.markup(user,content,className)},
  open(id){if(!id)return;location.href=url(id)}
 };
