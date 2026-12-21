@@ -2,7 +2,7 @@
 :root{
  color-scheme:light;
  --lv-bg:#ead6e6;--lv-lavender:#d9c3db;--lv-blush:#f4b6c8;--lv-pink:#ef9eb8;
- --lv-ink:#302536;--lv-muted:#564a59;--lv-text-primary:#302536;--lv-text-secondary:#564a59;--lv-text-link:#7a3f66;--lv-text-on-dark:#f8f2f6;--lv-button-text:#302536;--lv-glass:rgba(255,255,255,.58);
+ --lv-ink:#302536;--lv-muted:#564a59;--lv-text-primary:#302536;--lv-text-secondary:#564a59;--lv-text-link:#7a3f66;--lv-text-on-dark:#f8f2f6;--lv-button-text:#201622;--lv-glass:rgba(255,255,255,.58);
  --lv-glass-strong:rgba(255,255,255,.76);--lv-line:rgba(255,255,255,.72);
  --lv-shadow:0 18px 48px rgba(117,75,112,.13),0 3px 12px rgba(93,61,95,.07);
  --lv-radius:30px;--lv-pill:999px;
@@ -172,11 +172,11 @@ label,.form-card label,.auth-card label,.profile-form-grid label,.links-fields l
 
 
 /* Contrast corrections: text and icon colors only; all surfaces remain unchanged. */
-:root{--lv-text-primary:#302536;--lv-text-secondary:#564a59;--lv-text-link:#7a3f66;--lv-text-on-dark:#f8f2f6;--lv-button-text:#302536}
+:root{--lv-text-primary:#302536;--lv-text-secondary:#564a59;--lv-text-link:#7a3f66;--lv-text-on-dark:#f8f2f6;--lv-button-text:#201622}
 .hero h1,.hero h1 em,.vibely-headline h1,.vibely-headline h1 em,.vibely-kicker{color:var(--lv-text-primary)}
 footer,footer p,footer small{color:var(--lv-text-secondary)}
 .card .brand,.card h1{color:var(--lv-text-on-dark)!important}
 .card .code{color:#d8b5f0}
-.btn:not(.secondary),.soft-btn,.activity-mark-all,.activity-save-settings,.luv-feed-publish,.login-submit{color:var(--lv-button-text)!important}
+.btn:not(.secondary),.soft-btn,.activity-mark-all,.activity-save-settings,.login-submit{color:var(--lv-button-text)!important}
 .btn:disabled,.soft-btn:disabled,button:disabled{opacity:.62}
 input:disabled,textarea:disabled,select:disabled{color:var(--lv-text-secondary)!important}
