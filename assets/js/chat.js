@@ -15,15 +15,27 @@ function sendTyping(typing){if(channel)channel.send({type:'broadcast',event:'typ
 async function loadReactions(rows){const ids=rows.map(m=>m.id);if(!ids.length)return new Map();const {data}=await db.from('luvora_message_reactions').select('message_id,user_id,emoji').in('message_id',ids);const map=new Map();(data||[]).forEach(r=>{if(!map.has(r.message_id))map.set(r.message_id,[]);map.get(r.message_id).push(r)});return map}
 async function toggleReaction(messageId,emoji){const {data}=await db.from('luvora_message_reactions').select('id').eq('message_id',messageId).eq('user_id',me.id).eq('emoji',emoji).maybeSingle();const result=data?await db.from('luvora_message_reactions').delete().eq('id',data.id):await db.from('luvora_message_reactions').insert({message_id:messageId,user_id:me.id,emoji});if(result.error)status('تعذر حفظ التفاعل: '+result.error.message);else await loadMessages()}
 
-const stickers=[
- {e:'🥰',n:'حب'},{e:'😍',n:'إعجاب'},{e:'😘',n:'قبلة'},{e:'💋',n:'قبلة'},{e:'❤️',n:'حب'},{e:'💖',n:'قلب'},{e:'💗',n:'قلب'},{e:'💜',n:'قلب'},{e:'🫶',n:'محبة'},{e:'🌹',n:'وردة'},
- {e:'😂',n:'ضحك'},{e:'🤣',n:'ضحك'},{e:'😭',n:'بكاء'},{e:'🥹',n:'تأثر'},{e:'😎',n:'رائع'},{e:'🤔',n:'تفكير'},{e:'😴',n:'نوم'},{e:'😱',n:'صدمة'},{e:'🤗',n:'عناق'},{e:'🙄',n:'تذمر'},
- {e:'👍',n:'ممتاز'},{e:'👏',n:'تصفيق'},{e:'🙏',n:'شكراً'},{e:'🔥',n:'نار'},{e:'✨',n:'لمعان'},{e:'🎉',n:'احتفال'},{e:'💯',n:'مية بالمية'},{e:'👑',n:'تاج'},{e:'💐',n:'باقة'},{e:'🧸',n:'دبدوب'}
-];
 const STICKER_PREFIX='[luvora-sticker:';
-function stickerBody(emoji){return STICKER_PREFIX+emoji+']'}
-function stickerEmoji(body){if(typeof body!=='string'||!body.startsWith(STICKER_PREFIX)||!body.endsWith(']'))return null;const value=body.slice(STICKER_PREFIX.length,-1);return stickers.some(s=>s.e===value)?value:null}
-async function sendSticker(emoji){if(!active||busy)return;$('#stickerPicker').classList.add('hidden');await sendMessage(stickerBody(emoji))}
+let stickerSearchTimer=null,stickerRequest=0;
+function stickerBody(url){return STICKER_PREFIX+encodeURIComponent(url)+']'}
+function stickerUrl(body){
+ if(typeof body!=='string'||!body.startsWith(STICKER_PREFIX)||!body.endsWith(']'))return null;
+ try{const url=new URL(decodeURIComponent(body.slice(STICKER_PREFIX.length,-1)));return url.protocol==='https:'&&/(^|\\.)giphy\\.com$/i.test(url.hostname)?url.href:null}catch(_){return null}
+}
+async function sendSticker(url){if(!active||busy||!stickerUrl(stickerBody(url)))return;$('#stickerPicker').classList.add('hidden');$('#emojiToggle').setAttribute('aria-expanded','false');await sendMessage(stickerBody(url))}
+async function loadOnlineStickers(query=''){
+ const grid=$('#stickerGrid'),request=++stickerRequest;
+ if(!grid)return;grid.innerHTML='<div class="sticker-loading">جارٍ تحميل الملصقات...</div>';
+ try{
+  const response=await fetch('/api/giphy'+(query?'?q='+encodeURIComponent(query):''),{headers:{Accept:'application/json'}});
+  if(!response.ok)throw new Error('تعذر الاتصال بمصدر الملصقات');
+  const result=await response.json();if(request!==stickerRequest)return;
+  const items=Array.isArray(result.data)?result.data:[];
+  if(!items.length){grid.innerHTML='<div class="sticker-loading">لا توجد ملصقات. جرّب كلمة أخرى.</div>';return}
+  grid.innerHTML=items.map(item=>'<button type="button" class="sticker-choice" data-sticker-url="'+esc(item.url)+'" aria-label="'+esc(item.title||'ملصق')+'"><img src="'+esc(item.preview||item.url)+'" alt="" loading="lazy"><small>'+esc(item.title||'ملصق')+'</small></button>').join('');
+  grid.querySelectorAll('[data-sticker-url]').forEach(button=>button.onclick=()=>sendSticker(button.dataset.stickerUrl));
+ }catch(error){if(request===stickerRequest)grid.innerHTML='<div class="sticker-loading">'+esc(error.message||'تعذر تحميل الملصقات')+'</div>'}
+}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const status=s=>$('#chatStatus').textContent=s||'';
 const avatar=p=>p?.avatar_url||'assets/avatar-default-male.svg';
@@ -121,7 +133,7 @@ async function renderMessageRows(rows,{preserveScroll=false,scrollToBottom=false
   row.className='message-row'+(mine?' mine':' received');row.dataset.side=mine?'sent':'received';
   const profileHref=mine?'profile.html':'profile.html?username='+encodeURIComponent(sender.username||'');
   const avatarHtml='<a class="message-avatar-link" href="'+esc(profileHref)+'" aria-label="عرض الملف الشخصي لـ '+esc(label(sender))+'"><img class="message-avatar" src="'+esc(avatar(sender))+'" alt="" loading="lazy"></a>';
-  const sticker=stickerEmoji(m.body);let content=m.deleted_at?'<i>تم حذف هذه الرسالة</i>':(sticker?'<span class="sent-sticker" role="img" aria-label="ملصق">'+esc(sticker)+'</span>':esc(m.body||''));
+  const sticker=stickerUrl(m.body);let content=m.deleted_at?'<i>تم حذف هذه الرسالة</i>':(sticker?'<img class="sent-sticker-image" src="'+esc(sticker)+'" alt="ملصق" loading="lazy">':esc(m.body||''));
   if(m.reply_to_id){const parent=byId.get(m.reply_to_id);if(parent)content='<div class="reply-quote">'+esc(parent.body||'مرفق')+'</div>'+content}
   const url=urls.get(m.id);
   if(url){if(m.media_type?.startsWith('image/'))content+='<img class="chat-viewable-image" data-viewer-image="1" data-message-id="'+m.id+'" src="'+esc(url)+'" alt="صورة مرسلة" loading="lazy" tabindex="0" role="button" aria-label="عرض الصورة بملء الشاشة">';else if(m.media_type?.startsWith('audio/'))content+='<div class="chat-voice-message" data-voice-message><button class="voice-play-button" type="button" data-voice-play aria-label="تشغيل الرسالة الصوتية">▶</button><div class="voice-track"><div class="voice-wave-bars" data-voice-bars>'+voiceWaveBars(m.id)+'</div><div class="voice-track-meta"><span data-voice-current>0:00</span><span data-voice-duration>0:00</span></div></div><button class="voice-speed-button" type="button" data-voice-speed aria-label="سرعة التشغيل">1×</button><audio class="voice-audio-source" preload="metadata" playsinline src="'+esc(url)+'"></audio></div>';else if(isVideoMessage(m))content+='<div class="chat-video-card" data-video-card data-video-src="'+esc(url)+'" data-video-name="'+esc(m.media_name||'فيديو من المحادثة')+'"><video class="chat-inline-video" playsinline muted preload="metadata" src="'+esc(url)+'" aria-label="معاينة فيديو مرسل"></video><button class="chat-video-open" type="button" aria-label="تشغيل الفيديو بملء الشاشة"><span>▶</span></button><span class="chat-video-badge">VIDEO</span></div>';else content+='<a class="message-file" href="'+esc(url)+'" target="_blank" rel="noopener">📎 '+esc(m.media_name||'فتح الملف')+'</a>'}
@@ -317,9 +329,9 @@ function setup(){
  $('#peopleSearch').oninput=e=>searchPeople(e.target.value);
  $('#messageList').addEventListener('scroll',()=>{if($('#messageList').scrollTop<70)loadOlderMessages()});
  $('#cancelReply').onclick=()=>{replyTo=null;$('#replyBar').classList.add('hidden')};
- $('#stickerPicker').innerHTML='<div class="sticker-picker-head"><strong>الملصقات</strong><span>اختر ملصقاً لإرساله</span></div><div class="sticker-grid">'+stickers.map((s,i)=>'<button type="button" class="sticker-choice" data-sticker-index="'+i+'" aria-label="ملصق '+esc(s.n)+'"><span>'+s.e+'</span><small>'+esc(s.n)+'</small></button>').join('')+'</div>';
- $('#stickerPicker').querySelectorAll('[data-sticker-index]').forEach(b=>b.onclick=()=>sendSticker(stickers[Number(b.dataset.stickerIndex)].e));
- $('#emojiToggle').onclick=()=>{const panel=$('#stickerPicker');panel.classList.toggle('hidden');$('#emojiToggle').setAttribute('aria-expanded',String(!panel.classList.contains('hidden')))};
+ $('#stickerPicker').innerHTML='<div class="sticker-picker-head"><strong>ملصقات GIPHY</strong><span>ابحث واختر ملصقاً لإرساله</span></div><label class="sticker-search"><span>⌕</span><input id="stickerSearchInput" type="search" placeholder="ابحث عن ملصق..." autocomplete="off"></label><div id="stickerGrid" class="sticker-grid"><div class="sticker-loading">جارٍ تحميل الملصقات...</div></div><div class="sticker-attribution">Powered by GIPHY</div>';
+ $('#stickerSearchInput').addEventListener('input',e=>{clearTimeout(stickerSearchTimer);stickerSearchTimer=setTimeout(()=>loadOnlineStickers(e.target.value.trim()),350)});
+ $('#emojiToggle').onclick=()=>{const panel=$('#stickerPicker');panel.classList.toggle('hidden');$('#emojiToggle').setAttribute('aria-expanded',String(!panel.classList.contains('hidden')));if(!panel.classList.contains('hidden')&&!$('#stickerGrid').dataset.loaded){$('#stickerGrid').dataset.loaded='1';loadOnlineStickers()}};
  $('#recordButton').onclick=()=>{if(recorder?.state==='recording')stopVoiceRecording();else if(voiceFile)return;else startVoiceRecording()};
 }
 async function init(){
