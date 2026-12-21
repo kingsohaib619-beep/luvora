@@ -50,7 +50,7 @@
  const avatar=(person)=>{
   const name=person?.display_name||person?.username||'عضو Luvora';
   const fallback='<span class="luv-feed-avatar-fallback">'+esc(name.trim().charAt(0)||'م')+'</span>';
-  return '<span class="luv-feed-avatar">'+(person?.avatar_url?'<img src="'+esc(person.avatar_url)+'" alt="" width="48" height="48" loading="lazy" data-luvora-image-fallback="next">'+fallback.replace('<span class="luv-feed-avatar-fallback">','<span class="luv-feed-avatar-fallback" hidden>'):fallback)+'</span>';
+  return window.LuvoraUserAvatar?.markup(person,'<span class="luv-feed-avatar-inner">'+(person?.avatar_url?'<img src="'+esc(person.avatar_url)+'" alt="" width="48" height="48" loading="lazy" data-luvora-image-fallback="next">'+fallback.replace('<span class="luv-feed-avatar-fallback">','<span class="luv-feed-avatar-fallback" hidden>'):fallback)+'</span>','luv-feed-avatar')||'<span class="luv-feed-avatar">'+fallback+'</span>';
  };
  const verified=p=>window.LuvoraBadges?.badge(p)||'';
  const profileUrl=username=>'profile.html?username='+encodeURIComponent(username||'');
