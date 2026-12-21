@@ -88,7 +88,7 @@
  }
  function renderComposerProfile(profile){
   const avatarEl=$('#luvFeedMyAvatar');if(!avatarEl)return;
-  avatarEl.innerHTML=profile?.avatar_url?'<img src="'+esc(profile.avatar_url)+'" alt="" data-luvora-image-fallback="hide">':'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>';
+  if(profile?.id){avatarEl.dataset.luvoraUserId=profile.id;avatarEl.setAttribute('role','button');avatarEl.tabIndex=0}avatarEl.innerHTML=profile?.avatar_url?'<img src="'+esc(profile.avatar_url)+'" alt="" data-luvora-image-fallback="hide">':'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>';
   const draft=$('#luvFeedDraft');if(draft)draft.placeholder=currentUser?'بم تفكر اليوم؟':'سجّل الدخول وشارك أفكارك مع المجتمع...';
  }
  function openComposer(type='post',focusMedia=false){
