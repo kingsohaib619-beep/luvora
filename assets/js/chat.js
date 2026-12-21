@@ -65,7 +65,7 @@ async function searchPeople(q){
  const term=q.trim().replace(/[(),]/g,' ').replace(/\\/g,'\\\\').replace(/%/g,'\\%').replace(/_/g,'\\_').replace(/\s+/g,' ').trim();
  const {data,error}=await db.from('public_profiles').select('id,username,display_name,avatar_url,verified,is_admin,gender').or('username.ilike.%'+term+'%,display_name.ilike.%'+term+'%').neq('id',me.id).limit(12);
  if(error){box.innerHTML='<p class="chat-muted">تعذر البحث.</p>';box.classList.remove('hidden');return}
- box.innerHTML='';for(const p of data||[]){allProfiles.set(p.id,p);const b=document.createElement('button');b.className='person-result';b.innerHTML='<img src="'+esc(avatar(p))+'" alt=""><span>'+esc(label(p))+' · @'+esc(p.username||'')+'</span><b>مراسلة</b>';b.onclick=()=>{openConversation(p.id,p);box.classList.add('hidden');$('#peopleSearch').value=''};box.append(b)}
+ box.innerHTML='';for(const p of data||[]){allProfiles.set(p.id,p);const b=document.createElement('button');b.className='person-result';b.innerHTML='<img src="'+esc(avatar(p))+'" alt=""><span>'+(window.LuvoraBadges?window.LuvoraBadges.name(label(p),p):esc(label(p)))+' · @'+esc(p.username||'')+'</span><b>مراسلة</b>';b.onclick=()=>{openConversation(p.id,p);box.classList.add('hidden');$('#peopleSearch').value=''};box.append(b)}
  if(!data?.length)box.innerHTML='<p class="chat-muted">لم نعثر على مستخدم.</p>';box.classList.remove('hidden');
 }
 async function openConversation(id,p){
