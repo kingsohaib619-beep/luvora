@@ -5,7 +5,7 @@
 <meta name="description" content="الرسائل الخاصة في Luvora. تواصل مع أصدقائك عبر الرسائل النصية والصوتية والوسائط.">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#ead6e6"><title>المحادثات — Luvora</title>
-<link rel="stylesheet" href="assets/css/style.css?v=20261219-hide-legacy-nav1"><link rel="stylesheet" href="assets/css/chat.css?v=20261220-voiceglass1">
+<link rel="stylesheet" href="assets/css/style.css?v=20261219-hide-legacy-nav1"><link rel="stylesheet" href="assets/css/chat.css?v=20261221-stickers1">
 <link rel="stylesheet" href="assets/css/pastel-glass.css?v=20261219-pastel1"></head>
 <body class="chat-page">
 <div class="bg-orb orb1"></div><div class="bg-orb orb2"></div>
@@ -29,19 +29,19 @@
    <div id="replyBar" class="reply-bar hidden"><span id="replyText"></span><button id="cancelReply" type="button" aria-label="إلغاء الرد">×</button></div>
    <div class="composer">
     <div class="composer-tools">
-     <button id="emojiToggle" class="tool-btn" type="button" title="إيموجي">☺</button>
+     <button id="emojiToggle" class="tool-btn sticker-toggle" type="button" title="إرسال ملصق" aria-label="إرسال ملصق" aria-controls="stickerPicker" aria-expanded="false">▧</button>
      <label class="tool-btn" title="إرسال صورة أو ملف">＋<input id="attachmentInput" type="file" accept="image/*,video/*,audio/*,.pdf,.txt" hidden></label>
      <label class="tool-btn camera-btn" title="التقاط صورة أو فيديو" aria-label="التقاط صورة أو فيديو">⌖<input id="cameraInput" type="file" accept="image/*,video/*" capture="environment" hidden></label>
      <button id="recordButton" class="tool-btn record-btn" type="button" title="تسجيل رسالة صوتية">🎙</button>
     </div>
     <textarea id="messageInput" rows="1" maxlength="5000" placeholder="اكتب رسالتك..."></textarea>
     <button id="sendButton" class="send-btn" type="button" aria-label="إرسال">➤</button>
-    <div id="emojiPicker" class="emoji-picker hidden"></div>
+    <div id="stickerPicker" class="sticker-picker hidden"></div>
    </div>
    <p id="chatStatus" class="chat-status" role="status"></p>
   </div>
  </section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="assets/js/config.js"></script><script src="assets/js/image-optimizer.js?v=20261219-image1"></script><script src="assets/js/chat.js?v=20261220-voiceglass1"></script><script src="assets/js/theme.js"></script>
+<script src="assets/js/config.js"></script><script src="assets/js/image-optimizer.js?v=20261219-image1"></script><script src="assets/js/chat.js?v=20261221-stickers1"></script><script src="assets/js/theme.js"></script>
 <script src="assets/js/notification-bell.js?v=20261217-3"></script><script src="assets/js/i18n.js?v=20261218-global1"></script><script src="assets/js/pastel-navigation.js?v=20261219-pastel1"></script></body></html>
