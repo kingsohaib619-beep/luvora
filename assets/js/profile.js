@@ -272,7 +272,7 @@ async function init(){
  if(sessionError)throw sessionError;
  user=sessionData.session?.user||null;
  if(!user){location.replace('index.html');return}
- const {data:p,error:pe}=await db.from('profiles').select('display_name,bio,avatar_url,gender,cover_url,username,role,verified,profile_music_url,profile_music_title,is_private,hide_presence').eq('id',user.id).maybeSingle();
+ const {data:p,error:pe}=await db.from('profiles').select('id,display_name,bio,avatar_url,gender,cover_url,username,verified,is_admin,profile_music_url,profile_music_title,is_private,hide_presence').eq('id',user.id).maybeSingle();
  if(pe){status('تعذر تحميل الملف الشخصي: '+pe.message);return}
  currentProfile=p||{};
  if(!currentProfile.username){const base=(user.email?.split('@')[0]||'member').toLowerCase().replace(/[^a-z0-9_]/g,'').slice(0,12)||'member';currentProfile.username=base+'_'+user.id.replace(/-/g,'').slice(0,6);db.from('profiles').update({username:currentProfile.username}).eq('id',user.id).then(({error:ue})=>{if(ue)console.warn('Could not initialize profile username:',ue.message)}).catch(e=>console.warn('Could not initialize profile username:',e))}
