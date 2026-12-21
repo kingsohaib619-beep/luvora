@@ -60,6 +60,11 @@
   if(p.media_type==='video')return '<div class="luv-feed-media video"><video src="'+esc(p.media_url)+'" width="1200" height="675" controls playsinline preload="metadata"></video></div>';
   return '<div class="luv-feed-media image"><img src="'+esc(p.media_url)+'" alt="صورة المنشور" width="1200" height="675" loading="lazy"></div>';
  }
+ function pollMarkup(p){
+  const poll=p.poll;if(!poll)return '';
+  const options=Array.isArray(poll.options)?poll.options:[],votes=poll.votes||[],counts=options.map((_,i)=>votes.filter(v=>Number(v.option_index)===i).length),total=counts.reduce((a,b)=>a+b,0),myVote=votes.find(v=>v.user_id===currentUser?.id)?.option_index,showResults=myVote!==undefined;
+  return '<section class="luv-poll-card" data-feed-poll="'+esc(p.id)+'"><div class="luv-poll-heading"><span>▤</span><b>استطلاع رأي</b></div><h3>'+esc(poll.question)+'</h3><div class="luv-poll-options">'+options.map((option,i)=>{const pct=total?Math.round(counts[i]/total*100):0,selected=Number(myVote)===i;return '<button type="button" class="luv-poll-option '+(selected?'selected':'')+'" data-feed-poll-vote="'+esc(p.id)+'" data-option-index="'+i+'" '+(!currentUser?'disabled':'')+'><span class="luv-poll-option-label">'+esc(option)+'</span>'+(showResults?'<span class="luv-poll-option-bar"><i style="width:'+pct+'%"></i></span><span class="luv-poll-option-meta">'+pct+'% · '+counts[i]+'</span>':'')+(selected?'<span class="luv-poll-check">✓</span>':'')+'</button>'}).join('')+'</div><footer>'+formatCount(total)+' صوت · '+(showResults?'يمكنك تغيير تصويتك':'اختر إجابتك')+'</footer></section>';
+ }
  function card(p){
   const author=p.author||{},name=author.display_name||author.username||'عضو Luvora';
   const text=String(p.content||''),long=text.length>260;
@@ -72,7 +77,7 @@
     '<button type="button" class="luv-feed-more" data-feed-more="'+esc(p.id)+'" aria-label="خيارات المنشور" title="خيارات المنشور" '+'>'+svg.more+'</button>'+
    '</header>'+
    (text?'<div class="luv-feed-copy"><p class="'+(long?'is-collapsed':'')+'" data-feed-copy>'+esc(text)+'</p>'+(long?'<button type="button" class="luv-feed-see-more" data-see-more>عرض المزيد</button>':'')+'</div>':'')+
-   mediaMarkup(p)+
+   mediaMarkup(p)+pollMarkup(p)+
    '<div class="luv-feed-stats"><span>'+svg.like+'<b data-stat-likes>'+formatCount(stats.likes)+'</b></span><button type="button" data-open-comments="'+esc(p.id)+'" '+'>'+svg.comment+'<b data-stat-comments>'+formatCount(stats.comments)+'</b></button><span class="luv-feed-dislike-count"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 14V3h3a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-3Zm0 0-5 8c-2 0-3-2-2-4l1-4H5a2 2 0 0 1-2-2l2-7a2 2 0 0 1 2-2h10v11Z"/></svg><b data-stat-dislikes>'+formatCount(stats.dislikes)+'</b></span><span>'+svg.share+'<b data-stat-shares>'+formatCount(stats.shares)+'</b></span></div>'+
    '<div class="luv-feed-actions">'+
     '<button type="button" class="luv-feed-action '+(p.liked?'active':'')+'" data-feed-like="'+esc(p.id)+'" '+(!canLike?'disabled title="'+(own?'لا يمكنك الإعجاب بمنشورك':'سجّل الدخول للتفاعل')+'"':'')+' aria-pressed="'+!!p.liked+'">'+svg.like+'<span>أعجبني</span></button>'+
@@ -147,7 +152,10 @@
   const people=new Map((profiles.data||[]).map(p=>[p.id,p]));
   const stats=new Map((counts||[]).map(x=>[x.post_id,x]));
   const liked=new Set((myLikes.data||[]).map(x=>x.post_id)),disliked=new Set((myDislikes.data||[]).map(x=>x.post_id));
-  const normalized=posts.map(p=>{const n=stats.get(p.id)||{};return {...p,author:people.get(p.author_id)||{},liked:liked.has(p.id),disliked:disliked.has(p.id),stats:{likes:Number(n.likes_count)||0,dislikes:Number(n.dislikes_count)||0,comments:Number(n.comments_count)||0,shares:Number(n.shares_count)||0}}});
+  const {data:polls,error:pollError}=await db.from('post_polls').select('id,post_id,question,options').in('post_id',ids);if(pollError)throw pollError;
+  const pollIds=(polls||[]).map(x=>x.id),voteResult=pollIds.length?await db.from('post_poll_votes').select('poll_id,user_id,option_index').in('poll_id',pollIds):{data:[],error:null};if(voteResult.error)throw voteResult.error;
+  const pollByPost=new Map((polls||[]).map(x=>[x.post_id,{...x,votes:(voteResult.data||[]).filter(v=>v.poll_id===x.id)}]));
+  const normalized=posts.map(p=>{const n=stats.get(p.id)||{};return {...p,author:people.get(p.author_id)||{},liked:liked.has(p.id),disliked:disliked.has(p.id),poll:pollByPost.get(p.id)||null,stats:{likes:Number(n.likes_count)||0,dislikes:Number(n.dislikes_count)||0,comments:Number(n.comments_count)||0,shares:Number(n.shares_count)||0}}});
     render(normalized,'',append);
   feedOffset=offset+page.length;
  }
@@ -198,7 +206,19 @@
    .on('postgres_changes',{event:'*',schema:'public',table:'post_reactions'},payload=>schedulePostCountRefresh((payload.new||payload.old)?.post_id))
    .on('postgres_changes',{event:'*',schema:'public',table:'post_comments'},payload=>schedulePostCountRefresh((payload.new||payload.old)?.post_id))
    .on('postgres_changes',{event:'*',schema:'public',table:'post_shares'},payload=>schedulePostCountRefresh((payload.new||payload.old)?.post_id))
+   .on('postgres_changes',{event:'*',schema:'public',table:'post_poll_votes'},payload=>refreshPollCard((payload.new||payload.old)?.poll_id))
    .subscribe();
+ }
+ async function refreshPollCard(pollId){
+  if(!pollId)return;const el=host(),post=[...(el?._posts?.values()||[])].find(x=>x.poll?.id===pollId);if(!post)return;
+  const {data:votes,error}=await db.from('post_poll_votes').select('user_id,option_index').eq('poll_id',pollId);if(error)return;
+  post.poll.votes=votes||[];const cardEl=el.querySelector('[data-feed-card="'+post.id+'"]');const old=cardEl?.querySelector('[data-feed-poll]');if(old)old.outerHTML=pollMarkup(post);
+ }
+ async function voteOnPoll(button){
+  if(!currentUser){$('#accountBtn')?.click();return}const post=host()?._posts?.get(button.dataset.feedPoll);if(!post?.poll)return;
+  button.disabled=true;const {error}=await db.from('post_poll_votes').upsert({poll_id:post.poll.id,user_id:currentUser.id,option_index:Number(button.dataset.optionIndex)},{onConflict:'poll_id,user_id'});
+  if(error){toast('تعذر تسجيل التصويت: '+error.message);button.disabled=false;return}
+  await refreshPollCard(post.poll.id);
  }
  async function loadFeed(){
   const el=host();if(!el||loading)return;loading=true;
@@ -358,6 +378,7 @@
   const retry=event.target.closest('#luvFeedRetry');if(retry){loadFeed();return}
   const login=event.target.closest('#luvFeedLogin');if(login){$('#accountBtn')?.click();return}
   const more=event.target.closest('[data-feed-more]');if(more){openMore(more.dataset.feedMore);return}
+  const pollVote=event.target.closest('[data-feed-poll-vote]');if(pollVote){voteOnPoll(pollVote);return}
   const like=event.target.closest('[data-feed-like]');if(like){likePost(like);return}
   const dislike=event.target.closest('[data-feed-dislike]');if(dislike){dislikePost(dislike);return}
   const comment=event.target.closest('[data-open-comments]');if(comment){openComments(comment.dataset.openComments);return}
