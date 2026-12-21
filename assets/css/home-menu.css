@@ -6,25 +6,25 @@
 .luv-menu-handle{width:42px;height:4px;margin:0 auto 15px;border-radius:9px;background:#cbbbc9}
 .luv-menu-head{display:flex;align-items:center;justify-content:space-between;margin:0 1px 16px}
 .luv-menu-head h2{margin:0;color:#302536;font:800 27px/1.3 Tajawal,sans-serif}
-.luv-menu-close{width:38px;height:38px;border:0;border-radius:50%;background:rgba(110,78,108,.1);color:#59465a;font-size:25px;line-height:1;cursor:pointer}
+.luv-menu-close{width:38px;height:38px;border:0;border-radius:50%;background:rgba(110,78,108,.1);color:#302536;font-size:25px;line-height:1;cursor:pointer}
 .luv-menu-profile{display:flex;align-items:center;gap:12px;padding:13px;border:1px solid rgba(255,255,255,.95);border-radius:22px;background:rgba(255,255,255,.74);box-shadow:0 8px 24px rgba(105,70,100,.09)}
 .luv-menu-avatar{width:52px;height:52px;flex:0 0 52px;display:grid;place-items:center;overflow:hidden;border-radius:50%;background:linear-gradient(135deg,#d9c3db,#f4b6c8);color:#fff;font-weight:800}
 .luv-menu-avatar img{width:100%;height:100%;object-fit:cover}
 .luv-menu-user{flex:1;min-width:0;display:grid;gap:3px;color:#302536;text-decoration:none}
 .luv-menu-user strong{font-size:16px;font-weight:800}
-.luv-menu-user small{font-size:12px;color:#927d91}
-.luv-menu-switch{font-size:12px;color:#a45d8a;white-space:nowrap}
-.luv-menu-settings{display:flex;align-items:center;gap:10px;padding:14px 5px;color:#49394c;text-decoration:none;font-weight:700}
+.luv-menu-user small{font-size:12px;color:#564a59}
+.luv-menu-switch{font-size:12px;color:#7a3f66;white-space:nowrap}
+.luv-menu-settings{display:flex;align-items:center;gap:10px;padding:14px 5px;color:#302536;text-decoration:none;font-weight:700}
 .luv-menu-settings svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8}
-.luv-menu-chevron{margin-inline-start:auto;font-size:22px;color:#a58ca2;line-height:1}
+.luv-menu-chevron{margin-inline-start:auto;font-size:22px;color:#564a59;line-height:1}
 .luv-menu-group{margin-top:12px;padding:2px 13px;border:1px solid rgba(255,255,255,.94);border-radius:21px;background:rgba(255,255,255,.66);box-shadow:0 8px 24px rgba(105,70,100,.07)}
-.luv-menu-group-title{margin:15px 4px 8px;color:#927b91;font-size:12px;font-weight:800}
-.luv-menu-item{width:100%;min-height:53px;display:flex;align-items:center;gap:12px;padding:8px 3px;border:0;background:transparent;color:#49394c;text-align:right;text-decoration:none;font:700 14px Tajawal,sans-serif;cursor:pointer;transition:background .16s,transform .16s}
+.luv-menu-group-title{margin:15px 4px 8px;color:#564a59;font-size:12px;font-weight:800}
+.luv-menu-item{width:100%;min-height:53px;display:flex;align-items:center;gap:12px;padding:8px 3px;border:0;background:transparent;color:#302536;text-align:right;text-decoration:none;font:700 14px Tajawal,sans-serif;cursor:pointer;transition:background .16s,transform .16s}
 .luv-menu-item+.luv-menu-item{border-top:1px solid rgba(130,100,130,.13)}
 .luv-menu-item:active,.luv-menu-settings:active,.luv-menu-profile:active{transform:scale(.985);background:rgba(212,155,190,.12)}
-.luv-menu-item svg{width:21px;height:21px;flex:0 0 21px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;color:#a46d91}
+.luv-menu-item svg{width:21px;height:21px;flex:0 0 21px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;color:#7a3f66}
 .luv-menu-item span:nth-child(2){flex:1}
-.luv-menu-logout{width:100%;min-height:50px;margin-top:16px;border:1px solid rgba(205,95,125,.2);border-radius:17px;background:rgba(222,115,145,.13);color:#bd4e76;font:800 15px Tajawal,sans-serif;cursor:pointer}
+.luv-menu-logout{width:100%;min-height:50px;margin-top:16px;border:1px solid rgba(205,95,125,.2);border-radius:17px;background:rgba(222,115,145,.13);color:#7a3f66;font:800 15px Tajawal,sans-serif;cursor:pointer}
 .luv-menu-logout:active{transform:scale(.985);background:rgba(222,115,145,.22)}
 body.luv-menu-locked{overflow:hidden!important}
 html[data-theme="dark"] .luv-menu-sheet{background:rgba(34,27,40,.97);border-color:rgba(255,255,255,.12);color:#f8f2f6}
