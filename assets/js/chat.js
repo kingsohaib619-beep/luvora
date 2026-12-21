@@ -48,7 +48,7 @@ const avatar=p=>p?.avatar_url||'assets/avatar-default-male.svg';
 const label=p=>p?.display_name||p?.username||'عضو Luvora';
 async function profileById(id){
  if(allProfiles.has(id))return allProfiles.get(id);
- const {data}=await db.from('public_profiles').select('id,username,display_name,avatar_url,verified,gender').eq('id',id).maybeSingle();
+ const {data}=await db.from('public_profiles').select('id,username,display_name,avatar_url,verified,is_admin,gender').eq('id',id).maybeSingle();
  if(data)allProfiles.set(id,data);return data;
 }
 async function loadConversations(){
