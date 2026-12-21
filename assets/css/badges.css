@@ -40,3 +40,5 @@
 .luv-story-chip-name .luv-name-wrap,
 .luv-menu-user strong .luv-name-wrap,
 #topActiveName .luv-name-wrap{min-width:0;max-width:100%}
+
+/* Shared badge layout fix release: 20261221-badges2 */
