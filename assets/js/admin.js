@@ -15,7 +15,7 @@ async function guard(){
  if(error||!user){location.replace('index.html');return false}
  const {data:profile,error:profileError}=await db.from('profiles').select('role,display_name').eq('id',user.id).maybeSingle();
  if(profileError||profile?.role!=='admin'){document.body.innerHTML='<main class="main"><h1>غير مصرح بالدخول</h1><p>هذه الصفحة مخصصة لحساب المدير فقط.</p><a href="index.html">العودة إلى Luvora</a></main>';return false}
- $('welcomeText').textContent='مرحباً '+(profile.display_name||user.email)+' — إليك ملخص نشاط الموقع.';
+ const {data:publicAdmin}=await db.from('public_profiles').select('id,username,display_name,verified,is_admin').eq('id',user.id).maybeSingle();$('welcomeText').innerHTML='مرحباً '+(window.LuvoraBadges?window.LuvoraBadges.name(profile.display_name||user.email,publicAdmin||{}):esc(profile.display_name||user.email))+' — إليك ملخص نشاط الموقع.';
  return true;
 }
 function renderPagination(){
