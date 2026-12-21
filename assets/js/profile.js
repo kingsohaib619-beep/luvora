@@ -116,8 +116,8 @@ async function init(){
  const authUser=await getCachedUser();
  if(!authUser){status('يجب تسجيل الدخول إلى Luvora لعرض ملفات المستخدمين.');return}
  let safety=null;
- const username=new URLSearchParams(location.search).get('username')?.trim().replace(/^@/,'').toLowerCase();
- if(!username||!/^[a-z0-9_]{3,20}$/.test(username)){status('اسم المستخدم غير صحيح.');return}
+ const params=new URLSearchParams(location.search),requestedUserId=params.get('userId'),username=params.get('username')?.trim().replace(/^@/,'').toLowerCase();
+ if(!requestedUserId&&(!username||!/^[a-z0-9_]{3,20}$/.test(username))){status('رابط الحساب غير صحيح.');return}
  // Read from the restricted view so public profile pages never expose email or role.
  const {data:p,error}=await db.from('public_profiles').select('id,username,display_name,bio,avatar_url,gender,cover_url,verified,is_admin,profile_music_url,profile_music_title,is_private').eq(requestedUserId?'id':'username',requestedUserId||String(username).toLowerCase()).maybeSingle();
  if(error||!p){status(error?'تعذر تحميل الملف الشخصي.':'هذا الحساب محذوف أو غير متاح حالياً.');return}
@@ -125,7 +125,7 @@ async function init(){
  $('#publicProfileStatus').classList.add('hidden');$('#publicProfileCard').classList.remove('hidden');addProfileCoverChangeButton(false);
  try{
   const safetyResult=await Promise.race([
-   db.rpc('get_profile_safety_status',{target_username:username}),
+   db.rpc('get_profile_safety_status',{target_username:p.username}),
    new Promise(resolve=>setTimeout(()=>resolve({data:null,error:new Error('safety check timeout')}),5000))
   ]);
   if(!safetyResult.error)safety=safetyResult.data;
