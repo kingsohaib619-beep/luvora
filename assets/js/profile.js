@@ -133,7 +133,6 @@ async function init(){
  }catch(safetyCheckError){console.warn('Profile safety check unavailable; continuing profile display:',safetyCheckError)}
  $('#publicName').innerHTML=window.LuvoraBadges?window.LuvoraBadges.name(p.display_name||p.username||'عضو Luvora',p):esc(p.display_name||p.username||'عضو Luvora');
  setProfileNameDirection($('#publicName'),$('#publicName').closest('.profile-name-group'));
- renderProfileVerifiedBadge($('#publicVerifiedBadge'),p);
  $('#publicUsername').textContent='@'+p.username;
  const messageButton=$('#publicMessageButton');if(messageButton){const {data:messageTarget}=await db.from('public_profiles').select('id').eq('username',p.username).maybeSingle();messageButton.href=messageTarget?.id?'chat.html?userId='+encodeURIComponent(messageTarget.id):'chat.html?username='+encodeURIComponent(p.username);}
  $('#publicBio').textContent=p.bio||'';
@@ -236,7 +235,6 @@ function render(){
  cover.classList.toggle('has-cover',!!p.cover_url);
  $('#profileDisplayName').innerHTML=window.LuvoraBadges?window.LuvoraBadges.name(p.display_name||p.username||'عضو Luvora',p):esc(p.display_name||p.username||'عضو Luvora');
  setProfileNameDirection($('#profileDisplayName'),$('#profileDisplayName').closest('.profile-name-group'));
- renderProfileVerifiedBadge($('#profileVerifiedBadge'),{...p,is_admin:isAdmin});
  $('#profileEmail').textContent=user?.email||'';
  $('#profileUsername').textContent='@'+(p.username||'');
  $('#profileBio').textContent=p.bio||'أضف نبذة قصيرة تعرّف بك.';
