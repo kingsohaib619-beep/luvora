@@ -10,7 +10,7 @@ async function action(action,payload={}){const {data,error}=await db.functions.i
 async function load(){
  const [bots,queue,activity,setting]=await Promise.all([
   db.from('ai_bots').select('id,user_id,bot_name,username,niche,is_active,auto_publish,approval_required,last_post_at').order('created_at',{ascending:true}),
-  db.from('ai_bot_queue').select('id,content,status,created_at,bot_id,ai_bots(bot_name,username)').eq('status','pending').order('created_at',{ascending:false}).limit(30),
+  db.from('ai_bot_queue').select('id,content,status,created_at,bot_id,ai_bots(bot_name,username)').in('status',['pending','approved']).order('created_at',{ascending:false}).limit(30),
   db.from('ai_bot_activity').select('id,activity_type,details,created_at,ai_bots(bot_name)').order('created_at',{ascending:false}).limit(20),
   db.from('ai_bot_settings').select('value').eq('key','enabled').maybeSingle()
  ]);
@@ -19,7 +19,7 @@ async function load(){
  $('aiSystemState').textContent=enabled?'النظام مفعّل':'النظام متوقف';
  $('aiToggleBtn').textContent=enabled?'إيقاف النظام':'تفعيل النظام';
  $('aiBotsList').innerHTML=(bots.data||[]).length?(bots.data||[]).map(b=>'<article class="ai-item"><div><b>'+esc(b.bot_name)+'</b><small dir="ltr">@'+esc(b.username)+' · '+esc(b.niche)+'</small><small>'+(b.approval_required?'يتطلب موافقة الإدارة':'نشر تلقائي')+' · '+(b.is_active?'نشط':'متوقف')+'</small></div><span class="ai-pill">'+(b.is_active?'نشط':'متوقف')+'</span></article>').join(''):'<p class="ai-empty">لم يتم إنشاء أي بوت بعد.</p>';
- $('aiQueueList').innerHTML=(queue.data||[]).length?(queue.data||[]).map(q=>'<article class="ai-queue-item"><b>'+esc(q.ai_bots?.bot_name||'بوت')+'</b><p>'+esc(q.content)+'</p><div><button type="button" data-ai-review="approved" data-ai-id="'+esc(q.id)+'">موافقة ونشر</button><button type="button" data-ai-review="rejected" data-ai-id="'+esc(q.id)+'">رفض</button></div></article>').join(''):'<p class="ai-empty">لا توجد منشورات تنتظر الموافقة.</p>';
+ $('aiQueueList').innerHTML=(queue.data||[]).length?(queue.data||[]).map(q=>'<article class="ai-queue-item"><b>'+esc(q.ai_bots?.bot_name||'بوت')+'</b><p>'+esc(q.content)+'</p><div><button type="button" data-ai-review="approved" data-ai-id="'+esc(q.id)+'">'+(q.status==='approved'?'استكمال النشر':'موافقة ونشر')+'</button><button type="button" data-ai-review="rejected" data-ai-id="'+esc(q.id)+'">رفض</button></div></article>').join(''):'<p class="ai-empty">لا توجد منشورات تنتظر الموافقة.</p>';
  $('aiActivityList').innerHTML=(activity.data||[]).length?(activity.data||[]).map(a=>'<article class="ai-activity-item"><b>'+esc(a.ai_bots?.bot_name||'النظام')+'</b><span>'+esc(({generated:'إنشاء حساب',queued:'منشور بانتظار الموافقة',published:'تم النشر',commented:'تعليق',replied:'رد',reacted:'تفاعل',error:'خطأ',approved:'موافقة',rejected:'رفض'}[a.activity_type]||a.activity_type))+'</span><small>'+new Date(a.created_at).toLocaleString('ar-DZ')+'</small></article>').join(''):'<p class="ai-empty">لا يوجد نشاط مسجل.</p>';
 }
 $('aiSeedBtn')?.addEventListener('click',async()=>{const b=$('aiSeedBtn');b.disabled=true;say('جارٍ إنشاء الحسابات الآلية…');try{const r=await action('seed_defaults');say('تم تجهيز الحسابات: '+r.bots.map(x=>x.username+' ('+x.status+')').join('، '));await load()}catch(e){say('تعذر إنشاء الحسابات: '+e.message,true)}finally{b.disabled=false}});
