@@ -10,7 +10,7 @@ async function action(action,payload={}){const {data,error}=await db.functions.i
 async function load(){
  const [bots,queue,activity,setting]=await Promise.all([
   db.from('ai_bots').select('id,user_id,bot_name,username,niche,is_active,auto_publish,approval_required,last_post_at').order('created_at',{ascending:true}),
-  db.from('ai_bot_queue').select('id,content,status,created_at,bot_id,ai_bots(bot_name,username)').in('status',['pending','approved']).order('created_at',{ascending:false}).limit(30),
+  db.from('ai_bot_queue').select('id,content,media_url,media_type,status,created_at,bot_id,ai_bots(bot_name,username)').in('status',['pending','approved']).order('created_at',{ascending:false}).limit(30),
   db.from('ai_bot_activity').select('id,activity_type,details,created_at,ai_bots(bot_name)').order('created_at',{ascending:false}).limit(20),
   db.from('ai_bot_settings').select('value').eq('key','enabled').maybeSingle()
  ]);
