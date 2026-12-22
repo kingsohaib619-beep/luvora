@@ -2,12 +2,13 @@
 const $=s=>document.querySelector(s),cfg=window.LUVORA_CONFIG||{};
 const db=cfg.SUPABASE_URL&&cfg.SUPABASE_ANON_KEY?window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY):null;
 let me=null,meProfile=null,active=null,activeProfile=null,replyTo=null,recorder=null,recordChunks=[],channel=null,allProfiles=new Map(),busy=false,refreshTimer=null,renderVersion=0;const signedUrlCache=new Map();
-let typingTimer=null, typingStopTimer=null, typingActive=false, otherOnline=false, lastSeenValue=null;
+let typingTimer=null, typingStopTimer=null, typingActive=false, otherOnline=false, lastSeenValue=null, aiTyping=false;
 let pendingAttachment=null,pendingAttachmentUrl=null;
 const reactionChoices=['❤️','😂','😔','🤨','😍','😡'];
 const extraReactionChoices=['👍','👎','🥰','😘','😭','😢','😆','🤣','😊','😉','😎','🤔','🙄','😮','😱','🥳','👏','🙏','💯','🔥','✨','💔','🤍','💜','💖','🫶','🌹','🎉'];
 let reactionPressTimer=null;
-function presenceLabel(){const el=$('#activeStatusText'),wrap=$('#activeStatus');if(!el||!activeProfile)return;el.textContent=otherOnline?'متصل الآن':(lastSeenValue?'آخر ظهور '+new Date(lastSeenValue).toLocaleString('ar',{dateStyle:'short',timeStyle:'short'}):'غير متصل');wrap?.classList.toggle('is-online',otherOnline)}
+function presenceLabel(){const el=$('#activeStatusText'),wrap=$('#activeStatus');if(!el||!activeProfile)return;el.textContent=aiTyping?'يكتب الآن':(otherOnline?'متصل الآن':(lastSeenValue?'آخر ظهور '+new Date(lastSeenValue).toLocaleString('ar',{dateStyle:'short',timeStyle:'short'}):'غير متصل'));el.classList.toggle('ai-typing',aiTyping);wrap?.classList.toggle('is-online',aiTyping||otherOnline)}
+function setAiTyping(value){aiTyping=!!value;if(aiTyping)otherOnline=true;else{otherOnline=!!lastSeenValue&&Date.now()-new Date(lastSeenValue).getTime()<5*60*1000}presenceLabel()}
 async function updateLastSeen(){if(db&&me)await db.from('luvora_user_presence').upsert({user_id:me.id,last_seen_at:new Date().toISOString()},{onConflict:'user_id'})}
 function startPresence(){updateLastSeen();setInterval(()=>{updateLastSeen();if(active)loadLastSeen()},30000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){updateLastSeen();if(active)loadLastSeen()}})}
 async function loadLastSeen(){if(!active)return;const {data}=await db.from('luvora_user_presence').select('last_seen_at').eq('user_id',active).maybeSingle();lastSeenValue=data?.last_seen_at||null;otherOnline=!!lastSeenValue&&Date.now()-new Date(lastSeenValue).getTime()<5*60*1000;presenceLabel()}
@@ -229,18 +230,19 @@ async function sendMessage(body,file=null){
   // Ask the AI reply function to handle the message; regular human recipients are ignored server-side.
   if(sentMessage?.id){
    const conversationId=active;
-   const statusText=$('#activeStatusText'),statusWrap=$('#activeStatus');
-   if(statusText&&statusWrap){statusText.textContent='يكتب الآن...';statusWrap.classList.add('is-online')}
+   const statusText=$('#activeStatusText');
+   if(active===conversationId)setAiTyping(true);
    (async()=>{
     try{
      const {data:replyResult,error:replyError}=await db.functions.invoke('luvora-ai-chat-reply',{body:{message_id:sentMessage.id}});
      if(active===conversationId){
+      setAiTyping(false);
       if(replyError||replyResult?.error)status('وصلت رسالتك، لكن تعذر على البوت الرد: '+(replyResult?.error||replyError?.message||'خطأ غير معروف'));
       else status('');
       await loadMessages();await loadConversations();await loadLastSeen();
      }
     }catch(replyFailure){
-     if(active===conversationId){status('وصلت رسالتك، لكن تعذر على البوت الرد حالياً. '+(replyFailure?.message||''));await loadLastSeen()}
+     if(active===conversationId){setAiTyping(false);status('وصلت رسالتك، لكن تعذر على البوت الرد حالياً. '+(replyFailure?.message||''));await loadLastSeen()}
     }
    })();
   }
