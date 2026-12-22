@@ -6,7 +6,7 @@ if(!sup||!cfg.SUPABASE_URL||!cfg.SUPABASE_ANON_KEY)return;
 const db=sup.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY);
 const say=(m,bad=false)=>{const el=$('aiStatus');if(el){el.textContent=m;el.classList.toggle('is-error',bad)}};
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-async function action(action,payload={}){const {data,error}=await db.functions.invoke('luvora-ai-creators',{body:{action,...payload}});if(error)throw error;if(data?.error)throw new Error(data.error);return data}
+async function action(action,payload={}){const {data,error}=await db.functions.invoke('luvora-ai-creators',{body:{action,...payload}});if(error){let detail='';try{const body=await error.context?.json();detail=body?.error?(typeof body.error==='string'?body.error:JSON.stringify(body.error))+(body.details?' · '+(typeof body.details==='string'?body.details:JSON.stringify(body.details)):''):''}catch{}throw new Error(detail||error.message||'تعذر تنفيذ العملية.')}if(data?.error)throw new Error(typeof data.error==='string'?data.error:JSON.stringify(data.error));return data}
 async function load(){
  const [bots,queue,activity,setting]=await Promise.all([
   db.from('ai_bots').select('id,user_id,bot_name,username,niche,is_active,auto_publish,approval_required,last_post_at').order('created_at',{ascending:true}),
