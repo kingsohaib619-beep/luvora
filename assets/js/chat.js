@@ -224,8 +224,27 @@ async function sendMessage(body,file=null){
    const {error}=await db.storage.from('luvora-chat-media').upload(media_path,uploadFile,{contentType:media_type,cacheControl:'3600',upsert:false});if(error)throw error;
   }
   const payload={sender_id:me.id,recipient_id:active,body:body||null,media_path,media_type,media_name,reply_to_id:replyTo?.id||null};
-  const {error}=await db.from('direct_messages').insert(payload);if(error)throw error;
-  $('#messageInput').value='';typingActive=false;sendTyping(false);$('#messageInput').style.height='44px';replyTo=null;$('#replyBar').classList.add('hidden');if(file&&file===pendingAttachment)clearPendingAttachment();await loadMessages();await loadConversations();status('');return true;
+  const {data:sentMessage,error}=await db.from('direct_messages').insert(payload).select('id').single();if(error)throw error;
+  $('#messageInput').value='';typingActive=false;sendTyping(false);$('#messageInput').style.height='44px';replyTo=null;$('#replyBar').classList.add('hidden');if(file&&file===pendingAttachment)clearPendingAttachment();await loadMessages();await loadConversations();status('');
+  // Ask the AI reply function to handle the message; regular human recipients are ignored server-side.
+  if(sentMessage?.id){
+   const conversationId=active;
+   const statusText=$('#activeStatusText'),statusWrap=$('#activeStatus');
+   if(statusText&&statusWrap){statusText.textContent='يكتب الآن...';statusWrap.classList.add('is-online')}
+   (async()=>{
+    try{
+     const {data:replyResult,error:replyError}=await db.functions.invoke('luvora-ai-chat-reply',{body:{message_id:sentMessage.id}});
+     if(active===conversationId){
+      if(replyError||replyResult?.error)status('وصلت رسالتك، لكن تعذر على البوت الرد: '+(replyResult?.error||replyError?.message||'خطأ غير معروف'));
+      else status('');
+      await loadMessages();await loadConversations();await loadLastSeen();
+     }
+    }catch(replyFailure){
+     if(active===conversationId){status('وصلت رسالتك، لكن تعذر على البوت الرد حالياً. '+(replyFailure?.message||''));await loadLastSeen()}
+    }
+   })();
+  }
+  return true;
  }catch(e){status('تعذر الإرسال: '+(e.message||'حدث خطأ'));return false}finally{busy=false;$('#sendButton').disabled=false;$('#attachmentPreview')?.querySelectorAll('button').forEach(button=>button.disabled=false)}
 }
 
