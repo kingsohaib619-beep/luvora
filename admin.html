@@ -6,7 +6,7 @@
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#ead6e6"><title>Luvora | لوحة المالك</title>
 <link rel="stylesheet" href="assets/css/admin.css?v=20261215-verified1">
-<link rel="stylesheet" href="assets/css/pastel-glass.css?v=20261221-contrast2"><link rel="stylesheet" href="assets/css/badges.css?v=20261221-badges2"></head>
+<link rel="stylesheet" href="assets/css/pastel-glass.css?v=20261221-contrast2"><link rel="stylesheet" href="assets/css/ai-creators-admin.css?v=20261222-1"><link rel="stylesheet" href="assets/css/badges.css?v=20261221-badges2"></head>
 <body>
 <div class="admin-shell">
 <aside class="sidebar">
@@ -19,6 +19,7 @@
 
 
 <a href="#reports">⚑ البلاغات</a>
+<a href="#ai-creators">✦ منشئو Luvora AI</a>
 </nav>
 <div class="sidebar-bottom"><a href="index.html">← العودة إلى الموقع</a><button id="signOutBtn" type="button">تسجيل الخروج</button></div>
 </aside>
@@ -34,11 +35,20 @@
 </section>
 <section id="users" class="section data-section"><div class="section-heading"><div><span class="eyebrow">COMMUNITY</span><h2>جميع المستخدمين المسجلين</h2></div></div><div class="users-search-wrap"><input id="usersSearch" class="users-search" type="search" placeholder="ابحث باسم المستخدم أو الاسم الظاهر..." aria-label="البحث عن مستخدم"><span id="usersSearchCount" class="users-search-count">ابحث باسم المستخدم أو الاسم الظاهر</span></div><div id="usersSearchResults" class="users-search-results" aria-live="polite"></div><div class="table-wrap"><table><thead><tr><th>اسم المستخدم</th><th>الاسم الظاهر</th><th>الدور</th><th>التوثيق</th><th>إجراء التوثيق</th><th>تاريخ التسجيل</th><th>إجراءات</th></tr></thead><tbody id="usersTable"><tr><td colspan="7">جارٍ التحميل…</td></tr></tbody></table></div><div id="usersPagination" class="users-pagination" aria-live="polite"></div><p class="hint">تعرض هذه القائمة جميع الحسابات المسجلة وأسماء المستخدمين الخاصة بها، ويتم جلبها مباشرة من قاعدة بيانات Supabase.</p></section>
 
+<section id="ai-creators" class="section data-section ai-creators-section">
+<div class="section-heading"><div><span class="eyebrow">AI CREATORS</span><h2>منشئو Luvora AI</h2><p>إدارة الحسابات الآلية والنشر والتفاعل من لوحة المالك.</p></div><span class="secure-pill">إدارة المدير فقط</span></div>
+<div class="ai-control-row"><div><strong id="aiSystemState">النظام متوقف</strong><small>يبدأ النظام متوقفاً حتى تضبط مفتاح الذكاء الاصطناعي.</small></div><button id="aiToggleBtn" class="soft-btn" type="button">تفعيل النظام</button></div>
+<div class="ai-actions"><button id="aiSeedBtn" class="soft-btn" type="button">＋ إنشاء الحسابات الافتراضية</button><button id="aiRunBtn" class="soft-btn" type="button">✦ توليد منشورات الآن</button><button id="aiReplyBtn" class="soft-btn" type="button">↩ معالجة التعليقات</button><button id="aiRefreshBtn" class="soft-btn" type="button">↻ تحديث</button></div>
+<p id="aiStatus" class="ai-status" role="status">أنشئ الحسابات أولاً. يلزم إعداد AI Gateway قبل التوليد الفعلي.</p>
+<h3>الحسابات الآلية</h3><div id="aiBotsList" class="ai-bots-list"><p>جارٍ التحميل…</p></div>
+<h3>منشورات بانتظار الموافقة</h3><div id="aiQueueList" class="ai-queue-list"><p>جارٍ التحميل…</p></div>
+<h3>سجل النشاط</h3><div id="aiActivityList" class="ai-activity-list"><p>جارٍ التحميل…</p></div>
+</section>
 <section id="reports" class="section data-section"><div class="section-heading"><div><span class="eyebrow">SAFETY & MODERATION</span><h2>مراجعة البلاغات</h2></div></div><h3>بلاغات المنشورات</h3><div id="postReportsList" class="admin-reports-list"><p>جارٍ التحميل…</p></div><h3>بلاغات الحسابات</h3><div id="profileReportsList" class="admin-reports-list"><p>جارٍ التحميل…</p></div></section>
 <div id="statusMessage" class="status-message" role="status"></div>
 </main>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="assets/js/config.js"></script><script src="assets/js/badges.js?v=20261221-badges1"></script>
-<script src="assets/js/admin.js?v=20261221-badges5"></script>
+<script src="assets/js/admin.js?v=20261221-badges5"></script><script src="assets/js/ai-creators-admin.js?v=20261222-1"></script>
 <script src="assets/js/i18n.js?v=20261218-global1"></script></body></html>
