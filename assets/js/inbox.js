@@ -48,6 +48,13 @@ async function openAiGroupCreator(){
  if(!aiBots.length){$('#aiBotChoices').innerHTML='<p class="inbox-muted">لا توجد حسابات AI نشطة حالياً.</p>';return}
  for(const bot of aiBots){const row=document.createElement('label');row.className='ai-bot-choice';row.innerHTML='<input type="checkbox" value="'+esc(bot.user_id)+'"><img src="'+esc(bot.avatar_url||'assets/avatar-default-male.svg')+'" alt=""><span><strong>'+esc(bot.bot_name)+'</strong><small>@'+esc(bot.username)+' · '+esc(bot.niche)+'</small></span>';$('#aiBotChoices').append(row)}
 }
+async function ensureTradeMaster(){
+ const button=$('#ensureTradeMasterButton'),status=$('#aiGroupCreateStatus');button.disabled=true;status.textContent='جارٍ إنشاء حساب Trade Master AI...';
+ try{const {data,error}=await db.functions.invoke('luvora-ai-group',{body:{action:'ensure_trade_master'}});if(error)throw error;if(data?.error)throw new Error(data.error);
+  status.textContent=data.created?'تم إنشاء Trade Master AI بنجاح. أعد اختيار الحسابات لإضافته إلى المجموعة.':'حساب Trade Master AI موجود بالفعل. أعد تحميل القائمة.';
+  await openAiGroupCreator();
+ }catch(e){status.textContent='تعذر إنشاء الحساب: '+(e.message||'خطأ غير معروف');button.disabled=false}
+}
 async function createAiGroup(){
  const name=$('#aiGroupName').value.trim(),ids=[...$('#aiBotChoices').querySelectorAll('input:checked')].map(x=>x.value),button=$('#confirmCreateAiGroup'),status=$('#aiGroupCreateStatus');
  if(!name){status.textContent='اكتب اسم المجموعة أولاً.';return}
@@ -59,6 +66,6 @@ async function createAiGroup(){
  }catch(error){status.textContent='تعذر إنشاء المجموعة: '+(error.message||'خطأ غير معروف');button.disabled=false}
 }
 
-async function init(){const {data,error}=await db.auth.getSession();if(error||!data.session?.user){location.href='index.html';return}me=data.session.user;await Promise.all([load(),loadAiGroups()]);$('#inboxSearch').addEventListener('input',e=>{clearTimeout(searchTimer);searchTimer=setTimeout(()=>search(e.target.value),220)});$('#newChatButton').onclick=()=>{$('#inboxSearch').focus();$('#inboxSearch').scrollIntoView({behavior:'smooth',block:'center'})};$('#createAiGroupButton').onclick=openAiGroupCreator;$('#closeAiGroupModal').onclick=()=>$('#aiGroupModal').classList.add('hidden');$('#aiGroupModal').addEventListener('click',e=>{if(e.target.id==='aiGroupModal')e.currentTarget.classList.add('hidden')});$('#confirmCreateAiGroup').onclick=createAiGroup;db.channel('luvora-inbox-'+me.id).on('postgres_changes',{event:'*',schema:'public',table:'direct_messages'},scheduleLoad).on('postgres_changes',{event:'*',schema:'public',table:'luvora_ai_groups'},loadAiGroups).subscribe()}
+async function init(){const {data,error}=await db.auth.getSession();if(error||!data.session?.user){location.href='index.html';return}me=data.session.user;await Promise.all([load(),loadAiGroups()]);$('#inboxSearch').addEventListener('input',e=>{clearTimeout(searchTimer);searchTimer=setTimeout(()=>search(e.target.value),220)});$('#newChatButton').onclick=()=>{$('#inboxSearch').focus();$('#inboxSearch').scrollIntoView({behavior:'smooth',block:'center'})};$('#createAiGroupButton').onclick=openAiGroupCreator;$('#closeAiGroupModal').onclick=()=>$('#aiGroupModal').classList.add('hidden');$('#aiGroupModal').addEventListener('click',e=>{if(e.target.id==='aiGroupModal')e.currentTarget.classList.add('hidden')});$('#confirmCreateAiGroup').onclick=createAiGroup;$('#ensureTradeMasterButton').onclick=ensureTradeMaster;db.channel('luvora-inbox-'+me.id).on('postgres_changes',{event:'*',schema:'public',table:'direct_messages'},scheduleLoad).on('postgres_changes',{event:'*',schema:'public',table:'luvora_ai_groups'},loadAiGroups).subscribe()}
 init();
 })();
