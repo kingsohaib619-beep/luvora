@@ -83,15 +83,25 @@ if(historyBtn)historyBtn.addEventListener('click',async()=>{
   if(results){
    results.replaceChildren();
    const summary=document.createElement('div');summary.className='ai-status';
-   summary.textContent='إحصائيات المحاكاة — مفتوحة: '+data.openCount+' | مغلقة: '+data.closedCount+' | رابحة: '+data.wins+' | خاسرة: '+data.losses+' | نسبة النجاح: '+data.winRate+'% | مجموع نتائج الصفقات المغلقة: '+data.cumulativePnlPercent+'%. أوامر فعلية: 0.';
+   summary.textContent='إحصائيات آخر 50 صفقة — مفتوحة: '+data.openCount+' | مغلقة: '+data.closedCount+' | رابحة: '+data.wins+' | خاسرة: '+data.losses+' | نسبة النجاح الصافية: '+data.winRate+'% | الربح/الخسارة الصافية: '+data.netPnlPercent+'% (الإجمالي قبل التكاليف: '+data.grossPnlPercent+'%) | الرسوم التقديرية: '+data.feesPercent+'% | الانزلاق التقديري: '+data.slippagePercent+'%. أوامر فعلية: 0.';
    results.appendChild(summary);
+   const marketStats=document.createElement('div');marketStats.className='ai-bots-list';
+   [['spot','Spot'],['linear','USDT Futures']].forEach(([key,label])=>{
+    const s=data.byMarket?.[key]||{};
+    const card=document.createElement('article');card.className='ai-bot-card';
+    const title=document.createElement('strong');title.textContent=label+' — '+(s.closedCount||0)+' صفقة مغلقة';
+    const detail=document.createElement('p');detail.textContent='مفتوحة: '+(s.openCount||0)+' | نسبة النجاح: '+(s.winRate||0)+'% | صافي النتيجة: '+(s.netPnlPercent||0)+'%';
+    const costs=document.createElement('small');costs.textContent='إجمالي قبل التكاليف: '+(s.grossPnlPercent||0)+'% | الرسوم: '+(s.feesPercent||0)+'% | الانزلاق: '+(s.slippagePercent||0)+'%';
+    card.append(title,detail,costs);marketStats.appendChild(card);
+   });
+   results.appendChild(marketStats);
    const list=document.createElement('div');list.className='ai-bots-list';
    (data.positions||[]).forEach(p=>{
     const card=document.createElement('article');card.className='ai-bot-card';
     const title=document.createElement('strong');title.textContent=p.symbol+' · '+(p.market==='spot'?'Spot':'USDT Futures')+' · '+(p.side==='long'?'Long':'Short');
     const state=document.createElement('span');state.className='secure-pill';state.textContent=p.status==='open'?'مفتوحة':'مغلقة';
-    const details=document.createElement('p');details.textContent='الدخول: '+p.entry_price+' | آخر سعر: '+p.last_price+' | وقف: '+p.stop_loss+' | هدف: '+p.take_profit;
-    const result=document.createElement('small');result.textContent=p.status==='open'?'لم تُغلق بعد':('الخروج: '+p.exit_price+' | النتيجة: '+p.pnl_percent+'% ('+(p.outcome==='win'?'رابحة':p.outcome==='loss'?'خاسرة':'تعادل')+')');
+    const details=document.createElement('p');details.textContent='الدخول المرجعي: '+p.entry_price+' | تنفيذ الدخول التقديري: '+(p.entry_fill_price??'—')+' | آخر سعر: '+p.last_price+' | وقف: '+p.stop_loss+' | هدف: '+p.take_profit;
+    const result=document.createElement('small');result.textContent=p.status==='open'?'لم تُغلق بعد':('الخروج المرجعي: '+p.exit_price+' | تنفيذ الخروج التقديري: '+(p.exit_fill_price??'—')+' | الصافي: '+p.pnl_percent+'% | الإجمالي: '+(p.gross_pnl_percent??'—')+'% | الرسوم: '+(p.fees_percent??'—')+'% | الانزلاق: '+(p.slippage_percent??'—')+'% ('+(p.outcome==='win'?'رابحة':p.outcome==='loss'?'خاسرة':'تعادل')+')');
     card.append(title,state,details,result);list.appendChild(card);
    });
    if(!(data.positions||[]).length){const empty=document.createElement('p');empty.textContent='لا توجد صفقات في السجل بعد.';list.appendChild(empty)}
