@@ -73,6 +73,38 @@ if(paperBtn)paperBtn.addEventListener('click',async()=>{
  finally{paperBtn.disabled=false;paperBtn.textContent='تشغيل المحاكاة الورقية'}
 });
 
+
+const preflightBtn=$('bybitExecutionPreflight');
+if(preflightBtn)preflightBtn.addEventListener('click',async()=>{
+ preflightBtn.disabled=true;preflightBtn.textContent='جارٍ فحص الجاهزية…';
+ status('فحص قراءة فقط: الرصيد والصفقات والأوامر المفتوحة ومواصفات BTCUSDT. لن يتم إرسال أوامر تداول.');
+ try{
+  const {data,error}=await db.functions.invoke('bybit-demo-trader',{body:{action:'execution_preflight'}});
+  if(error){let msg=error.message||'تعذر فحص الجاهزية';try{const body=await error.context?.json();if(body?.error)msg=body.error}catch{}throw new Error(msg)}
+  if(!data)throw new Error('لم تصل نتيجة الفحص');
+  if(results){
+   const panel=document.createElement('div');panel.className='ai-status';
+   panel.textContent='فحص الجاهزية: '+data.checksPassed+'/'+data.checksTotal+' ناجح. البيئة: '+data.environment+'. أوامر مرسلة: 0. التنفيذ الآلي: غير مفعّل.';
+   results.prepend(panel);
+   (data.checks||[]).forEach(check=>{
+    const row=document.createElement('p');row.className=check.ok?'ai-status':'ai-status is-error';
+    row.textContent=(check.ok?'✓ ':'✕ ')+check.name+(check.error?': '+check.error:'')+
+      (check.openPositions!==undefined?' — صفقات Futures مفتوحة: '+check.openPositions:'')+
+      (check.openOrders!==undefined?' — أوامر مفتوحة: '+check.openOrders:'')+
+      (check.symbol?' — '+check.symbol+' — '+(check.status||''):'');
+    results.prepend(row);
+   });
+   const safety=document.createElement('p');safety.className='ai-status';
+   safety.textContent='الحماية: Demo فقط | التداول موقوف: '+(!data.safety?.tradingEnabled?'نعم':'لا')+
+    ' | وقف الطوارئ: '+(data.safety?.emergencyStop?'مفعّل':'غير مفعّل')+
+    ' | أقصى رافعة: '+data.safety?.maxFuturesLeverage+'x';
+   results.prepend(safety);
+  }
+  status(data.ok?'اكتمل فحص القراءة فقط بنجاح. لا توجد أوامر تداول مرسلة.':'اكتمل الفحص مع عناصر تحتاج مراجعة. لم يتم إرسال أي أوامر.',!data.ok);
+ }catch(e){status('فشل فحص الجاهزية: '+e.message,true)}
+ finally{preflightBtn.disabled=false;preflightBtn.textContent='فحص جاهزية التنفيذ (قراءة فقط)'}
+});
+
 const historyBtn=$('bybitPaperHistory');
 if(historyBtn)historyBtn.addEventListener('click',async()=>{
  historyBtn.disabled=true;historyBtn.textContent='جارٍ تحميل السجل…';
