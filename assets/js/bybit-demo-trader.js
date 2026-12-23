@@ -164,6 +164,29 @@ if(safetyDryRunBtn)safetyDryRunBtn.addEventListener('click',async()=>{
  finally{safetyDryRunBtn.disabled=false;safetyDryRunBtn.textContent='اختبار أمان التنفيذ (دون أوامر)'}
 });
 
+
+const spotInventorySyncBtn=$('bybitSpotInventorySync');
+if(spotInventorySyncBtn)spotInventorySyncBtn.addEventListener('click',async()=>{
+ spotInventorySyncBtn.disabled=true;spotInventorySyncBtn.textContent='جارٍ تدقيق تعبئات Spot…';
+ status('نقرأ تعبئات أوامر Demo السابقة فقط ونحدّث سجل ملكية البوت الداخلي. لن يتم إنشاء أو تعديل أو إلغاء أي أمر في Bybit.');
+ try{
+  const {data,error}=await db.functions.invoke('bybit-demo-trader',{body:{action:'spot_inventory_sync'}});
+  if(error){let msg=error.message||'تعذرت مزامنة سجل Spot';try{const body=await error.context?.json();if(body?.error)msg=body.error}catch{}throw new Error(msg)}
+  if(!data)throw new Error('لم تصل نتيجة المزامنة');
+  if(results){
+   const panel=document.createElement('div');panel.className=data.ok?'ai-status':'ai-status is-error';
+   panel.textContent='مزامنة ملكية Spot: أوامر مفحوصة '+data.intentsChecked+' | تعبئات مقروءة '+data.executionsSeen+' | أحداث جديدة في السجل '+data.executionsRecorded+' | أوامر مرسلة '+(data.exchangeOrdersSent??0)+'.';
+   results.prepend(panel);
+   Object.entries(data.inventoryBySymbol||{}).forEach(([symbol,qty])=>{
+    const row=document.createElement('p');row.className='ai-status';row.textContent='رصيد يملكه البوت فقط — '+symbol+': '+qty;results.prepend(row);
+   });
+   (data.errors||[]).forEach(message=>{const row=document.createElement('p');row.className='ai-status is-error';row.textContent='حاجز حماية: '+message;results.prepend(row)});
+  }
+  status(data.message||'اكتملت مزامنة تعبئات Spot دون إرسال أوامر.',!data.ok);
+ }catch(e){status('تعذرت مزامنة سجل Spot: '+e.message,true)}
+ finally{spotInventorySyncBtn.disabled=false;spotInventorySyncBtn.textContent='مزامنة تعبئات Spot من Bybit (دون أوامر)'}
+});
+
 const historyBtn=$('bybitPaperHistory');
 if(historyBtn)historyBtn.addEventListener('click',async()=>{
  historyBtn.disabled=true;historyBtn.textContent='جارٍ تحميل السجل…';
