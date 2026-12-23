@@ -177,6 +177,11 @@ if(spotInventorySyncBtn)spotInventorySyncBtn.addEventListener('click',async()=>{
    const panel=document.createElement('div');panel.className=data.ok?'ai-status':'ai-status is-error';
    panel.textContent='مزامنة ملكية Spot: أوامر مفحوصة '+data.intentsChecked+' | تعبئات مقروءة '+data.executionsSeen+' | أحداث جديدة في السجل '+data.executionsRecorded+' | أوامر مرسلة '+(data.exchangeOrdersSent??0)+'.';
    results.prepend(panel);
+   (data.reports||[]).forEach(report=>{
+    const row=document.createElement('p');row.className='ai-status';
+    row.textContent='Bybit — '+report.symbol+' / '+report.side+' | الحالة: '+(report.exchangeStatus||'لم يُعثر على أمر')+' | تعبئات: '+(report.exchangeExecutions??0);
+    results.prepend(row);
+   });
    Object.entries(data.inventoryBySymbol||{}).forEach(([symbol,qty])=>{
     const row=document.createElement('p');row.className='ai-status';row.textContent='رصيد يملكه البوت فقط — '+symbol+': '+qty;results.prepend(row);
    });
