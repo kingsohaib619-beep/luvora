@@ -52,4 +52,24 @@ if(scanBtn)scanBtn.addEventListener('click',async()=>{
  }catch(e){status('تعذر تحليل السوق: '+e.message,true)}
  finally{scanBtn.disabled=false;scanBtn.textContent='تحليل أفضل 10 أزواج لكل سوق'}
 });
+
+const paperBtn=$('bybitPaperRun');
+if(paperBtn)paperBtn.addEventListener('click',async()=>{
+ paperBtn.disabled=true;paperBtn.textContent='جارٍ تحديث المحاكاة…';
+ status('يتم تحديث الصفقات الافتراضية ومراقبة وقف الخسارة والهدف. لا يتم إرسال أي أوامر إلى Bybit.');
+ try{
+  const {data,error}=await db.functions.invoke('bybit-demo-trader',{body:{action:'paper_simulation'}});
+  if(error){let msg=error.message||'تعذرت المحاكاة';try{const body=await error.context?.json();if(body?.error)msg=body.error}catch{}throw new Error(msg)}
+  if(!data?.ok)throw new Error(data?.error||'فشلت المحاكاة');
+  if(results){
+   const panel=document.createElement('div');panel.className='ai-status';
+   panel.textContent='المحاكاة الورقية: صفقات جديدة '+(data.opened?.length||0)+'، صفقات مغلقة '+(data.closed?.length||0)+'، صفقات مفتوحة '+(data.openPositions||0)+'. أوامر حقيقية: 0.';
+   results.prepend(panel);
+   (data.opened||[]).forEach(item=>{const row=document.createElement('p');row.textContent='تم فتح محاكاة '+item.symbol+' ('+(item.market==='spot'?'Spot':'Futures')+') — دخول '+item.entryPrice+' — وقف '+item.stopLoss+' — هدف '+item.takeProfit;results.prepend(row)});
+   (data.closed||[]).forEach(item=>{const row=document.createElement('p');row.textContent='إغلاق افتراضي '+item.symbol+' — '+(item.outcome==='win'?'نتيجة إيجابية':item.outcome==='loss'?'نتيجة سلبية':'تعادل')+' — '+item.pnlPercent+'%';results.prepend(row)});
+  }
+  status('تم تحديث المحاكاة الورقية بنجاح. لا توجد أي صفقات فعلية أو أوامر مرسلة.');
+ }catch(e){status('تعذرت المحاكاة الورقية: '+e.message,true)}
+ finally{paperBtn.disabled=false;paperBtn.textContent='تشغيل المحاكاة الورقية'}
+});
 })();
