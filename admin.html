@@ -35,6 +35,12 @@
 </section>
 <section id="users" class="section data-section"><div class="section-heading"><div><span class="eyebrow">COMMUNITY</span><h2>جميع المستخدمين المسجلين</h2></div></div><div class="users-search-wrap"><input id="usersSearch" class="users-search" type="search" placeholder="ابحث باسم المستخدم أو الاسم الظاهر..." aria-label="البحث عن مستخدم"><span id="usersSearchCount" class="users-search-count">ابحث باسم المستخدم أو الاسم الظاهر</span></div><div id="usersSearchResults" class="users-search-results" aria-live="polite"></div><div class="table-wrap"><table><thead><tr><th>اسم المستخدم</th><th>الاسم الظاهر</th><th>الدور</th><th>التوثيق</th><th>إجراء التوثيق</th><th>تاريخ التسجيل</th><th>إجراءات</th></tr></thead><tbody id="usersTable"><tr><td colspan="7">جارٍ التحميل…</td></tr></tbody></table></div><div id="usersPagination" class="users-pagination" aria-live="polite"></div><p class="hint">تعرض هذه القائمة جميع الحسابات المسجلة وأسماء المستخدمين الخاصة بها، ويتم جلبها مباشرة من قاعدة بيانات Supabase.</p></section>
 
+<section id="ai-master-trader" class="section data-section" style="margin-top:24px">
+<div class="section-heading"><div><span class="eyebrow">AI MASTER TRADER</span><h2>متداول Bybit الآلي</h2><p>بيئة تجريبية فقط — Spot وFutures قيد الإعداد.</p></div><span class="secure-pill">DEMO ONLY</span></div>
+<div class="ai-control-row"><div><strong id="bybitDemoState">لم يتم اختبار الاتصال</strong><small>اختبار آمن لقراءة الحساب فقط، دون فتح أو إغلاق صفقات.</small></div><button id="bybitDemoTest" class="soft-btn" type="button">اختبار اتصال Bybit Demo</button></div>
+<p id="bybitDemoStatus" class="ai-status" role="status">مفاتيح Bybit التجريبية تُقرأ من Supabase Secrets ولا تظهر في المتصفح.</p>
+<div class="welcome-panel"><div><h3>حالة التداول</h3><p>التداول الآلي معطّل حالياً. بعد نجاح الاتصال سنضيف مراقبة الأسعار، قواعد المخاطر، ثم محاكاة الاستراتيجيات قبل السماح بأي أوامر.</p></div></div>
+</section>
 <section id="ai-creators" class="section data-section ai-creators-section">
 <div class="section-heading"><div><span class="eyebrow">AI CREATORS</span><h2>منشئو Luvora AI</h2><p>إدارة الحسابات الآلية والنشر والتفاعل من لوحة المالك.</p></div><span class="secure-pill">إدارة المدير فقط</span></div>
 <div class="ai-control-row"><div><strong id="aiSystemState">النظام متوقف</strong><small>يبدأ النظام متوقفاً حتى تضبط مفتاح الذكاء الاصطناعي.</small></div><button id="aiToggleBtn" class="soft-btn" type="button">تفعيل النظام</button></div>
