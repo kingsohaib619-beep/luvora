@@ -36,9 +36,15 @@ async function loadMessages(){
 async function sendMessage(e){
  e.preventDefault();if(busy)return;const body=$('#groupMessageInput').value.trim();if(!body)return;
  busy=true;$('#groupComposer button').disabled=true;
- const {error}=await db.from('luvora_ai_group_messages').insert({group_id:groupId,sender_id:me.id,body});
- if(error)status('تعذر إرسال الرسالة: '+error.message);else{$('#groupMessageInput').value='';status('')}
- busy=false;$('#groupComposer button').disabled=false;await loadMessages();
+ const {data:inserted,error}=await db.from('luvora_ai_group_messages').insert({group_id:groupId,sender_id:me.id,body}).select('id').single();
+ if(error){status('تعذر إرسال الرسالة: '+error.message)}
+ else{$('#groupMessageInput').value='';status('وصلت الرسالة إلى المجموعة، والبوتات تجهّز ردودها...');await loadMessages();
+  const {data:reply,error:replyError}=await db.functions.invoke('luvora-ai-group',{body:{action:'reply_group',group_id:groupId,message_id:inserted.id}});
+  if(replyError||reply?.error)status('تم إرسال رسالتك، لكن تعذر رد البوتات: '+(reply?.error||replyError?.message||'خطأ غير معروف'));
+  else status(reply?.replies?('ردّ '+reply.replies+' من حسابات AI.'):'لم يصدر رد؛ تحقق من أن حسابات AI نشطة ومضافة للمجموعة.');
+  await loadMembers();await loadMessages();
+ }
+ busy=false;$('#groupComposer button').disabled=false;
 }
 init();
 })();
