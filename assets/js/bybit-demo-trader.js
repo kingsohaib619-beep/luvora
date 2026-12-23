@@ -72,4 +72,33 @@ if(paperBtn)paperBtn.addEventListener('click',async()=>{
  }catch(e){status('تعذرت المحاكاة الورقية: '+e.message,true)}
  finally{paperBtn.disabled=false;paperBtn.textContent='تشغيل المحاكاة الورقية'}
 });
+
+const historyBtn=$('bybitPaperHistory');
+if(historyBtn)historyBtn.addEventListener('click',async()=>{
+ historyBtn.disabled=true;historyBtn.textContent='جارٍ تحميل السجل…';
+ try{
+  const {data,error}=await db.functions.invoke('bybit-demo-trader',{body:{action:'paper_history'}});
+  if(error){let msg=error.message||'تعذر تحميل السجل';try{const body=await error.context?.json();if(body?.error)msg=body.error}catch{}throw new Error(msg)}
+  if(!data?.ok)throw new Error(data?.error||'تعذر تحميل السجل');
+  if(results){
+   results.replaceChildren();
+   const summary=document.createElement('div');summary.className='ai-status';
+   summary.textContent='إحصائيات المحاكاة — مفتوحة: '+data.openCount+' | مغلقة: '+data.closedCount+' | رابحة: '+data.wins+' | خاسرة: '+data.losses+' | نسبة النجاح: '+data.winRate+'% | مجموع نتائج الصفقات المغلقة: '+data.cumulativePnlPercent+'%. أوامر فعلية: 0.';
+   results.appendChild(summary);
+   const list=document.createElement('div');list.className='ai-bots-list';
+   (data.positions||[]).forEach(p=>{
+    const card=document.createElement('article');card.className='ai-bot-card';
+    const title=document.createElement('strong');title.textContent=p.symbol+' · '+(p.market==='spot'?'Spot':'USDT Futures')+' · '+(p.side==='long'?'Long':'Short');
+    const state=document.createElement('span');state.className='secure-pill';state.textContent=p.status==='open'?'مفتوحة':'مغلقة';
+    const details=document.createElement('p');details.textContent='الدخول: '+p.entry_price+' | آخر سعر: '+p.last_price+' | وقف: '+p.stop_loss+' | هدف: '+p.take_profit;
+    const result=document.createElement('small');result.textContent=p.status==='open'?'لم تُغلق بعد':('الخروج: '+p.exit_price+' | النتيجة: '+p.pnl_percent+'% ('+(p.outcome==='win'?'رابحة':p.outcome==='loss'?'خاسرة':'تعادل')+')');
+    card.append(title,state,details,result);list.appendChild(card);
+   });
+   if(!(data.positions||[]).length){const empty=document.createElement('p');empty.textContent='لا توجد صفقات في السجل بعد.';list.appendChild(empty)}
+   results.appendChild(list);
+  }
+  status('تم تحميل سجل المحاكاة. جميع السجلات افتراضية ولا توجد أوامر مرسلة إلى Bybit.');
+ }catch(e){status('تعذر تحميل سجل المحاكاة: '+e.message,true)}
+ finally{historyBtn.disabled=false;historyBtn.textContent='سجل الصفقات والإحصائيات'}
+});
 })();
