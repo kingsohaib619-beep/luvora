@@ -139,6 +139,31 @@ if(preflightBtn)preflightBtn.addEventListener('click',async()=>{
  finally{preflightBtn.disabled=false;preflightBtn.textContent='فحص جاهزية التنفيذ (قراءة فقط)'}
 });
 
+
+const safetyDryRunBtn=$('bybitSafetyDryRun');
+if(safetyDryRunBtn)safetyDryRunBtn.addEventListener('click',async()=>{
+ safetyDryRunBtn.disabled=true;safetyDryRunBtn.textContent='جارٍ اختبار الحماية…';
+ status('اختبار داخلي للتوقيع وبناء أوامر محمية ومنع التكرار. لا يتصل الاختبار بواجهة إرسال الأوامر ولا يرسل أي صفقة.');
+ try{
+  const {data,error}=await db.functions.invoke('bybit-demo-trader',{body:{action:'execution_safety_dry_run'}});
+  if(error){let msg=error.message||'تعذر تشغيل الاختبار';try{const body=await error.context?.json();if(body?.error)msg=body.error}catch{}throw new Error(msg)}
+  if(!data)throw new Error('لم تصل نتيجة الاختبار');
+  if(results){
+   const panel=document.createElement('div');panel.className=data.ok?'ai-status':'ai-status is-error';
+   panel.textContent='اختبار الأمان: '+(data.ok?'اجتاز جميع الاختبارات الداخلية':'هناك اختبارات لم تجتز')+' | أوامر مرسلة: '+(data.ordersPlaced??0)+' | طلبات إلى Bybit: '+(data.exchangeRequestsSent??0);
+   results.prepend(panel);
+   (data.tests||[]).forEach(t=>{
+    const row=document.createElement('p');row.className=t.passed?'ai-status':'ai-status is-error';
+    row.textContent=(t.passed?'✓ ':'✕ ')+t.test+(t.note?' — '+t.note:'');
+    results.prepend(row);
+   });
+   (data.remainingBlockers||[]).forEach(t=>{const row=document.createElement('p');row.className='ai-status is-error';row.textContent='متبقي: '+t;results.appendChild(row)});
+  }
+  status(data.message||'انتهى اختبار الأمان دون إرسال أوامر.',!data.ok);
+ }catch(e){status('فشل اختبار الأمان: '+e.message,true)}
+ finally{safetyDryRunBtn.disabled=false;safetyDryRunBtn.textContent='اختبار أمان التنفيذ (دون أوامر)'}
+});
+
 const historyBtn=$('bybitPaperHistory');
 if(historyBtn)historyBtn.addEventListener('click',async()=>{
  historyBtn.disabled=true;historyBtn.textContent='جارٍ تحميل السجل…';
