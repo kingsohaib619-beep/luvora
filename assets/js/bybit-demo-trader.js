@@ -74,6 +74,316 @@ if(paperBtn)paperBtn.addEventListener('click',async()=>{
 });
 
 
+
+const riskPreviewBtn=$('bybitRiskPreview');
+if(riskPreviewBtn)riskPreviewBtn.addEventListener('click',async()=>{
+ riskPreviewBtn.disabled=true;riskPreviewBtn.textContent='جارٍ حساب المخاطر…';
+ status('نجلب الرصيد ومواصفات الأزواج ونحسب الكميات ووقف الخسارة. قراءة فقط؛ لن تُرسل أوامر.');
+ try{
+  const {data,error}=await db.functions.invoke('bybit-demo-trader',{body:{action:'risk_preview'}});
+  if(error){let msg=error.message||'تعذر حساب المخاطر';try{const body=await error.context?.json();if(body?.error)msg=body.error}catch{}throw new Error(msg)}
+  if(!data?.ok)throw new Error(data?.error||'فشل حساب المخاطر');
+  if(results){
+   results.replaceChildren();
+   const bal=document.createElement('p');bal.className='ai-status';
+   bal.textContent='الرصيد التقديري بالدولار — Equity: '+data.balance.equityUsd+' | المتاح: '+data.balance.availableUsd+' | USDT المتاح لـ Spot: '+data.balance.spotUsdtAvailable+' | ميزانية مخاطرة الصفقة: '+(data.balance.equityUsd*Number(data.safety.riskPerTrade)).toFixed(4);
+   results.appendChild(bal);
+   const safety=document.createElement('p');safety.className='ai-status';
+   safety.textContent='الحماية: Demo فقط | مخاطرة الصفقة: '+(Number(data.safety.riskPerTrade)*100)+'% | حد الخسارة اليومي: '+(Number(data.safety.dailyLossLimit)*100)+'% | التداول موقوف: '+(data.safety.tradingEnabled?'لا':'نعم')+' | وقف الطوارئ: '+(data.safety.emergencyStop?'مفعّل':'غير مفعّل');
+   results.appendChild(safety);
+   (data.candidates||[]).forEach(item=>{
+    const card=document.createElement('article');card.className='ai-bot-card';
+    const title=document.createElement('strong');title.textContent=item.symbol+' · '+(item.market==='spot'?'Spot':'USDT Futures')+' · '+(item.side==='long'?'Long':'Short');
+    const state=document.createElement('span');state.className='secure-pill';state.textContent=item.ok?'الحساب اجتاز الفحوص الأولية':'غير مؤهل حالياً';
+    const detail=document.createElement('p');detail.textContent=item.reason+(item.quantity!==undefined?' | الكمية: '+item.quantity+' | الدخول: '+item.entryPrice+' | وقف: '+item.stopLoss+' | هدف: '+item.takeProfit:'');
+    const costs=document.createElement('small');costs.textContent=item.quantity!==undefined?'المخاطرة المقدرة: 
+if(preflightBtn)preflightBtn.addEventListener('click',async()=>{
+ preflightBtn.disabled=true;preflightBtn.textContent='جارٍ فحص الجاهزية…';
+ status('فحص قراءة فقط: الرصيد والصفقات والأوامر المفتوحة ومواصفات BTCUSDT. لن يتم إرسال أوامر تداول.');
+ try{
+  const {data,error}=await db.functions.invoke('bybit-demo-trader',{body:{action:'execution_preflight'}});
+  if(error){let msg=error.message||'تعذر فحص الجاهزية';try{const body=await error.context?.json();if(body?.error)msg=body.error}catch{}throw new Error(msg)}
+  if(!data)throw new Error('لم تصل نتيجة الفحص');
+  if(results){
+   const panel=document.createElement('div');panel.className='ai-status';
+   panel.textContent='فحص الجاهزية: '+data.checksPassed+'/'+data.checksTotal+' ناجح. البيئة: '+data.environment+'. أوامر مرسلة: 0. التنفيذ الآلي: غير مفعّل.';
+   results.prepend(panel);
+   (data.checks||[]).forEach(check=>{
+    const row=document.createElement('p');row.className=check.ok?'ai-status':'ai-status is-error';
+    row.textContent=(check.ok?'✓ ':'✕ ')+check.name+(check.error?': '+check.error:'')+
+      (check.openPositions!==undefined?' — صفقات Futures مفتوحة: '+check.openPositions:'')+
+      (check.openOrders!==undefined?' — أوامر مفتوحة: '+check.openOrders:'')+
+      (check.symbol?' — '+check.symbol+' — '+(check.status||''):'');
+    results.prepend(row);
+   });
+   const safety=document.createElement('p');safety.className='ai-status';
+   safety.textContent='الحماية: Demo فقط | التداول موقوف: '+(!data.safety?.tradingEnabled?'نعم':'لا')+
+    ' | وقف الطوارئ: '+(data.safety?.emergencyStop?'مفعّل':'غير مفعّل')+
+    ' | أقصى رافعة: '+data.safety?.maxFuturesLeverage+'x';
+   results.prepend(safety);
+  }
+  status(data.ok?'اكتمل فحص القراءة فقط بنجاح. لا توجد أوامر تداول مرسلة.':'اكتمل الفحص مع عناصر تحتاج مراجعة. لم يتم إرسال أي أوامر.',!data.ok);
+ }catch(e){status('فشل فحص الجاهزية: '+e.message,true)}
+ finally{preflightBtn.disabled=false;preflightBtn.textContent='فحص جاهزية التنفيذ (قراءة فقط)'}
+});
+
+const historyBtn=$('bybitPaperHistory');
+if(historyBtn)historyBtn.addEventListener('click',async()=>{
+ historyBtn.disabled=true;historyBtn.textContent='جارٍ تحميل السجل…';
+ try{
+  const {data,error}=await db.functions.invoke('bybit-demo-trader',{body:{action:'paper_history'}});
+  if(error){let msg=error.message||'تعذر تحميل السجل';try{const body=await error.context?.json();if(body?.error)msg=body.error}catch{}throw new Error(msg)}
+  if(!data?.ok)throw new Error(data?.error||'تعذر تحميل السجل');
+  if(results){
+   results.replaceChildren();
+   const summary=document.createElement('div');summary.className='ai-status';
+   summary.textContent='إحصائيات آخر 50 صفقة — مفتوحة: '+data.openCount+' | مغلقة: '+data.closedCount+' | رابحة: '+data.wins+' | خاسرة: '+data.losses+' | نسبة النجاح الصافية: '+data.winRate+'% | الربح/الخسارة الصافية: '+data.netPnlPercent+'% (الإجمالي قبل التكاليف: '+data.grossPnlPercent+'%) | الرسوم التقديرية: '+data.feesPercent+'% | الانزلاق التقديري: '+data.slippagePercent+'%. أوامر فعلية: 0.';
+   results.appendChild(summary);
+   const marketStats=document.createElement('div');marketStats.className='ai-bots-list';
+   [['spot','Spot'],['linear','USDT Futures']].forEach(([key,label])=>{
+    const s=data.byMarket?.[key]||{};
+    const card=document.createElement('article');card.className='ai-bot-card';
+    const title=document.createElement('strong');title.textContent=label+' — '+(s.closedCount||0)+' صفقة مغلقة';
+    const detail=document.createElement('p');detail.textContent='مفتوحة: '+(s.openCount||0)+' | نسبة النجاح: '+(s.winRate||0)+'% | صافي النتيجة: '+(s.netPnlPercent||0)+'%';
+    const costs=document.createElement('small');costs.textContent='إجمالي قبل التكاليف: '+(s.grossPnlPercent||0)+'% | الرسوم: '+(s.feesPercent||0)+'% | الانزلاق: '+(s.slippagePercent||0)+'%';
+    card.append(title,detail,costs);marketStats.appendChild(card);
+   });
+   results.appendChild(marketStats);
+   const list=document.createElement('div');list.className='ai-bots-list';
+   (data.positions||[]).forEach(p=>{
+    const card=document.createElement('article');card.className='ai-bot-card';
+    const title=document.createElement('strong');title.textContent=p.symbol+' · '+(p.market==='spot'?'Spot':'USDT Futures')+' · '+(p.side==='long'?'Long':'Short');
+    const state=document.createElement('span');state.className='secure-pill';state.textContent=p.status==='open'?'مفتوحة':'مغلقة';
+    const details=document.createElement('p');details.textContent='الدخول المرجعي: '+p.entry_price+' | تنفيذ الدخول التقديري: '+(p.entry_fill_price??'—')+' | آخر سعر: '+p.last_price+' | وقف: '+p.stop_loss+' | هدف: '+p.take_profit;
+    const result=document.createElement('small');result.textContent=p.status==='open'?'لم تُغلق بعد':('الخروج المرجعي: '+p.exit_price+' | تنفيذ الخروج التقديري: '+(p.exit_fill_price??'—')+' | الصافي: '+p.pnl_percent+'% | الإجمالي: '+(p.gross_pnl_percent??'—')+'% | الرسوم: '+(p.fees_percent??'—')+'% | الانزلاق: '+(p.slippage_percent??'—')+'% ('+(p.outcome==='win'?'رابحة':p.outcome==='loss'?'خاسرة':'تعادل')+')');
+    card.append(title,state,details,result);list.appendChild(card);
+   });
+   if(!(data.positions||[]).length){const empty=document.createElement('p');empty.textContent='لا توجد صفقات في السجل بعد.';list.appendChild(empty)}
+   results.appendChild(list);
+  }
+  status('تم تحميل سجل المحاكاة. جميع السجلات افتراضية ولا توجد أوامر مرسلة إلى Bybit.');
+ }catch(e){status('تعذر تحميل سجل المحاكاة: '+e.message,true)}
+ finally{historyBtn.disabled=false;historyBtn.textContent='سجل الصفقات والإحصائيات'}
+});
+})();+item.estimatedRiskUsd+' من 
+if(preflightBtn)preflightBtn.addEventListener('click',async()=>{
+ preflightBtn.disabled=true;preflightBtn.textContent='جارٍ فحص الجاهزية…';
+ status('فحص قراءة فقط: الرصيد والصفقات والأوامر المفتوحة ومواصفات BTCUSDT. لن يتم إرسال أوامر تداول.');
+ try{
+  const {data,error}=await db.functions.invoke('bybit-demo-trader',{body:{action:'execution_preflight'}});
+  if(error){let msg=error.message||'تعذر فحص الجاهزية';try{const body=await error.context?.json();if(body?.error)msg=body.error}catch{}throw new Error(msg)}
+  if(!data)throw new Error('لم تصل نتيجة الفحص');
+  if(results){
+   const panel=document.createElement('div');panel.className='ai-status';
+   panel.textContent='فحص الجاهزية: '+data.checksPassed+'/'+data.checksTotal+' ناجح. البيئة: '+data.environment+'. أوامر مرسلة: 0. التنفيذ الآلي: غير مفعّل.';
+   results.prepend(panel);
+   (data.checks||[]).forEach(check=>{
+    const row=document.createElement('p');row.className=check.ok?'ai-status':'ai-status is-error';
+    row.textContent=(check.ok?'✓ ':'✕ ')+check.name+(check.error?': '+check.error:'')+
+      (check.openPositions!==undefined?' — صفقات Futures مفتوحة: '+check.openPositions:'')+
+      (check.openOrders!==undefined?' — أوامر مفتوحة: '+check.openOrders:'')+
+      (check.symbol?' — '+check.symbol+' — '+(check.status||''):'');
+    results.prepend(row);
+   });
+   const safety=document.createElement('p');safety.className='ai-status';
+   safety.textContent='الحماية: Demo فقط | التداول موقوف: '+(!data.safety?.tradingEnabled?'نعم':'لا')+
+    ' | وقف الطوارئ: '+(data.safety?.emergencyStop?'مفعّل':'غير مفعّل')+
+    ' | أقصى رافعة: '+data.safety?.maxFuturesLeverage+'x';
+   results.prepend(safety);
+  }
+  status(data.ok?'اكتمل فحص القراءة فقط بنجاح. لا توجد أوامر تداول مرسلة.':'اكتمل الفحص مع عناصر تحتاج مراجعة. لم يتم إرسال أي أوامر.',!data.ok);
+ }catch(e){status('فشل فحص الجاهزية: '+e.message,true)}
+ finally{preflightBtn.disabled=false;preflightBtn.textContent='فحص جاهزية التنفيذ (قراءة فقط)'}
+});
+
+const historyBtn=$('bybitPaperHistory');
+if(historyBtn)historyBtn.addEventListener('click',async()=>{
+ historyBtn.disabled=true;historyBtn.textContent='جارٍ تحميل السجل…';
+ try{
+  const {data,error}=await db.functions.invoke('bybit-demo-trader',{body:{action:'paper_history'}});
+  if(error){let msg=error.message||'تعذر تحميل السجل';try{const body=await error.context?.json();if(body?.error)msg=body.error}catch{}throw new Error(msg)}
+  if(!data?.ok)throw new Error(data?.error||'تعذر تحميل السجل');
+  if(results){
+   results.replaceChildren();
+   const summary=document.createElement('div');summary.className='ai-status';
+   summary.textContent='إحصائيات آخر 50 صفقة — مفتوحة: '+data.openCount+' | مغلقة: '+data.closedCount+' | رابحة: '+data.wins+' | خاسرة: '+data.losses+' | نسبة النجاح الصافية: '+data.winRate+'% | الربح/الخسارة الصافية: '+data.netPnlPercent+'% (الإجمالي قبل التكاليف: '+data.grossPnlPercent+'%) | الرسوم التقديرية: '+data.feesPercent+'% | الانزلاق التقديري: '+data.slippagePercent+'%. أوامر فعلية: 0.';
+   results.appendChild(summary);
+   const marketStats=document.createElement('div');marketStats.className='ai-bots-list';
+   [['spot','Spot'],['linear','USDT Futures']].forEach(([key,label])=>{
+    const s=data.byMarket?.[key]||{};
+    const card=document.createElement('article');card.className='ai-bot-card';
+    const title=document.createElement('strong');title.textContent=label+' — '+(s.closedCount||0)+' صفقة مغلقة';
+    const detail=document.createElement('p');detail.textContent='مفتوحة: '+(s.openCount||0)+' | نسبة النجاح: '+(s.winRate||0)+'% | صافي النتيجة: '+(s.netPnlPercent||0)+'%';
+    const costs=document.createElement('small');costs.textContent='إجمالي قبل التكاليف: '+(s.grossPnlPercent||0)+'% | الرسوم: '+(s.feesPercent||0)+'% | الانزلاق: '+(s.slippagePercent||0)+'%';
+    card.append(title,detail,costs);marketStats.appendChild(card);
+   });
+   results.appendChild(marketStats);
+   const list=document.createElement('div');list.className='ai-bots-list';
+   (data.positions||[]).forEach(p=>{
+    const card=document.createElement('article');card.className='ai-bot-card';
+    const title=document.createElement('strong');title.textContent=p.symbol+' · '+(p.market==='spot'?'Spot':'USDT Futures')+' · '+(p.side==='long'?'Long':'Short');
+    const state=document.createElement('span');state.className='secure-pill';state.textContent=p.status==='open'?'مفتوحة':'مغلقة';
+    const details=document.createElement('p');details.textContent='الدخول المرجعي: '+p.entry_price+' | تنفيذ الدخول التقديري: '+(p.entry_fill_price??'—')+' | آخر سعر: '+p.last_price+' | وقف: '+p.stop_loss+' | هدف: '+p.take_profit;
+    const result=document.createElement('small');result.textContent=p.status==='open'?'لم تُغلق بعد':('الخروج المرجعي: '+p.exit_price+' | تنفيذ الخروج التقديري: '+(p.exit_fill_price??'—')+' | الصافي: '+p.pnl_percent+'% | الإجمالي: '+(p.gross_pnl_percent??'—')+'% | الرسوم: '+(p.fees_percent??'—')+'% | الانزلاق: '+(p.slippage_percent??'—')+'% ('+(p.outcome==='win'?'رابحة':p.outcome==='loss'?'خاسرة':'تعادل')+')');
+    card.append(title,state,details,result);list.appendChild(card);
+   });
+   if(!(data.positions||[]).length){const empty=document.createElement('p');empty.textContent='لا توجد صفقات في السجل بعد.';list.appendChild(empty)}
+   results.appendChild(list);
+  }
+  status('تم تحميل سجل المحاكاة. جميع السجلات افتراضية ولا توجد أوامر مرسلة إلى Bybit.');
+ }catch(e){status('تعذر تحميل سجل المحاكاة: '+e.message,true)}
+ finally{historyBtn.disabled=false;historyBtn.textContent='سجل الصفقات والإحصائيات'}
+});
+})();+item.riskBudgetUsd+' | قيمة الصفقة: 
+if(preflightBtn)preflightBtn.addEventListener('click',async()=>{
+ preflightBtn.disabled=true;preflightBtn.textContent='جارٍ فحص الجاهزية…';
+ status('فحص قراءة فقط: الرصيد والصفقات والأوامر المفتوحة ومواصفات BTCUSDT. لن يتم إرسال أوامر تداول.');
+ try{
+  const {data,error}=await db.functions.invoke('bybit-demo-trader',{body:{action:'execution_preflight'}});
+  if(error){let msg=error.message||'تعذر فحص الجاهزية';try{const body=await error.context?.json();if(body?.error)msg=body.error}catch{}throw new Error(msg)}
+  if(!data)throw new Error('لم تصل نتيجة الفحص');
+  if(results){
+   const panel=document.createElement('div');panel.className='ai-status';
+   panel.textContent='فحص الجاهزية: '+data.checksPassed+'/'+data.checksTotal+' ناجح. البيئة: '+data.environment+'. أوامر مرسلة: 0. التنفيذ الآلي: غير مفعّل.';
+   results.prepend(panel);
+   (data.checks||[]).forEach(check=>{
+    const row=document.createElement('p');row.className=check.ok?'ai-status':'ai-status is-error';
+    row.textContent=(check.ok?'✓ ':'✕ ')+check.name+(check.error?': '+check.error:'')+
+      (check.openPositions!==undefined?' — صفقات Futures مفتوحة: '+check.openPositions:'')+
+      (check.openOrders!==undefined?' — أوامر مفتوحة: '+check.openOrders:'')+
+      (check.symbol?' — '+check.symbol+' — '+(check.status||''):'');
+    results.prepend(row);
+   });
+   const safety=document.createElement('p');safety.className='ai-status';
+   safety.textContent='الحماية: Demo فقط | التداول موقوف: '+(!data.safety?.tradingEnabled?'نعم':'لا')+
+    ' | وقف الطوارئ: '+(data.safety?.emergencyStop?'مفعّل':'غير مفعّل')+
+    ' | أقصى رافعة: '+data.safety?.maxFuturesLeverage+'x';
+   results.prepend(safety);
+  }
+  status(data.ok?'اكتمل فحص القراءة فقط بنجاح. لا توجد أوامر تداول مرسلة.':'اكتمل الفحص مع عناصر تحتاج مراجعة. لم يتم إرسال أي أوامر.',!data.ok);
+ }catch(e){status('فشل فحص الجاهزية: '+e.message,true)}
+ finally{preflightBtn.disabled=false;preflightBtn.textContent='فحص جاهزية التنفيذ (قراءة فقط)'}
+});
+
+const historyBtn=$('bybitPaperHistory');
+if(historyBtn)historyBtn.addEventListener('click',async()=>{
+ historyBtn.disabled=true;historyBtn.textContent='جارٍ تحميل السجل…';
+ try{
+  const {data,error}=await db.functions.invoke('bybit-demo-trader',{body:{action:'paper_history'}});
+  if(error){let msg=error.message||'تعذر تحميل السجل';try{const body=await error.context?.json();if(body?.error)msg=body.error}catch{}throw new Error(msg)}
+  if(!data?.ok)throw new Error(data?.error||'تعذر تحميل السجل');
+  if(results){
+   results.replaceChildren();
+   const summary=document.createElement('div');summary.className='ai-status';
+   summary.textContent='إحصائيات آخر 50 صفقة — مفتوحة: '+data.openCount+' | مغلقة: '+data.closedCount+' | رابحة: '+data.wins+' | خاسرة: '+data.losses+' | نسبة النجاح الصافية: '+data.winRate+'% | الربح/الخسارة الصافية: '+data.netPnlPercent+'% (الإجمالي قبل التكاليف: '+data.grossPnlPercent+'%) | الرسوم التقديرية: '+data.feesPercent+'% | الانزلاق التقديري: '+data.slippagePercent+'%. أوامر فعلية: 0.';
+   results.appendChild(summary);
+   const marketStats=document.createElement('div');marketStats.className='ai-bots-list';
+   [['spot','Spot'],['linear','USDT Futures']].forEach(([key,label])=>{
+    const s=data.byMarket?.[key]||{};
+    const card=document.createElement('article');card.className='ai-bot-card';
+    const title=document.createElement('strong');title.textContent=label+' — '+(s.closedCount||0)+' صفقة مغلقة';
+    const detail=document.createElement('p');detail.textContent='مفتوحة: '+(s.openCount||0)+' | نسبة النجاح: '+(s.winRate||0)+'% | صافي النتيجة: '+(s.netPnlPercent||0)+'%';
+    const costs=document.createElement('small');costs.textContent='إجمالي قبل التكاليف: '+(s.grossPnlPercent||0)+'% | الرسوم: '+(s.feesPercent||0)+'% | الانزلاق: '+(s.slippagePercent||0)+'%';
+    card.append(title,detail,costs);marketStats.appendChild(card);
+   });
+   results.appendChild(marketStats);
+   const list=document.createElement('div');list.className='ai-bots-list';
+   (data.positions||[]).forEach(p=>{
+    const card=document.createElement('article');card.className='ai-bot-card';
+    const title=document.createElement('strong');title.textContent=p.symbol+' · '+(p.market==='spot'?'Spot':'USDT Futures')+' · '+(p.side==='long'?'Long':'Short');
+    const state=document.createElement('span');state.className='secure-pill';state.textContent=p.status==='open'?'مفتوحة':'مغلقة';
+    const details=document.createElement('p');details.textContent='الدخول المرجعي: '+p.entry_price+' | تنفيذ الدخول التقديري: '+(p.entry_fill_price??'—')+' | آخر سعر: '+p.last_price+' | وقف: '+p.stop_loss+' | هدف: '+p.take_profit;
+    const result=document.createElement('small');result.textContent=p.status==='open'?'لم تُغلق بعد':('الخروج المرجعي: '+p.exit_price+' | تنفيذ الخروج التقديري: '+(p.exit_fill_price??'—')+' | الصافي: '+p.pnl_percent+'% | الإجمالي: '+(p.gross_pnl_percent??'—')+'% | الرسوم: '+(p.fees_percent??'—')+'% | الانزلاق: '+(p.slippage_percent??'—')+'% ('+(p.outcome==='win'?'رابحة':p.outcome==='loss'?'خاسرة':'تعادل')+')');
+    card.append(title,state,details,result);list.appendChild(card);
+   });
+   if(!(data.positions||[]).length){const empty=document.createElement('p');empty.textContent='لا توجد صفقات في السجل بعد.';list.appendChild(empty)}
+   results.appendChild(list);
+  }
+  status('تم تحميل سجل المحاكاة. جميع السجلات افتراضية ولا توجد أوامر مرسلة إلى Bybit.');
+ }catch(e){status('تعذر تحميل سجل المحاكاة: '+e.message,true)}
+ finally{historyBtn.disabled=false;historyBtn.textContent='سجل الصفقات والإحصائيات'}
+});
+})();+item.notionalUsd+(item.estimatedMarginUsd!==null?' | الهامش التقريبي: 
+if(preflightBtn)preflightBtn.addEventListener('click',async()=>{
+ preflightBtn.disabled=true;preflightBtn.textContent='جارٍ فحص الجاهزية…';
+ status('فحص قراءة فقط: الرصيد والصفقات والأوامر المفتوحة ومواصفات BTCUSDT. لن يتم إرسال أوامر تداول.');
+ try{
+  const {data,error}=await db.functions.invoke('bybit-demo-trader',{body:{action:'execution_preflight'}});
+  if(error){let msg=error.message||'تعذر فحص الجاهزية';try{const body=await error.context?.json();if(body?.error)msg=body.error}catch{}throw new Error(msg)}
+  if(!data)throw new Error('لم تصل نتيجة الفحص');
+  if(results){
+   const panel=document.createElement('div');panel.className='ai-status';
+   panel.textContent='فحص الجاهزية: '+data.checksPassed+'/'+data.checksTotal+' ناجح. البيئة: '+data.environment+'. أوامر مرسلة: 0. التنفيذ الآلي: غير مفعّل.';
+   results.prepend(panel);
+   (data.checks||[]).forEach(check=>{
+    const row=document.createElement('p');row.className=check.ok?'ai-status':'ai-status is-error';
+    row.textContent=(check.ok?'✓ ':'✕ ')+check.name+(check.error?': '+check.error:'')+
+      (check.openPositions!==undefined?' — صفقات Futures مفتوحة: '+check.openPositions:'')+
+      (check.openOrders!==undefined?' — أوامر مفتوحة: '+check.openOrders:'')+
+      (check.symbol?' — '+check.symbol+' — '+(check.status||''):'');
+    results.prepend(row);
+   });
+   const safety=document.createElement('p');safety.className='ai-status';
+   safety.textContent='الحماية: Demo فقط | التداول موقوف: '+(!data.safety?.tradingEnabled?'نعم':'لا')+
+    ' | وقف الطوارئ: '+(data.safety?.emergencyStop?'مفعّل':'غير مفعّل')+
+    ' | أقصى رافعة: '+data.safety?.maxFuturesLeverage+'x';
+   results.prepend(safety);
+  }
+  status(data.ok?'اكتمل فحص القراءة فقط بنجاح. لا توجد أوامر تداول مرسلة.':'اكتمل الفحص مع عناصر تحتاج مراجعة. لم يتم إرسال أي أوامر.',!data.ok);
+ }catch(e){status('فشل فحص الجاهزية: '+e.message,true)}
+ finally{preflightBtn.disabled=false;preflightBtn.textContent='فحص جاهزية التنفيذ (قراءة فقط)'}
+});
+
+const historyBtn=$('bybitPaperHistory');
+if(historyBtn)historyBtn.addEventListener('click',async()=>{
+ historyBtn.disabled=true;historyBtn.textContent='جارٍ تحميل السجل…';
+ try{
+  const {data,error}=await db.functions.invoke('bybit-demo-trader',{body:{action:'paper_history'}});
+  if(error){let msg=error.message||'تعذر تحميل السجل';try{const body=await error.context?.json();if(body?.error)msg=body.error}catch{}throw new Error(msg)}
+  if(!data?.ok)throw new Error(data?.error||'تعذر تحميل السجل');
+  if(results){
+   results.replaceChildren();
+   const summary=document.createElement('div');summary.className='ai-status';
+   summary.textContent='إحصائيات آخر 50 صفقة — مفتوحة: '+data.openCount+' | مغلقة: '+data.closedCount+' | رابحة: '+data.wins+' | خاسرة: '+data.losses+' | نسبة النجاح الصافية: '+data.winRate+'% | الربح/الخسارة الصافية: '+data.netPnlPercent+'% (الإجمالي قبل التكاليف: '+data.grossPnlPercent+'%) | الرسوم التقديرية: '+data.feesPercent+'% | الانزلاق التقديري: '+data.slippagePercent+'%. أوامر فعلية: 0.';
+   results.appendChild(summary);
+   const marketStats=document.createElement('div');marketStats.className='ai-bots-list';
+   [['spot','Spot'],['linear','USDT Futures']].forEach(([key,label])=>{
+    const s=data.byMarket?.[key]||{};
+    const card=document.createElement('article');card.className='ai-bot-card';
+    const title=document.createElement('strong');title.textContent=label+' — '+(s.closedCount||0)+' صفقة مغلقة';
+    const detail=document.createElement('p');detail.textContent='مفتوحة: '+(s.openCount||0)+' | نسبة النجاح: '+(s.winRate||0)+'% | صافي النتيجة: '+(s.netPnlPercent||0)+'%';
+    const costs=document.createElement('small');costs.textContent='إجمالي قبل التكاليف: '+(s.grossPnlPercent||0)+'% | الرسوم: '+(s.feesPercent||0)+'% | الانزلاق: '+(s.slippagePercent||0)+'%';
+    card.append(title,detail,costs);marketStats.appendChild(card);
+   });
+   results.appendChild(marketStats);
+   const list=document.createElement('div');list.className='ai-bots-list';
+   (data.positions||[]).forEach(p=>{
+    const card=document.createElement('article');card.className='ai-bot-card';
+    const title=document.createElement('strong');title.textContent=p.symbol+' · '+(p.market==='spot'?'Spot':'USDT Futures')+' · '+(p.side==='long'?'Long':'Short');
+    const state=document.createElement('span');state.className='secure-pill';state.textContent=p.status==='open'?'مفتوحة':'مغلقة';
+    const details=document.createElement('p');details.textContent='الدخول المرجعي: '+p.entry_price+' | تنفيذ الدخول التقديري: '+(p.entry_fill_price??'—')+' | آخر سعر: '+p.last_price+' | وقف: '+p.stop_loss+' | هدف: '+p.take_profit;
+    const result=document.createElement('small');result.textContent=p.status==='open'?'لم تُغلق بعد':('الخروج المرجعي: '+p.exit_price+' | تنفيذ الخروج التقديري: '+(p.exit_fill_price??'—')+' | الصافي: '+p.pnl_percent+'% | الإجمالي: '+(p.gross_pnl_percent??'—')+'% | الرسوم: '+(p.fees_percent??'—')+'% | الانزلاق: '+(p.slippage_percent??'—')+'% ('+(p.outcome==='win'?'رابحة':p.outcome==='loss'?'خاسرة':'تعادل')+')');
+    card.append(title,state,details,result);list.appendChild(card);
+   });
+   if(!(data.positions||[]).length){const empty=document.createElement('p');empty.textContent='لا توجد صفقات في السجل بعد.';list.appendChild(empty)}
+   results.appendChild(list);
+  }
+  status('تم تحميل سجل المحاكاة. جميع السجلات افتراضية ولا توجد أوامر مرسلة إلى Bybit.');
+ }catch(e){status('تعذر تحميل سجل المحاكاة: '+e.message,true)}
+ finally{historyBtn.disabled=false;historyBtn.textContent='سجل الصفقات والإحصائيات'}
+});
+})();+item.estimatedMarginUsd+' | الرافعة: '+item.leverage+'x':'')+' | خطوة الكمية: '+item.quantityStep+' | tick: '+item.tickSize:'';
+    card.append(title,state,detail,costs);results.appendChild(card);
+   });
+   const blockers=document.createElement('p');blockers.className='ai-status is-error';
+   blockers.textContent='لا يسمح بالتنفيذ بعد: '+(data.blockers||[]).join(' — ');
+   results.appendChild(blockers);
+  }
+  status('اكتمل حساب المخاطر والكميات للقراءة فقط. أوامر مرسلة: 0. التنفيذ ما زال معطلاً.');
+ }catch(e){status('تعذر حساب المخاطر: '+e.message,true)}
+ finally{riskPreviewBtn.disabled=false;riskPreviewBtn.textContent='حساب المخاطر والكميات (قراءة فقط)'}
+});
+
 const preflightBtn=$('bybitExecutionPreflight');
 if(preflightBtn)preflightBtn.addEventListener('click',async()=>{
  preflightBtn.disabled=true;preflightBtn.textContent='جارٍ فحص الجاهزية…';
