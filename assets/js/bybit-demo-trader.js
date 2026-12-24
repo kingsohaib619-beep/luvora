@@ -192,6 +192,27 @@ if(spotInventorySyncBtn)spotInventorySyncBtn.addEventListener('click',async()=>{
  finally{spotInventorySyncBtn.disabled=false;spotInventorySyncBtn.textContent='مزامنة تعبئات Spot من Bybit (دون أوامر)'}
 });
 
+
+const bybitDemoTestOrderBtn=$('bybitDemoTestOrder');
+if(bybitDemoTestOrderBtn)bybitDemoTestOrderBtn.addEventListener('click',async()=>{
+ bybitDemoTestOrderBtn.disabled=true;bybitDemoTestOrderBtn.textContent='جارٍ فحص بوابة التنفيذ…';
+ status('اختبار واحد محدد: BTCUSDT Spot بقيمة 10 USDT على Demo فقط. لن يُرسل أمر إذا بقي التداول معطلاً أو وقف الطوارئ مفعّلاً.');
+ try{
+  const {data,error}=await db.functions.invoke('bybit-demo-trader',{body:{action:'demo_spot_test_order'}});
+  if(error){let msg=error.message||'تعذر فحص أمر Demo';try{const body=await error.context?.json();if(body?.error)msg=body.error}catch{}throw new Error(msg)}
+  if(!data)throw new Error('لم تصل نتيجة مسار الاختبار');
+  if(results){
+   const panel=document.createElement('div');panel.className=data.ok?'ai-status':'ai-status is-error';
+   panel.textContent=data.ok
+    ?'تم قبول أمر Demo من Bybit: '+data.symbol+' | القيمة المستهدفة: '+data.fixedQuoteBudgetUsd+' USDT | الحالة: '+(data.exchangeStatus||'بانتظار المطابقة')+' | التعبئات المقروءة: '+(data.executionsSeen||0)+'.'
+    :'لم يُرسل أي أمر: '+(data.reason||data.message||'بوابة التنفيذ مغلقة')+' | البيئة: '+(data.environment||'غير مؤكدة')+'.';
+   results.prepend(panel);
+  }
+  status(data.message||'انتهى فحص أمر Demo.',!data.ok);
+ }catch(e){status('تعذر اختبار أمر Demo: '+e.message,true)}
+ finally{bybitDemoTestOrderBtn.disabled=false;bybitDemoTestOrderBtn.textContent='اختبار أمر Demo بقيمة 10 USDT'}
+});
+
 const historyBtn=$('bybitPaperHistory');
 if(historyBtn)historyBtn.addEventListener('click',async()=>{
  historyBtn.disabled=true;historyBtn.textContent='جارٍ تحميل السجل…';
