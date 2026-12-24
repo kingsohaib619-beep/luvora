@@ -314,6 +314,9 @@ if(emergencyCloseDryRunBtn)emergencyCloseDryRunBtn.addEventListener('click',asyn
    const panel=document.createElement('div');panel.className=data.canPrepareClosePayload?'ai-status':'ai-status is-error';
    panel.textContent='محاكاة الإغلاق الطارئ — '+data.symbol+' | الكمية المملوكة للبوت: '+data.botOwnedQuantity+' SOL | المتاح الحر: '+data.walletFreeQuantity+' SOL | الكمية بعد التقريب: '+data.roundedBotOwnedCloseQuantity+' SOL | أوامر بيع مرسلة: 0.';
    results.appendChild(panel);
+   const reconciliation=document.createElement('p');reconciliation.className='ai-status';
+   reconciliation.textContent='مطابقة الملكية والحماية — كمية البوت المحجوزة فعلياً بأمر TP/SL المطابق: '+(data.botProtectionLockedQuantity??'—')+' SOL | الكمية غير المغطاة بالحماية: '+(data.botUnprotectedQuantity??'—')+' SOL | ما يغطيه الرصيد الحر من المتبقي: '+(data.freeBalanceCoverageForUnprotectedBotQuantity??'—')+' SOL | كمية غير محسوبة: '+(data.unaccountedBotQuantity??'—')+' SOL | المطابقة: '+(data.botInventoryReconciled?'متطابقة':'تحتاج مراجعة');
+   results.appendChild(reconciliation);
    const detail=document.createElement('p');detail.className='ai-status';
    detail.textContent='السعر المرجعي: '+data.estimatedLastPrice+' USDT | القيمة التقديرية: '+data.estimatedCloseValueUsdt+' USDT | Dust المتبقي: '+data.dustQuantityAfterRounding+' SOL | أوامر Spot المفتوحة: '+data.activeSpotOrders+' | أوامر حماية نشطة: '+(data.activeProtectionOrders?.length||0);
    results.appendChild(detail);
