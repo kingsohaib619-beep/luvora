@@ -121,11 +121,68 @@ if(preflightBtn)preflightBtn.addEventListener('click',async()=>{
    panel.textContent='فحص الجاهزية: '+data.checksPassed+'/'+data.checksTotal+' ناجح. البيئة: '+data.environment+'. أوامر مرسلة: 0. التنفيذ الآلي: غير مفعّل.';
    results.prepend(panel);
    (data.checks||[]).forEach(check=>{
-    const row=document.createElement('p');row.className=check.ok?'ai-status':'ai-status is-error';
-    row.textContent=(check.ok?'✓ ':'✕ ')+check.name+(check.error?': '+check.error:'')+
+    const row=document.createElement('div');row.className=check.ok?'ai-status':'ai-status is-error';
+    const headline=document.createElement('strong');
+    headline.textContent=(check.ok?'✓ ':'✕ ')+check.name+(check.error?': '+check.error:'')+
       (check.openPositions!==undefined?' — صفقات Futures مفتوحة: '+check.openPositions:'')+
       (check.openOrders!==undefined?' — أوامر مفتوحة: '+check.openOrders:'')+
       (check.symbol?' — '+check.symbol+' — '+(check.status||''):'');
+    row.appendChild(headline);
+
+    // Show the full protection audit inline: no hidden accordion or expand control.
+    if(check.name==='spot_protection_audit'){
+     const details=document.createElement('div');
+     details.className='ai-status-detail';
+     details.style.display='block';
+     details.style.marginTop='8px';
+     details.style.whiteSpace='normal';
+     details.style.lineHeight='1.8';
+     const lines=[];
+     const add=(label,value)=>{
+      if(value!==undefined&&value!==null&&value!=='')lines.push(label+': '+String(value));
+     };
+     add('سبب الفشل',check.reason||check.error||(check.checked===false?'لم يكتمل الفحص':'لم يتم التحقق من الحماية'));
+     add('كمية SOL المملوكة للبوت',check.botOwnedQuantity);
+     add('سعر جني الربح المطلوب TP',check.expectedTakeProfit);
+     add('سعر وقف الخسارة المطلوب SL',check.expectedStopLoss);
+     if(check.takeProfitVerified!==undefined)add('حماية TP',check.takeProfitVerified?'تم التحقق':'غير متحققة');
+     if(check.stopLossVerified!==undefined)add('حماية SL',check.stopLossVerified?'تم التحقق':'غير متحققة');
+     if(check.parentOrder){
+      const p=check.parentOrder;
+      add('حالة أمر الشراء الأصلي',p.orderStatus);
+      add('TP المسجل على الأمر الأصلي',p.takeProfit);
+      add('SL المسجل على الأمر الأصلي',p.stopLoss);
+      add('كمية التعبئة في الأمر الأصلي',p.cumExecQty);
+     }else{
+      add('الأمر الأصلي','لم يتم العثور على تفاصيله في سجل Bybit');
+     }
+     const active=Array.isArray(check.activeTpslOrders)?check.activeTpslOrders:[];
+     add('عدد أوامر الحماية النشطة',active.length);
+     if(active.length){
+      active.forEach((order,index)=>{
+       const parts=[
+        'أمر حماية '+(index+1),
+        'النوع: '+(order.stopOrderType||order.orderFilter||'غير محدد'),
+        'الحالة: '+(order.orderStatus||'غير معروفة'),
+        'سعر التفعيل: '+(order.triggerPrice??'—'),
+        'الكمية: '+(order.qty??'—'),
+        'الاتجاه: '+(order.side??'—')
+       ];
+       lines.push(parts.join(' | '));
+      });
+     }else{
+      lines.push('لم يُعثر على أوامر TP/SL نشطة في نتائج Bybit.');
+     }
+     if(check.message)add('ملاحظة الفحص',check.message);
+     details.textContent=lines.join('\\n');
+     row.appendChild(details);
+    }else if(check.reason||check.error||check.message){
+     const detail=document.createElement('small');
+     detail.style.display='block';
+     detail.style.marginTop='6px';
+     detail.textContent=check.reason||check.error||check.message;
+     row.appendChild(detail);
+    }
     results.prepend(row);
    });
    const safety=document.createElement('p');safety.className='ai-status';
