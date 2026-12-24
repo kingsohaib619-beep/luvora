@@ -196,7 +196,7 @@ if(spotInventorySyncBtn)spotInventorySyncBtn.addEventListener('click',async()=>{
 const bybitDemoTestOrderBtn=$('bybitDemoTestOrder');
 if(bybitDemoTestOrderBtn)bybitDemoTestOrderBtn.addEventListener('click',async()=>{
  bybitDemoTestOrderBtn.disabled=true;bybitDemoTestOrderBtn.textContent='جارٍ فحص بوابة التنفيذ…';
- status('اختبار واحد محدد: BTCUSDT Spot بقيمة 10 USDT على Demo فقط. لن يُرسل أمر إذا بقي التداول معطلاً أو وقف الطوارئ مفعّلاً.');
+ status('اختبار واحد فقط: BTCUSDT Spot بحد أقصى 10 USDT على Demo. نجري فحوص الرصيد والمخاطر أولاً، ثم يُستهلك تصريح أحادي الاستخدام وتُعاد حماية التداول تلقائياً قبل إرسال الطلب.');
  try{
   const {data,error}=await db.functions.invoke('bybit-demo-trader',{body:{action:'demo_spot_test_order'}});
   if(error){let msg=error.message||'تعذر فحص أمر Demo';try{const body=await error.context?.json();if(body?.error)msg=body.error}catch{}throw new Error(msg)}
