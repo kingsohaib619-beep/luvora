@@ -146,6 +146,32 @@ if(preflightBtn)preflightBtn.addEventListener('click',async()=>{
      add('كمية SOL المغطاة بأمر الحماية',check.protectedQuantity);
      add('كمية SOL غير المغطاة',check.unprotectedQuantity);
      add('تغطية كامل الكمية',check.quantityFullyCovered===undefined?'—':(check.quantityFullyCovered?'نعم':'لا'));
+     if(check.instrumentRules){
+      const rules=check.instrumentRules;
+      add('حالة تداول SOLUSDT',rules.status);
+      add('دقة كمية SOL (basePrecision)',rules.basePrecision);
+      add('الحد الأدنى لكمية الأمر',rules.minOrderQty);
+      add('الحد الأدنى لقيمة الأمر',rules.minOrderAmt);
+      add('أقصى كمية أمر Limit',rules.maxLimitOrderQty);
+      add('أقصى كمية أمر Market',rules.maxMarketOrderQty);
+      add('خطوة السعر',rules.priceTickSize);
+     }
+     if(check.residualDiagnostics){
+      const dust=check.residualDiagnostics;
+      add('سعر SOL الحالي وقت الفحص',dust.currentLastPrice);
+      add('القيمة التقديرية للكمية غير المغطاة',dust.unprotectedEstimatedValue);
+      add('الكمية أقل من الحد الأدنى',dust.belowMinOrderQty===undefined?'—':(dust.belowMinOrderQty?'نعم':'لا'));
+      add('القيمة أقل من الحد الأدنى',dust.belowMinOrderAmount===undefined?'—':(dust.belowMinOrderAmount?'نعم':'لا'));
+      add('تشخيص Dust غير قابل للتداول',dust.likelyNonTradableDust===undefined?'غير محسوم':(dust.likelyNonTradableDust?'مرجح — يحتاج مراجعة':'لا'));
+     }
+     if(check.walletSolSnapshot){
+      const wallet=check.walletSolSnapshot;
+      add('رصيد SOL في المحفظة',wallet.walletBalance);
+      add('SOL المجمّد',wallet.locked);
+      add('SOL المقترض',wallet.spotBorrow);
+      add('المتاح التقديري في المحفظة',wallet.estimatedFree);
+      add('المتاح للسحب حسب Bybit',wallet.availableToWithdraw);
+     }
      add('سعر جني الربح المطلوب TP',check.expectedTakeProfit);
      add('سعر وقف الخسارة المطلوب SL',check.expectedStopLoss);
      if(check.takeProfitVerified!==undefined)add('حماية TP',check.takeProfitVerified?'تم التحقق':'غير متحققة');
