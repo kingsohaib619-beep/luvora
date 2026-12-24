@@ -301,6 +301,44 @@ if(spotInventorySyncBtn)spotInventorySyncBtn.addEventListener('click',async()=>{
 });
 
 
+const emergencyCloseDryRunBtn=$('bybitEmergencyCloseDryRun');
+if(emergencyCloseDryRunBtn)emergencyCloseDryRunBtn.addEventListener('click',async()=>{
+ emergencyCloseDryRunBtn.disabled=true;emergencyCloseDryRunBtn.textContent='جارٍ محاكاة الإغلاق…';
+ status('نراجع كمية SOL المملوكة للبوت والرصيد الحر وأوامر الحماية من خلال القراءة فقط. لن نلغي الحماية ولن نرسل أمر بيع.');
+ try{
+  const {data,error}=await db.functions.invoke('bybit-demo-trader',{body:{action:'emergency_close_dry_run'}});
+  if(error){let msg=error.message||'تعذرت محاكاة الإغلاق';try{const body=await error.context?.json();if(body?.error)msg=body.error}catch{}throw new Error(msg)}
+  if(!data)throw new Error('لم تصل نتيجة محاكاة الإغلاق');
+  if(results){
+   results.replaceChildren();
+   const panel=document.createElement('div');panel.className=data.canPrepareClosePayload?'ai-status':'ai-status is-error';
+   panel.textContent='محاكاة الإغلاق الطارئ — '+data.symbol+' | الكمية المملوكة للبوت: '+data.botOwnedQuantity+' SOL | المتاح الحر: '+data.walletFreeQuantity+' SOL | الكمية بعد التقريب: '+data.roundedBotOwnedCloseQuantity+' SOL | أوامر بيع مرسلة: 0.';
+   results.appendChild(panel);
+   const detail=document.createElement('p');detail.className='ai-status';
+   detail.textContent='السعر المرجعي: '+data.estimatedLastPrice+' USDT | القيمة التقديرية: '+data.estimatedCloseValueUsdt+' USDT | Dust المتبقي: '+data.dustQuantityAfterRounding+' SOL | أوامر Spot المفتوحة: '+data.activeSpotOrders+' | أوامر حماية نشطة: '+(data.activeProtectionOrders?.length||0);
+   results.appendChild(detail);
+   const rules=document.createElement('p');rules.className='ai-status';
+   rules.textContent='قواعد Bybit — الحد الأدنى للكمية: '+data.minOrderQty+' | الحد الأدنى للقيمة: '+data.minOrderAmt+' USDT | خطوة الكمية: '+data.quantityStep+' | أقصى Market: '+data.maxMarketOrderQty;
+   results.appendChild(rules);
+   (data.tests||[]).forEach(t=>{
+    const row=document.createElement('p');row.className=t.passed?'ai-status':'ai-status is-error';
+    row.textContent=(t.passed?'✓ ':'✕ ')+t.test+(t.detail?' — '+t.detail:'');
+    results.appendChild(row);
+   });
+   (data.blockers||[]).forEach(message=>{
+    const row=document.createElement('p');row.className='ai-status is-error';row.textContent='حاجز حماية: '+message;results.appendChild(row);
+   });
+   if(data.activeProtectionOrders?.length){
+    const note=document.createElement('p');note.className='ai-status';
+    note.textContent='أوامر الحماية الحالية لم تُلغَ ولم تُعدّل. لا تحاول إغلاق الصفقة يدويًا من هذا الاختبار.';
+    results.appendChild(note);
+   }
+  }
+  status(data.message||'انتهت محاكاة الإغلاق دون إرسال أوامر.',!data.canPrepareClosePayload);
+ }catch(e){status('تعذرت محاكاة الإغلاق الطارئ: '+e.message,true)}
+ finally{emergencyCloseDryRunBtn.disabled=false;emergencyCloseDryRunBtn.textContent='محاكاة الإغلاق الطارئ (قراءة فقط)'}
+});
+
 const bybitDemoTestOrderBtn=$('bybitDemoTestOrder');
 if(bybitDemoTestOrderBtn)bybitDemoTestOrderBtn.addEventListener('click',async()=>{
  bybitDemoTestOrderBtn.disabled=true;bybitDemoTestOrderBtn.textContent='جارٍ فحص بوابة التنفيذ…';
