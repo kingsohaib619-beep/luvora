@@ -143,6 +143,9 @@ if(preflightBtn)preflightBtn.addEventListener('click',async()=>{
      };
      add('سبب الفشل',check.reason||check.error||(check.checked===false?'لم يكتمل الفحص':'لم يتم التحقق من الحماية'));
      add('كمية SOL المملوكة للبوت',check.botOwnedQuantity);
+     add('كمية SOL المغطاة بأمر الحماية',check.protectedQuantity);
+     add('كمية SOL غير المغطاة',check.unprotectedQuantity);
+     add('تغطية كامل الكمية',check.quantityFullyCovered===undefined?'—':(check.quantityFullyCovered?'نعم':'لا'));
      add('سعر جني الربح المطلوب TP',check.expectedTakeProfit);
      add('سعر وقف الخسارة المطلوب SL',check.expectedStopLoss);
      if(check.takeProfitVerified!==undefined)add('حماية TP',check.takeProfitVerified?'تم التحقق':'غير متحققة');
