@@ -173,6 +173,28 @@ if(preflightBtn)preflightBtn.addEventListener('click',async()=>{
      }else{
       lines.push('لم يُعثر على أوامر TP/SL نشطة في نتائج Bybit.');
      }
+     const openOrders=Array.isArray(check.spotOpenOrders)?check.spotOpenOrders:[];
+     add('عدد أوامر Spot المفتوحة العامة',openOrders.length);
+     if(openOrders.length){
+      openOrders.forEach((order,index)=>{
+       lines.push([
+        'أمر Spot مفتوح '+(index+1),
+        'ID: '+(order.orderId||'—'),
+        'النوع: '+(order.orderType||order.orderFilter||'—'),
+        'الحالة: '+(order.orderStatus||'—'),
+        'الاتجاه: '+(order.side||'—'),
+        'الكمية: '+(order.qty||'—'),
+        'السعر: '+(order.price||'—'),
+        'سعر التفعيل: '+(order.triggerPrice||'—'),
+        'TP: '+(order.takeProfit||'—'),
+        'SL: '+(order.stopLoss||'—'),
+        'المتبقي: '+(order.leavesQty||'—'),
+        'المنفذ: '+(order.cumExecQty||'—')
+       ].join(' | '));
+      });
+     }else{
+      lines.push('لا توجد أوامر Spot مفتوحة عامة لهذا الزوج.');
+     }
      if(check.message)add('ملاحظة الفحص',check.message);
      details.textContent=lines.join(' | ');
      row.appendChild(details);
