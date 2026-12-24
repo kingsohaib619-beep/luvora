@@ -174,7 +174,7 @@ if(preflightBtn)preflightBtn.addEventListener('click',async()=>{
       lines.push('لم يُعثر على أوامر TP/SL نشطة في نتائج Bybit.');
      }
      if(check.message)add('ملاحظة الفحص',check.message);
-     details.textContent=lines.join('\\n');
+     details.textContent=lines.join(' | ');
      row.appendChild(details);
     }else if(check.reason||check.error||check.message){
      const detail=document.createElement('small');
