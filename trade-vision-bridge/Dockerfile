@@ -14,6 +14,7 @@ WORKDIR /app
 RUN mkdir -p /app/node_modules/binary-options-tools
 COPY --from=build /src/target/release/libbinary_options_tools_napi.so /app/node_modules/binary-options-tools/binary-options-tools.node
 COPY --from=build /src/nodejs/index.js /app/node_modules/binary-options-tools/index.js
+COPY --from=build /src/LICENSE /app/node_modules/binary-options-tools/LICENSE
 COPY server.js /app/server.js
 USER node
 EXPOSE 8080
